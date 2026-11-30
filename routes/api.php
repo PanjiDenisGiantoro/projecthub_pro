@@ -290,6 +290,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // ─── Kalender (controller sama dengan web, sudah JSON) ────────────────
     Route::get('/calendar/events', [CalendarWebController::class, 'events']);
     Route::get('/calendar/upcoming', [CalendarWebController::class, 'upcoming']);
+    Route::post('/calendar/events', [CalendarWebController::class, 'store']);
+    Route::put('/calendar/events/{id}', [CalendarWebController::class, 'update']);
+    Route::delete('/calendar/events/{id}', [CalendarWebController::class, 'destroy']);
 
     // ─── Chat (controller sama dengan web, semuanya sudah JSON) ─────────────
     Route::get('/chat/inbox', [ChatWebController::class, 'inbox']);

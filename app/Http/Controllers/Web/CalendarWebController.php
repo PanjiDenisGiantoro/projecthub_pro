@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Sprint;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\CalendarEventNotifier;
 use App\Services\GoogleCalendarService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -463,6 +464,8 @@ class CalendarWebController extends Controller
 
         $event->load(['creator', 'attendees']);
 
+        app(CalendarEventNotifier::class)->invited($event, $event->attendees->pluck('id'));
+
         return response()->json([
             'ok'      => true,
             'message' => 'Event berhasil dibuat.' . ($meetWarning ? ' ' . $meetWarning : ''),
@@ -520,6 +523,9 @@ class CalendarWebController extends Controller
         ]);
 
         $category = $validated['category'] ?? $event->category;
+        $oldAttendeeIds = $event->attendees()->pluck('users.id');
+        $oldStart = $event->start_time->copy();
+        $oldEnd   = $event->end_time->copy();
         $meetLink = $event->google_meet_link;
         $googleEventId = $event->google_event_id;
 
@@ -570,6 +576,13 @@ class CalendarWebController extends Controller
 
         $event->load(['creator', 'attendees']);
 
+        $calendarNotifier = app(CalendarEventNotifier::class);
+        $currentIds = $event->attendees->pluck('id');
+        $calendarNotifier->invited($event, $currentIds->diff($oldAttendeeIds));
+        if (! $event->start_time->eq($oldStart) || ! $event->end_time->eq($oldEnd)) {
+            $calendarNotifier->rescheduled($event, $currentIds->intersect($oldAttendeeIds));
+        }
+
         return response()->json([
             'ok'      => true,
             'message' => 'Event berhasil diperbarui.' . ($meetWarning ? ' ' . $meetWarning : ''),
@@ -613,7 +626,12 @@ class CalendarWebController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk menghapus event ini.');
         }
 
+        $event->load(['creator', 'attendees']);
+        $attendeeIds = $event->attendees->pluck('id');
+
         $event->delete();
+
+        app(CalendarEventNotifier::class)->cancelled($event, $attendeeIds);
 
         return response()->json([
             'ok'      => true,
