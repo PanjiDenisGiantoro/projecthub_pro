@@ -706,9 +706,8 @@
                             <div class="flex-1 text-xs">
                                 <p class="font-bold text-amber-900">Google Calendar Belum Terhubung</p>
                                 <p class="mt-0.5 text-amber-700 leading-relaxed text-[11px]">
-                                    Event meeting ini otomatis terintegrasi dengan Google Meet. Akun Anda belum terhubung ke
-                                    Google Calendar sehingga link Google Meet belum bisa dibuat otomatis. Silakan hubungkan
-                                    Google Calendar Anda terlebih dahulu.
+                                    Event tetap bisa disimpan, tetapi tanpa link Google Meet. Hubungkan Google Calendar
+                                    agar link Google Meet dibuat otomatis.
                                 </p>
                                 <div class="mt-2.5 flex items-center gap-2">
                                     <a :href="googleConnectUrl" target="_blank"
@@ -839,7 +838,7 @@
                             </button>
                             <template x-if="isCreating || form.can_edit">
                                 <button type="submit"
-                                    :disabled="submitting || (!form.google_meet_link && !hasGoogleConnected)"
+                                    :disabled="submitting"
                                     class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                                     <span x-show="!submitting" x-text="isCreating ? 'Create' : 'Save'"></span>
                                     <span x-show="submitting">Saving...</span>
@@ -1293,13 +1292,6 @@
                 saveEvent() {
                     if (this.submitting) return;
 
-                    // Client-side validation: Meeting membutuhkan koneksi Google Calendar
-                    if (!this.form.google_meet_link && !this.hasGoogleConnected) {
-                        if (confirm('Akun Anda belum terhubung dengan Google Calendar sehingga link Google Meet tidak dapat dibuat.\n\nApakah Anda ingin membuka halaman untuk menghubungkan Google Calendar sekarang?')) {
-                            window.open(this.googleConnectUrl, '_blank');
-                        }
-                        return;
-                    }
 
                     this.submitting = true;
 

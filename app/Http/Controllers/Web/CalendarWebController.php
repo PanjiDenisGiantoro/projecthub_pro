@@ -411,25 +411,15 @@ class CalendarWebController extends Controller
         $user = auth()->user();
         $category = $validated['category'] ?? 'Meeting';
 
-        // Validasi: Wajib connect Google Calendar jika kategori adalah Meeting
-        if (strtolower($category) === 'meeting') {
-            if (! $user->googleToken()->exists()) {
-                return response()->json([
-                    'ok'                  => false,
-                    'message'             => 'Akun Anda belum terhubung dengan Google Calendar. Silakan hubungkan Google Calendar terlebih dahulu agar link Google Meet dapat dibuat secara otomatis.',
-                    'need_google_connect' => true,
-                    'connect_url'         => route('google-calendar.connect'),
-                    'errors'              => [
-                        'category' => ['Akun Anda belum terhubung ke Google Calendar. Silakan hubungkan Google Calendar terlebih dahulu.'],
-                    ],
-                ], 422);
-            }
-        }
-
         $meetLink = null;
         $googleEventId = null;
+        $meetWarning = null;
 
-        if (strtolower($category) === 'meeting') {
+        // Meeting: buat Google Meet hanya jika akun sudah connect Google Calendar.
+        // Belum connect / gagal → event tetap disimpan tanpa link Meet.
+        if (strtolower($category) === 'meeting' && ! $user->googleToken()->exists()) {
+            $meetWarning = 'Link Google Meet tidak dibuat karena akun Anda belum terhubung ke Google Calendar.';
+        } elseif (strtolower($category) === 'meeting') {
             try {
                 $calendarService = app(GoogleCalendarService::class);
                 $attendeeUsers = ! empty($validated['attendees'])
@@ -447,22 +437,9 @@ class CalendarWebController extends Controller
 
                 $meetLink = $res['meet_link'] ?? null;
                 $googleEventId = $res['event_id'] ?? null;
-            } catch (\RuntimeException $e) {
-                return response()->json([
-                    'ok'                  => false,
-                    'message'             => $e->getMessage(),
-                    'need_google_connect' => true,
-                    'connect_url'         => route('google-calendar.connect'),
-                    'errors'              => ['category' => [$e->getMessage()]],
-                ], 422);
             } catch (\Throwable $e) {
                 \Log::error('Failed creating Google Calendar standalone meeting: ' . $e->getMessage());
-                return response()->json([
-                    'ok'                  => false,
-                    'message'             => 'Gagal membuat Google Meet: ' . $e->getMessage() . '. Pastikan izin Google Calendar akun Anda aktif.',
-                    'need_google_connect' => true,
-                    'connect_url'         => route('google-calendar.connect'),
-                ], 422);
+                $meetWarning = 'Link Google Meet gagal dibuat (' . $e->getMessage() . '). Pastikan izin Google Calendar akun Anda aktif.';
             }
         }
 
@@ -488,7 +465,8 @@ class CalendarWebController extends Controller
 
         return response()->json([
             'ok'      => true,
-            'message' => 'Event berhasil dibuat.',
+            'message' => 'Event berhasil dibuat.' . ($meetWarning ? ' ' . $meetWarning : ''),
+            'warning' => $meetWarning,
             'event'   => [
                 'id'               => 'custom-' . $event->id,
                 'raw_id'           => $event->id,
@@ -545,20 +523,12 @@ class CalendarWebController extends Controller
         $meetLink = $event->google_meet_link;
         $googleEventId = $event->google_event_id;
 
-        // Validasi jika diubah ke Meeting dan belum punya Google Meet link
-        if (strtolower($category) === 'meeting' && ! $meetLink) {
-            if (! $user->googleToken()->exists()) {
-                return response()->json([
-                    'ok'                  => false,
-                    'message'             => 'Akun Anda belum terhubung dengan Google Calendar. Silakan hubungkan Google Calendar terlebih dahulu agar link Google Meet dapat dibuat secara otomatis.',
-                    'need_google_connect' => true,
-                    'connect_url'         => route('google-calendar.connect'),
-                    'errors'              => [
-                        'category' => ['Akun Anda belum terhubung ke Google Calendar. Silakan hubungkan Google Calendar terlebih dahulu.'],
-                    ],
-                ], 422);
-            }
+        $meetWarning = null;
 
+        // Meeting tanpa link Meet: buat hanya jika sudah connect Google Calendar.
+        if (strtolower($category) === 'meeting' && ! $meetLink && ! $user->googleToken()->exists()) {
+            $meetWarning = 'Link Google Meet tidak dibuat karena akun Anda belum terhubung ke Google Calendar.';
+        } elseif (strtolower($category) === 'meeting' && ! $meetLink) {
             try {
                 $calendarService = app(GoogleCalendarService::class);
                 $attendeeUsers = array_key_exists('attendees', $validated)
@@ -576,22 +546,9 @@ class CalendarWebController extends Controller
 
                 $meetLink = $res['meet_link'] ?? null;
                 $googleEventId = $res['event_id'] ?? null;
-            } catch (\RuntimeException $e) {
-                return response()->json([
-                    'ok'                  => false,
-                    'message'             => $e->getMessage(),
-                    'need_google_connect' => true,
-                    'connect_url'         => route('google-calendar.connect'),
-                    'errors'              => ['category' => [$e->getMessage()]],
-                ], 422);
             } catch (\Throwable $e) {
                 \Log::error('Failed creating Google Meet standalone update: ' . $e->getMessage());
-                return response()->json([
-                    'ok'                  => false,
-                    'message'             => 'Gagal membuat Google Meet: ' . $e->getMessage() . '. Pastikan izin Google Calendar akun Anda aktif.',
-                    'need_google_connect' => true,
-                    'connect_url'         => route('google-calendar.connect'),
-                ], 422);
+                $meetWarning = 'Link Google Meet gagal dibuat (' . $e->getMessage() . '). Pastikan izin Google Calendar akun Anda aktif.';
             }
         }
 
@@ -615,7 +572,8 @@ class CalendarWebController extends Controller
 
         return response()->json([
             'ok'      => true,
-            'message' => 'Event berhasil diperbarui.',
+            'message' => 'Event berhasil diperbarui.' . ($meetWarning ? ' ' . $meetWarning : ''),
+            'warning' => $meetWarning,
             'event'   => [
                 'id'               => 'custom-' . $event->id,
                 'raw_id'           => $event->id,
