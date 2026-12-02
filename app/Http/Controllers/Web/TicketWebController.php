@@ -36,6 +36,7 @@ class TicketWebController extends Controller
 
         $query = BugTicket::with(['project', 'reporter', 'assignee', 'milestone'])
             ->tap($companyScope)
+            ->when($request->created_by, fn($q) => $q->where('reporter_id', $request->created_by))
             ->when($request->status, fn($q) => $q->where('status', $request->status))
             ->when($request->priority, fn($q) => $q->where('priority', $request->priority));
 
@@ -50,12 +51,16 @@ class TicketWebController extends Controller
             'open'     => BugTicket::tap($companyScope)->whereIn('status', ['open', 'assigned', 'in_progress'])->count(),
         ];
         $project = null;
-        return view('tickets.index', compact('project', 'tickets', 'slaReport'));
+        // Pembuat tiket = reporter (filter "Dibuat Oleh")
+        $creators = User::whereIn('id', BugTicket::tap($companyScope)->select('reporter_id'))->orderBy('name')->get(['id', 'name']);
+
+        return view('tickets.index', compact('project', 'tickets', 'slaReport', 'creators'));
     }
 
     public function index(Request $request, Project $project)
     {
         $query = $project->tickets()->with(['reporter', 'assignee', 'milestone'])
+            ->when($request->created_by, fn($q) => $q->where('reporter_id', $request->created_by))
             ->when($request->status, fn($q) => $q->where('status', $request->status))
             ->when($request->priority, fn($q) => $q->where('priority', $request->priority));
 
@@ -69,7 +74,9 @@ class TicketWebController extends Controller
             'breached' => $project->tickets()->where('sla_breached', true)->count(),
             'open'     => $project->tickets()->whereIn('status', ['open', 'assigned', 'in_progress'])->count(),
         ];
-        return view('tickets.index', compact('project', 'tickets', 'slaReport'));
+        $creators = User::whereIn('id', $project->tickets()->select('reporter_id'))->orderBy('name')->get(['id', 'name']);
+
+        return view('tickets.index', compact('project', 'tickets', 'slaReport', 'creators'));
     }
 
     public function create(Project $project)

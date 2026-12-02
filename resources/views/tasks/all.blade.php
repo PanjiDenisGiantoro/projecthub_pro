@@ -57,7 +57,8 @@
                     <option value="{{ $p->slug }}" {{ (string) request('project') === (string) $p->slug || (string) request('project') === (string) $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
                 @endforeach
             </select>
-            @if(request('status') || request('priority') || request('assignee') || request('project'))
+            @include('partials.created-by-filter')
+            @if(request('status') || request('priority') || request('assignee') || request('project') || request('created_by'))
                 <a href="{{ route('tasks.all') }}" class="text-sm text-gray-400 hover:text-gray-600 px-2 py-2">✕ Reset</a>
             @endif
         </form>
@@ -100,6 +101,7 @@
                     <th class="px-4 py-3 text-left">Prioritas</th>
                     <th class="px-4 py-3 text-left">Status</th>
                     <th class="px-4 py-3 text-left">Assignee</th>
+                    <th class="px-4 py-3 text-left">Dibuat Oleh</th>
                     <th class="px-4 py-3 text-left">Due</th>
                     <th class="px-4 py-3"></th>
                 </tr>
@@ -147,15 +149,9 @@
                         </span>
                     </td>
                     <td class="px-4 py-3">
-                        @if($task->assignee)
-                        <span class="flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold flex items-center justify-center shrink-0">
-                                {{ strtoupper(substr($task->assignee->name, 0, 1)) }}
-                            </span>
-                            <span class="text-gray-600 text-xs truncate">{{ $task->assignee->name }}</span>
-                        </span>
-                        @else <span class="text-gray-300 text-xs">—</span> @endif
+                        @include('tasks.partials.member-avatars', ['members' => $task->members->isNotEmpty() ? $task->members : collect([$task->assignee]), 'size' => 5, 'showNames' => true])
                     </td>
+                    @include('partials.created-by-cell', ['user' => $task->creator, 'at' => $task->created_at])
                     <td class="px-4 py-3 text-xs text-gray-500 {{ $task->isOverdue() ? 'text-red-500 font-medium' : '' }}">
                         {{ $task->due_date?->format('d M Y') ?? '—' }}
                     </td>
@@ -170,8 +166,8 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">
-                    {{ request('status') || request('priority') || request('assignee') || request('project') ? 'Tidak ada task sesuai filter.' : 'Belum ada task.' }}
+                <tr><td colspan="11" class="px-4 py-8 text-center text-gray-400">
+                    {{ request('status') || request('priority') || request('assignee') || request('project') || request('created_by') ? 'Tidak ada task sesuai filter.' : 'Belum ada task.' }}
                 </td></tr>
                 @endforelse
             </tbody>
@@ -247,12 +243,9 @@
                             @endif
                         </div>
 
-                        @if($task->assignee)
-                        <div class="flex items-center gap-1.5 mb-1.5">
-                            <div class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center flex-shrink-0">
-                                {{ strtoupper(substr($task->assignee->name, 0, 1)) }}
-                            </div>
-                            <span class="text-xs text-gray-500">{{ $task->assignee->name }}</span>
+                        @if($task->members->isNotEmpty() || $task->assignee)
+                        <div class="mb-1.5">
+                            @include('tasks.partials.member-avatars', ['members' => $task->members->isNotEmpty() ? $task->members : collect([$task->assignee]), 'size' => 5, 'showNames' => true])
                         </div>
                         @endif
 
@@ -374,14 +367,23 @@
                                placeholder="Misal: Perbaikan tombol submit">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-gray-500 mb-1">Assignee</label>
-                            <select name="assigned_to" class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">Belum ditugaskan</option>
-                                @foreach($assignees as $a)
-                                    <option value="{{ $a->id }}">{{ $a->name }}</option>
+                        <div x-data="{ open: false, picked: [] }" class="relative">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Assignee <span class="text-gray-400 font-normal">(bisa lebih dari 1)</span></label>
+                            <button type="button" @click="open = !open"
+                                    class="w-full text-left text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 truncate">
+                                <span x-show="picked.length === 0" class="text-gray-400">Belum ditugaskan</span>
+                                <span x-show="picked.length > 0" x-text="picked.map(p => p.name).join(', ')"></span>
+                            </button>
+                            <div x-show="open" @click.outside="open = false" x-cloak
+                                 class="absolute z-20 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg py-1">
+                                @foreach($companyUsers as $a)
+                                    <label class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
+                                        <input type="checkbox" name="member_ids[]" value="{{ $a->id }}" class="rounded border-gray-300 text-blue-600"
+                                               @change="$event.target.checked ? picked.push({ id: {{ $a->id }}, name: @js($a->name) }) : picked = picked.filter(p => p.id !== {{ $a->id }})">
+                                        {{ $a->name }}
+                                    </label>
                                 @endforeach
-                            </select>
+                            </div>
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1">Prioritas</label>

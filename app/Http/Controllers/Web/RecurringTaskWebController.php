@@ -37,18 +37,26 @@ class RecurringTaskWebController extends Controller
             }
         };
 
-        $query = RecurringTaskDefinition::with(['project', 'assignee', 'milestone'])->withCount('tasks')
+        $clientScope = function ($q) use ($authUser) {
+            if ($authUser->hasRole('client')) {
+                $q->whereHas('project', fn($p) => $p->where('client_id', $authUser->id));
+            }
+        };
+
+        $query = RecurringTaskDefinition::with(['project', 'assignee', 'milestone', 'creator'])->withCount('tasks')
             ->tap($companyScope)
+            ->tap($clientScope)
+            ->when($request->created_by, fn($q) => $q->where('created_by', $request->created_by))
             ->when($request->status === 'active', fn($q) => $q->where('is_active', true))
             ->when($request->status === 'inactive', fn($q) => $q->where('is_active', false));
 
-        if ($authUser->hasRole('client')) {
-            $query->whereHas('project', fn($p) => $p->where('client_id', $authUser->id));
-        }
-
         $definitions = $query->orderByDesc('id')->paginate($this->perPage($request))->withQueryString();
 
-        return view('recurring.all', compact('definitions'));
+        // Pembuat recurring (filter "Dibuat Oleh")
+        $creators = User::whereIn('id', RecurringTaskDefinition::tap($companyScope)->tap($clientScope)->whereNotNull('created_by')->select('created_by'))
+            ->orderBy('name')->get(['id', 'name']);
+
+        return view('recurring.all', compact('definitions', 'creators'));
     }
 
     public function store(Request $request, Project $project)

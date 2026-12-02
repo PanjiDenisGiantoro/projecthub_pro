@@ -483,9 +483,9 @@
                                             class="absolute left-0 top-full mt-1.5 w-60 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 py-1 z-50 max-h-60 overflow-y-auto">
                                             <div
                                                 class="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                Select Team Member</div>
+                                                Select Team Member <span class="normal-case font-medium tracking-normal">· bisa pilih lebih dari 1</span></div>
                                             <template x-for="user in assignableUsers" :key="user.id">
-                                                <button type="button" @click="toggleMember(user); open = false"
+                                                <button type="button" @click="toggleMember(user)"
                                                     class="w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
                                                     <span class="flex items-center gap-2">
                                                         <span
@@ -3916,22 +3916,21 @@
                     ? task.members
                     : (task.assignee ? [task.assignee] : []);
                 if (members.length > 0) {
-                    const firstM = members[0];
-                    if (firstM.avatar) {
-                        const avUrl = firstM.avatar.startsWith('http') || firstM.avatar.startsWith('/') ? firstM.avatar : '/storage/' + firstM.avatar;
-                        listAssigneeEl.innerHTML = `<img src="${avUrl}" alt="${firstM.name || ''}" title="${firstM.name || ''}" class="w-6 h-6 rounded-full object-cover shadow-2xs">`;
-                    } else {
-                        const parts = (firstM.name || '').trim().split(' ');
+                    // Semua assignee (maks 3 avatar + "+N"), sama dengan partial tasks.partials.member-avatars.
+                    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                    const avatars = members.slice(0, 3).map(m => {
+                        if (m.avatar) {
+                            const avUrl = m.avatar.startsWith('http') || m.avatar.startsWith('/') ? m.avatar : '/storage/' + m.avatar;
+                            return `<img src="${esc(avUrl)}" alt="${esc(m.name)}" title="${esc(m.name)}" class="w-6 h-6 rounded-full object-cover ring-2 ring-white dark:ring-gray-800">`;
+                        }
+                        const parts = (m.name || '').trim().split(' ');
                         const initials = ((parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '')).toUpperCase() || 'U';
-                        const bgColor = window.taskAvatarColor(firstM.name);
-                        listAssigneeEl.innerHTML = `
-                            <div class="w-6 h-6 rounded-full ring-2 ring-white dark:ring-gray-800 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs"
-                                 style="background-color: ${bgColor}"
-                                 title="${firstM.name || ''}">
-                                ${initials}
-                            </div>
-                        `;
-                    }
+                        return `<span class="w-6 h-6 rounded-full ring-2 ring-white dark:ring-gray-800 text-white flex items-center justify-center text-[10px] font-bold" style="background-color: ${window.taskAvatarColor(m.name)}" title="${esc(m.name)}">${esc(initials)}</span>`;
+                    }).join('');
+                    const more = members.length > 3
+                        ? `<span class="w-6 h-6 rounded-full ring-2 ring-white dark:ring-gray-800 bg-gray-200 text-gray-600 flex items-center justify-center text-[10px] font-bold" title="${esc(members.slice(3).map(m => m.name).join(', '))}">+${members.length - 3}</span>`
+                        : '';
+                    listAssigneeEl.innerHTML = `<span class="inline-flex items-center" title="${esc(members.map(m => m.name).join(', '))}"><span class="flex -space-x-1.5">${avatars}${more}</span></span>`;
                 } else {
                     listAssigneeEl.innerHTML = '<span class="text-xs text-gray-300">—</span>';
                 }

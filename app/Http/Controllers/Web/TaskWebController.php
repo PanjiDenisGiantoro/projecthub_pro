@@ -65,12 +65,15 @@ class TaskWebController extends Controller
         };
         $clientScope = fn ($q) => $q->whereHas('project', fn ($p) => $p->where('client_id', $authUser->id));
 
-        $query = Task::with(['project', 'assignee', 'sprint', 'milestone'])
+        $query = Task::with(['project', 'assignee', 'members', 'creator', 'sprint', 'milestone'])
             ->tap($companyScope)
             ->when($isClient, $clientScope)
+            ->when($request->created_by, fn ($q) => $q->where('created_by', $request->created_by))
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->when($request->priority, fn ($q) => $q->where('priority', $request->priority))
-            ->when($request->assignee, fn ($q) => $q->where('assigned_to', $request->assignee))
+            // Assignee: assignee utama ATAU salah satu anggota task (task bisa punya >1 assignee)
+            ->when($request->assignee, fn ($q) => $q->where(fn ($w) => $w->where('assigned_to', $request->assignee)
+                ->orWhereHas('members', fn ($m) => $m->where('users.id', $request->assignee))))
             ->when($request->project, function ($q) use ($request) {
                 $proj = $request->project;
                 $q->whereHas('project', fn ($p) => $p->where('slug', $proj)->orWhere('id', is_numeric($proj) ? (int) $proj : 0));
@@ -87,7 +90,18 @@ class TaskWebController extends Controller
             ->when($isClient, fn ($q) => $q->where('client_id', $authUser->id))
             ->get(['id', 'name', 'slug']);
 
-        $assignees = User::whereHas('assignedTasks', fn ($q) => $q->tap($companyScope)->when($isClient, $clientScope))
+        $assignees = User::where(fn ($u) => $u
+                ->whereHas('assignedTasks', fn ($q) => $q->tap($companyScope)->when($isClient, $clientScope))
+                ->orWhereIn('id', \DB::table('task_members')->whereIn('task_id', Task::tap($companyScope)->when($isClient, $clientScope)->select('id'))->select('user_id')))
+            ->orderBy('name')->get(['id', 'name']);
+
+        // Pilihan assignee di form "Tambah Task" (semua user aktif perusahaan, bukan client)
+        $companyUsers = $isClient ? collect() : User::where('company_id', $companyId)->where('is_active', true)
+            ->whereDoesntHave('roles', fn ($r) => $r->where('name', 'client'))
+            ->orderBy('name')->get(['id', 'name']);
+
+        // Pembuat task (filter "Dibuat Oleh")
+        $creators = User::whereIn('id', Task::tap($companyScope)->when($isClient, $clientScope)->whereNotNull('created_by')->select('created_by'))
             ->orderBy('name')->get(['id', 'name']);
 
         // ── Header overview stats ──
@@ -125,7 +139,7 @@ class TaskWebController extends Controller
             ->first();
 
         return view('tasks.all', compact(
-            'tasks', 'kanbanTasks', 'kanbanTruncated', 'projects', 'assignees',
+            'tasks', 'kanbanTasks', 'kanbanTruncated', 'projects', 'assignees', 'creators', 'companyUsers',
             'totalTasks', 'completedThisWeek', 'nearestSprint',
             'activePicCount', 'avgTasksPerPic', 'nextMilestone'
         ));
@@ -135,7 +149,9 @@ class TaskWebController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'assigned_to' => 'nullable|exists:users,id',
+            'assigned_to' => ['nullable', Rule::exists('users', 'id')->where('company_id', $project->company_id)],
+            'member_ids' => 'nullable|array',
+            'member_ids.*' => [Rule::exists('users', 'id')->where('company_id', $project->company_id)],
             'milestone_id' => 'nullable|exists:milestones,id',
             'sprint_id' => 'nullable|exists:sprints,id',
             'board_column_id' => 'nullable|exists:board_columns,id',
@@ -304,6 +320,8 @@ class TaskWebController extends Controller
         $request->validate([
             'completion_notes' => 'nullable|string|max:2000',
             'assigned_to' => ['nullable', Rule::exists('users', 'id')->where('company_id', $project->company_id)],
+            'member_ids' => 'nullable|array',
+            'member_ids.*' => [Rule::exists('users', 'id')->where('company_id', $project->company_id)],
             'milestone_id' => 'nullable|exists:milestones,id',
             'sprint_id' => 'nullable|exists:sprints,id',
             'priority' => 'nullable|in:low,medium,high,urgent,critical',

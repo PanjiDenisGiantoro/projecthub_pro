@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HasPerPage;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Sprint;
+use App\Models\User;
 use App\Models\Task;
 use App\Services\GoogleCalendarService;
 use Illuminate\Http\Request;
@@ -39,17 +40,25 @@ class SprintWebController extends Controller
             }
         };
 
-        $query = Sprint::with(['project', 'milestone'])
-            ->tap($companyScope)
-            ->when($request->status, fn ($q) => $q->where('status', $request->status));
+        $clientScope = function ($q) use ($authUser) {
+            if ($authUser->hasRole('client')) {
+                $q->whereHas('project', fn ($p) => $p->where('client_id', $authUser->id));
+            }
+        };
 
-        if ($authUser->hasRole('client')) {
-            $query->whereHas('project', fn ($p) => $p->where('client_id', $authUser->id));
-        }
+        $query = Sprint::with(['project', 'milestone', 'creator'])
+            ->tap($companyScope)
+            ->tap($clientScope)
+            ->when($request->created_by, fn ($q) => $q->where('created_by', $request->created_by))
+            ->when($request->status, fn ($q) => $q->where('status', $request->status));
 
         $sprints = $query->orderByDesc('start_date')->paginate($this->perPage($request))->withQueryString();
 
-        return view('sprints.all', compact('sprints'));
+        // Pembuat sprint (filter "Dibuat Oleh")
+        $creators = User::whereIn('id', Sprint::tap($companyScope)->tap($clientScope)->whereNotNull('created_by')->select('created_by'))
+            ->orderBy('name')->get(['id', 'name']);
+
+        return view('sprints.all', compact('sprints', 'creators'));
     }
 
     public function store(Request $request, Project $project, GoogleCalendarService $calendar)

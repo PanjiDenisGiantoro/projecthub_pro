@@ -18,6 +18,10 @@
                     <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ $sl }}</option>
                 @endforeach
             </select>
+            @include('partials.created-by-filter')
+            @if(request('status') || request('created_by'))
+                <a href="{{ route('sprints.all') }}" class="text-sm text-gray-400 hover:text-gray-600 px-2 py-2">✕ Reset</a>
+            @endif
         </form>
     </div>
 
@@ -32,6 +36,7 @@
                     <th class="px-4 py-3 text-left">Status</th>
                     <th class="px-4 py-3 text-left">Periode</th>
                     <th class="px-4 py-3 text-left">Progress</th>
+                    <th class="px-4 py-3 text-left">Dibuat Oleh</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -64,6 +69,7 @@
                         <span class="text-xs text-gray-400">—</span>
                         @endif
                     </td>
+                    @include('partials.created-by-cell', ['user' => $sprint->creator, 'at' => $sprint->created_at])
                     <td class="px-4 py-3">
                         @if($sprint->project)
                         <a href="{{ route('sprints.show', [$sprint->project, $sprint]) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Detail</a>
@@ -71,7 +77,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">Belum ada sprint.</td></tr>
+                <tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">{{ request('status') || request('created_by') ? 'Tidak ada sprint sesuai filter.' : 'Belum ada sprint.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

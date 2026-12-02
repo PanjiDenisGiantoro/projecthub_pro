@@ -14,6 +14,10 @@
                 <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
                 <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
             </select>
+            @include('partials.created-by-filter')
+            @if(request('status') || request('created_by'))
+                <a href="{{ route('recurring.all') }}" class="text-sm text-gray-400 hover:text-gray-600 px-2 py-2">✕ Reset</a>
+            @endif
         </form>
     </div>
 
@@ -30,6 +34,7 @@
                     <th class="px-4 py-3 text-left">Status</th>
                     <th class="px-4 py-3 text-left">Terakhir Dibuat</th>
                     <th class="px-4 py-3 text-center">Task Dibuat</th>
+                    <th class="px-4 py-3 text-left">Dibuat Oleh</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -48,6 +53,7 @@
                     </td>
                     <td class="px-4 py-3 text-gray-500 text-xs">{{ $def->last_generated_at?->format('d/m/Y') ?? '—' }}</td>
                     <td class="px-4 py-3 text-center text-gray-600">{{ $def->tasks_count }}</td>
+                    @include('partials.created-by-cell', ['user' => $def->creator, 'at' => $def->created_at])
                     <td class="px-4 py-3">
                         @if($def->project)
                         <a href="{{ route('recurring.index', $def->project) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Kelola</a>
@@ -55,7 +61,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="9" class="px-4 py-8 text-center text-gray-400">Belum ada recurring task.</td></tr>
+                <tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">{{ request('status') || request('created_by') ? 'Tidak ada recurring task sesuai filter.' : 'Belum ada recurring task.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

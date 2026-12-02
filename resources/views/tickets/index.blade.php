@@ -55,6 +55,10 @@
                         <option value="{{ $p }}" {{ request('priority') === $p ? 'selected' : '' }}>{{ ucfirst($p) }}</option>
                     @endforeach
                 </select>
+                @include('partials.created-by-filter')
+                @if(request('status') || request('priority') || request('created_by'))
+                    <a href="{{ $project ? route('tickets.index', $project) : route('tickets.all') }}" class="text-sm text-gray-400 hover:text-gray-600 px-2 py-2">✕ Reset</a>
+                @endif
             </form>
             @if($project)
                 <a href="{{ route('tickets.create', $project) }}"
@@ -79,7 +83,7 @@
                         <th class="px-4 py-3 text-left">Tipe</th>
                         <th class="px-4 py-3 text-left">Prioritas</th>
                         <th class="px-4 py-3 text-left">Status</th>
-                        <th class="px-4 py-3 text-left">Reporter</th>
+                        <th class="px-4 py-3 text-left">Dibuat Oleh</th>
                         <th class="px-4 py-3 text-left">Assignee</th>
                         <th class="px-4 py-3 text-left">Target Selesai (SLA)</th>
                         <th class="px-4 py-3 text-left">Dibuat</th>
