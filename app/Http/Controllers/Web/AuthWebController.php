@@ -82,8 +82,9 @@ class AuthWebController extends Controller
         }
 
         if (!$user->is_super_admin && $user->isCompanyExpired()) {
-            // Tetap login supaya user bisa memperpanjang mandiri via DOKU.
-            return redirect()->route('billing.renew');
+            // Masa aktif habis → tetap bisa masuk dalam mode hanya-lihat (lihat CheckActiveAccess);
+            // popup sekali setelah login mengarahkan ke perpanjangan.
+            $request->session()->flash('plan_limit', \App\Http\Middleware\CheckActiveAccess::notice());
         }
 
         if (!$request->session()->has('active_package')) {

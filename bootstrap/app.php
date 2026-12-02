@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\EnforceStorageQuota::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\EnforceStorageQuota::class);
 
+        // Masa aktif / free trial habis → API mobile hanya-lihat (web lewat alias check.active di routes/web.php)
+        $middleware->appendToGroup('api', \App\Http\Middleware\CheckActiveAccess::class);
+
         $middleware->alias([
             'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,

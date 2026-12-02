@@ -54,7 +54,9 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
-        return response()->json($request->user()->load('roles'));
+        // read_only = masa aktif / free trial perusahaan habis → aplikasi hanya boleh melihat data.
+        return response()->json($request->user()->load('roles')
+            ->setAttribute('read_only', \App\Http\Middleware\CheckActiveAccess::isReadOnly($request->user())));
     }
 
     // Sliding expiry: token yang sama diperpanjang, bukan diganti, supaya

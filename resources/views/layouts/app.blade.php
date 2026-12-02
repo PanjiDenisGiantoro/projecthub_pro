@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+@php $companyReadOnly = \App\Http\Middleware\CheckActiveAccess::isReadOnly(); @endphp
 <html lang="en" class="h-full">
 
 <head>
@@ -612,7 +613,20 @@
 
             {{-- Page content --}}
             <main class="@yield('main-class', 'flex-1 px-6 pb-8 overflow-auto')">
-                @if(auth()->check() && !auth()->user()->is_super_admin && auth()->user()->isCompanyExpiringSoon())
+                @if($companyReadOnly)
+                    <div class="mt-4 mb-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="flex items-center gap-2 flex-1">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            <span>
+                                <strong>Mode hanya-lihat.</strong> Masa aktif / free trial perusahaan Anda sudah habis.
+                                Data tetap bisa dilihat, tetapi tambah, ubah, dan hapus dinonaktifkan sampai langganan diperpanjang.
+                            </span>
+                        </div>
+                        <a href="{{ route('billing.renew') }}" class="shrink-0 text-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Perpanjang Sekarang</a>
+                    </div>
+                @elseif(auth()->check() && !auth()->user()->is_super_admin && auth()->user()->isCompanyExpiringSoon())
                     @php $daysLeft = auth()->user()->companyDaysRemaining(); @endphp
                     <div
                         class="mt-4 mb-2 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-2">
@@ -1338,6 +1352,23 @@
                 if (result.isConfirmed && notice.url) { window.location.href = notice.url; }
             });
         };
+
+        @if($companyReadOnly)
+        // Mode hanya-lihat (masa aktif habis): form tambah/ubah/hapus langsung ditahan di browser
+        // supaya isian tidak hilang; server tetap menolak lewat CheckActiveAccess.
+        (function () {
+            const notice = @json(\App\Http\Middleware\CheckActiveAccess::notice());
+            const allowed = /\/(billing|logout|switch-package|email\/verification-notification|push\/subscribe)(\/|$|\?)|\/read(\?|$)/;
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                const method = ((form.querySelector('input[name="_method"]') || {}).value || form.getAttribute('method') || 'get').toLowerCase();
+                if (method === 'get' || allowed.test(form.action || '')) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                window.showUpgradePrompt(notice);
+            }, true);
+        })();
+        @endif
 
         // Upload via fetch/XHR yang ditolak kuota paket (403 + plan_limit, mis. storage penuh) →
         // popup upgrade, berlaku untuk semua modul tanpa perlu ditangani satu per satu.
