@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PpnRate;
+use App\Models\Promo;
 use App\Models\SubscriptionOrder;
 use App\Models\User;
 use App\Services\SubscriptionCheckoutService;
@@ -151,16 +152,22 @@ class BillingController extends Controller
         abort_unless($package->is_active && $package->price > 0, 404);
 
         $request->validate([
-            'users' => 'nullable|integer|min:1',
-            'cycle' => 'nullable|in:' . implode(',', array_keys(Package::CYCLE_MONTHS)),
+            'users'      => 'nullable|integer|min:1',
+            'cycle'      => 'nullable|in:' . implode(',', array_keys(Package::CYCLE_MONTHS)),
+            'promo_code' => 'nullable|string|max:50',
         ]);
 
         $users = $request->integer('users') ?: $this->companyUserCount($registrant->company_id);
-        $quote = $package->quote($users, (string) $request->query('cycle', 'monthly'), $registrant->company_id);
+        $code  = Promo::normalizeCode($request->query('promo_code'));
+        $quote = $package->quote($users, (string) $request->query('cycle', 'monthly'), $registrant->company_id, $code);
 
         return response()->json([
             'package' => $this->packageJson($package),
             'quote'   => $this->quoteJson($quote),
+            // Kode diketik tapi tidak terpakai → alasannya (null kalau tidak ada kode / kode terpakai).
+            'promo_error' => $code && $quote['promo']?->code !== $code
+                ? (Promo::checkCode($code, $registrant->company_id)[1] ?? 'Ada promo lain dengan potongan lebih besar yang sudah dipakai.')
+                : null,
             'fees'    => PaymentMethod::active()->ordered()->get()->map(fn (PaymentMethod $m) => [
                 'code'  => $m->code,
                 'name'  => $m->name,
@@ -181,6 +188,7 @@ class BillingController extends Controller
             'users'          => 'required|integer|min:1',
             'cycle'          => 'required|in:' . implode(',', array_keys(Package::CYCLE_MONTHS)),
             'payment_method' => 'required|string',
+            'promo_code'     => 'nullable|string|max:50',
         ], ['payment_method.required' => 'Pilih metode pembayaran terlebih dahulu.']);
 
         $method = PaymentMethod::active()->where('code', $data['payment_method'])->first();
@@ -192,7 +200,7 @@ class BillingController extends Controller
         }
 
         try {
-            $order = $checkout->checkout($registrant, $package, (int) $data['users'], $data['cycle'], $method);
+            $order = $checkout->checkout($registrant, $package, (int) $data['users'], $data['cycle'], $method, $data['promo_code'] ?? null);
         } catch (\Throwable $e) {
             Log::error('Checkout DOKU gagal (API)', ['package' => $package->slug, 'error' => $e->getMessage()]);
 
@@ -305,7 +313,7 @@ class BillingController extends Controller
             'months'         => $q['months'],
             'price_per_user' => $q['price_per_user'],
             'gross'          => $q['gross'],
-            'promo'          => $q['promo'] ? ['id' => $q['promo']->id, 'name' => $q['promo']->name] : null,
+            'promo'          => $q['promo'] ? ['id' => $q['promo']->id, 'name' => $q['promo']->name, 'code' => $q['promo']->code] : null,
             'discount'       => $q['discount'],
             'subtotal'       => $q['subtotal'],
             'ppn_rate'       => $q['rate'],

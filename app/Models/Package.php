@@ -103,13 +103,14 @@ class Package extends Model
      * Rincian harga satu order: harga per user × user × bulan → potong promo terbaik → + PPN.
      * 'subtotal' = setelah promo (dasar PPN, dipakai order & DOKU), 'gross' = sebelum promo.
      * Tanpa $companyId hanya promo untuk semua perusahaan yang berlaku (mis. landing / daftar).
+     * $promoCode = kode promo yang diketik user (promo ber-kode hanya berlaku kalau kodenya cocok).
      */
-    public function quote(?int $users = null, string $cycle = 'monthly', ?int $companyId = null): array
+    public function quote(?int $users = null, string $cycle = 'monthly', ?int $companyId = null, ?string $promoCode = null): array
     {
         $cycle    = array_key_exists($cycle, self::CYCLE_MONTHS) ? $cycle : 'monthly';
         $users    = $this->clampUsers($users);
         $gross    = $this->subtotalFor($users, $cycle);
-        $promo    = Promo::bestFor($gross, $companyId);
+        $promo    = Promo::bestFor($gross, $companyId, null, $promoCode);
         $discount = $promo?->discountFor($gross) ?? 0;
 
         return [
@@ -119,6 +120,7 @@ class Package extends Model
             'price_per_user' => $this->pricePerUser($cycle),
             'gross'          => $gross,
             'promo'          => $promo,
+            'promo_code'     => Promo::normalizeCode($promoCode),
             'discount'       => $discount,
             'duration_days'  => $this->durationDaysFor($cycle),
         ] + PpnRate::breakdown($gross - $discount);

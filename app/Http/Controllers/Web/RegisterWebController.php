@@ -44,9 +44,32 @@ class RegisterWebController extends Controller
                 'max'          => $t->max_users,
             ]]),
             // Saat daftar belum ada perusahaan → hanya promo untuk semua perusahaan.
-            'promoData'    => Promo::applicable()->whereNull('company_id')->get()
-                ->map(fn (Promo $p) => ['name' => $p->name, 'type' => $p->discount_type, 'value' => $p->discount_value])->values(),
+            // Promo ber-kode tidak ikut; dicek lewat checkPromo() saat kodenya diketik.
+            'promoData'    => Promo::applicable()->whereNull('company_id')->whereNull('code')->get()
+                ->map(fn (Promo $p) => $this->promoJson($p))->values(),
         ]);
+    }
+
+    /** GET /daftar/cek-promo?code= — validasi kode promo yang diketik di halaman daftar. */
+    public function checkPromo(Request $request)
+    {
+        [$promo, $error] = Promo::checkCode((string) $request->query('code'));
+
+        return $promo
+            ? response()->json(['ok' => true, 'promo' => $this->promoJson($promo)])
+            : response()->json(['ok' => false, 'message' => $error], 422);
+    }
+
+    private function promoJson(Promo $p): array
+    {
+        return [
+            'name'     => $p->name,
+            'code'     => $p->code,
+            'type'     => $p->discount_type,
+            'value'    => $p->discount_value,
+            'label'    => $p->valueLabel(),
+            'duration' => $p->durationLabel(),
+        ];
     }
 
     /**
@@ -81,6 +104,7 @@ class RegisterWebController extends Controller
             'modules.*'    => [\Illuminate\Validation\Rule::in($selectableModules)],
             'users'        => 'nullable|integer|min:1',
             'cycle'        => 'nullable|in:' . implode(',', array_keys(Package::CYCLE_MONTHS)),
+            'promo_code'   => 'nullable|string|max:50',
         ], [
             'email.unique'       => 'Email ini sudah terdaftar.',
             'password.min'       => 'Password minimal 8 karakter.',
@@ -115,11 +139,13 @@ class RegisterWebController extends Controller
                 'is_active'            => true,
                 'is_registered'        => true,
                 'timezone'             => 'Asia/Jakarta',
-                // Free = gratis selamanya (active_until null = lifetime).
+                // Free = trial gratis selama duration_days paket (default 14 hari).
                 // Paket berbayar = belum bayar, langsung diarahkan ke DOKU setelah akun
                 // dibuat (lihat bawah); active_until di masa lalu supaya CheckActiveAccess
                 // memaksa ke billing.renew kalau pembayaran belum selesai/dibatalkan.
-                'active_until'         => $selectedPackage->price > 0 ? now()->subMinute() : null,
+                'active_until'         => $selectedPackage->price > 0
+                    ? now()->subMinute()
+                    : now()->addDays($selectedPackage->duration_days ?: 14),
             ]);
 
             $pkgIds = Package::whereIn('slug', $selectedModules)->pluck('id');
@@ -156,6 +182,7 @@ class RegisterWebController extends Controller
                 $selectedPackage,
                 'users' => $selectedPackage->clampUsers($request->integer('users')),
                 'cycle' => $request->input('cycle', 'monthly'),
+                'promo' => Promo::normalizeCode($request->input('promo_code')),
             ]);
         }
 

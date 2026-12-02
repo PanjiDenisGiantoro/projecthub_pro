@@ -90,10 +90,11 @@ Route::prefix('deploy')->name('deploy.')->group(function () {
 // ─── Public ───────────────────────────────────────────────────────────────────
 Route::get('/', fn() => view('landing', [
     'pricingTiers' => Package::tiers()->active()->orderBy('sort_order')->with('features')->get(),
-    'promos'       => \App\Models\Promo::applicable()->whereNull('company_id')->orderBy('end_date')->get(),
+    'promos'       => \App\Models\Promo::applicable()->whereNull('company_id')->whereNull('code')->orderBy('end_date')->get(),
 ]))->name('home');
 Route::get('/daftar', [RegisterWebController::class, 'show'])->name('register');
 Route::post('/daftar', [RegisterWebController::class, 'store'])->name('register.post');
+Route::get('/daftar/cek-promo', [RegisterWebController::class, 'checkPromo'])->middleware('throttle:20,1')->name('register.promo');
 Route::get('/privacy-policy', fn() => view('legal.privacy-policy'))->name('legal.privacy');
 Route::get('/terms-of-service', fn() => view('legal.terms-of-service'))->name('legal.terms');
 

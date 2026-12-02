@@ -36,6 +36,7 @@
         <input type="hidden" name="users" value="{{ $quote['users'] }}">
         <input type="hidden" name="cycle" value="{{ $quote['cycle'] }}">
         <input type="hidden" name="payment_method" :value="method">
+        <input type="hidden" name="promo" value="{{ $quote['promo_code'] }}">
 
         <div class="lg:col-span-2 space-y-5">
         {{-- Jumlah user & siklus tagihan (GET — rincian dihitung ulang di server) --}}
@@ -54,7 +55,7 @@
                     <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Siklus Tagihan</label>
                     <div class="grid grid-cols-2 gap-2">
                         @foreach(['monthly' => 'Bulanan', 'yearly' => 'Tahunan'] as $cycle => $label)
-                            <a :href="@js(route('billing.checkout.show', [$package, 'users' => $quote['users'], 'cycle' => $cycle])) + '&method=' + encodeURIComponent(method ?? '')"
+                            <a :href="@js(route('billing.checkout.show', [$package, 'users' => $quote['users'], 'cycle' => $cycle, 'promo' => $quote['promo_code']])) + '&method=' + encodeURIComponent(method ?? '')"
                                class="rounded-xl border-2 px-3 py-2 text-center text-sm font-semibold transition-all {{ $quote['cycle'] === $cycle ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-700 hover:border-gray-300' }}">
                                 {{ $label }}
                                 @if($cycle === 'yearly' && $package->price_yearly && $package->price_yearly < $package->price)
@@ -112,6 +113,31 @@
             <h2 class="text-base font-bold text-gray-900">Ringkasan</h2>
             <p class="text-sm text-gray-500 mt-1">Paket {{ $package->name }} · {{ $quote['cycle'] === 'yearly' ? 'Tahunan' : 'Bulanan' }} · {{ $quote['duration_days'] }} hari</p>
 
+            {{-- Kode promo: dihitung ulang di server lewat quote-form (GET) --}}
+            <div class="mt-4">
+                <label for="promo-input" class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Kode Promo</label>
+                @if($quote['promo_code'] && ! $promoError)
+                    <div class="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
+                        <div class="text-sm">
+                            <p class="font-semibold text-emerald-800"><span class="font-mono">{{ $quote['promo_code'] }}</span> diterapkan</p>
+                            <p class="text-xs text-emerald-700">{{ $quote['promo']->name }} · potongan {{ $quote['promo']->valueLabel() }}@if($quote['promo']->durationLabel()) selama {{ $quote['promo']->durationLabel() }}@endif</p>
+                        </div>
+                        <a href="{{ route('billing.checkout.show', [$package, 'users' => $quote['users'], 'cycle' => $quote['cycle']]) }}"
+                           class="text-emerald-700 hover:text-emerald-900 text-xs font-semibold shrink-0">Hapus</a>
+                    </div>
+                @else
+                    <div class="flex gap-2">
+                        <input id="promo-input" type="text" form="quote-form" name="promo" value="{{ $quote['promo_code'] }}" maxlength="50" autocomplete="off"
+                               placeholder="Masukkan kode promo" oninput="this.value = this.value.toUpperCase()"
+                               class="w-full px-3 py-2 border {{ $promoError ? 'border-red-400' : 'border-gray-300' }} rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit" form="quote-form" class="shrink-0 px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold">Pakai</button>
+                    </div>
+                    @if($promoError)
+                        <p class="text-xs text-red-600 mt-1">{{ $promoError }}</p>
+                    @endif
+                @endif
+            </div>
+
             <div class="mt-4 text-sm space-y-1">
                 <div class="flex justify-between gap-3 text-gray-500">
                     <span>{{ $rp($quote['price_per_user'] * $quote['months']) }} × {{ $quote['users'] }} user ({{ $quote['cycle'] === 'yearly' ? '1 tahun' : '1 bulan' }})</span>
@@ -148,6 +174,9 @@
     <form id="quote-form" method="GET" action="{{ route('billing.checkout.show', $package) }}" class="hidden">
         <input type="hidden" name="cycle" value="{{ $quote['cycle'] }}">
         <input type="hidden" name="method" :value="method">
+        @if($quote['promo_code'] && ! $promoError)
+            <input type="hidden" name="promo" value="{{ $quote['promo_code'] }}">
+        @endif
     </form>
 </div>
 @endsection

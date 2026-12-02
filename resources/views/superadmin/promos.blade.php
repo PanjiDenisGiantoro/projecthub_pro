@@ -8,9 +8,13 @@
     $promoJson = $promos->mapWithKeys(fn ($p) => [$p->id => [
         'id'             => $p->id,
         'name'           => $p->name,
+        'code'           => $p->code ?? '',
         'company_id'     => $p->company_id ? (string) $p->company_id : '',
         'discount_type'  => $p->discount_type,
         'discount_value' => $p->discount_type === 'percent' ? $p->discount_value : (int) $p->discount_value,
+        'period_type'    => $p->period_type ?: 'date',
+        'duration_value' => $p->duration_value ?? '',
+        'duration_unit'  => $p->duration_unit ?: 'month',
         'start_date'     => $p->start_date->toDateString(),
         'end_date'       => $p->end_date?->toDateString() ?? '',
         'is_active'      => $p->is_active,
@@ -22,10 +26,11 @@
         'berakhir'    => ['Berakhir', 'bg-slate-500/15 text-slate-300'],
         'nonaktif'    => ['Nonaktif', 'bg-red-500/15 text-red-400'],
     ];
-    $blank = ['id' => null, 'name' => '', 'company_id' => '', 'discount_type' => 'percent', 'discount_value' => '', 'start_date' => '', 'end_date' => '', 'is_active' => true, 'notes' => ''];
+    $blank = ['id' => null, 'name' => '', 'code' => '', 'company_id' => '', 'discount_type' => 'percent', 'discount_value' => '', 'period_type' => 'date', 'duration_value' => '', 'duration_unit' => 'month', 'start_date' => '', 'end_date' => '', 'is_active' => true, 'notes' => ''];
     $oldForm = $errors->any()
-        ? ['id' => old('id'), 'name' => old('name', ''), 'company_id' => (string) old('company_id', ''), 'discount_type' => old('discount_type', 'percent'),
-           'discount_value' => old('discount_value', ''), 'start_date' => old('start_date', ''), 'end_date' => old('end_date', ''),
+        ? ['id' => old('id'), 'name' => old('name', ''), 'code' => old('code', ''), 'company_id' => (string) old('company_id', ''), 'discount_type' => old('discount_type', 'percent'),
+           'discount_value' => old('discount_value', ''), 'period_type' => old('period_type', 'date'),
+           'duration_value' => old('duration_value', ''), 'duration_unit' => old('duration_unit', 'month'), 'start_date' => old('start_date', ''), 'end_date' => old('end_date', ''),
            'is_active' => (bool) old('is_active'), 'notes' => old('notes', '')]
         : $blank;
 @endphp
@@ -42,6 +47,8 @@
         <div>
             <p class="text-sm text-slate-400">Potongan harga langganan dalam periode tertentu, untuk semua perusahaan atau satu perusahaan.</p>
             <p class="text-xs text-slate-500 mt-0.5">Dipotong dari harga paket sebelum PPN. Kalau beberapa promo berlaku sekaligus, dipakai yang potongannya terbesar (tidak digabung).</p>
+            <p class="text-xs text-slate-500 mt-0.5"><span class="text-slate-400">Kode promo</span>: kalau diisi, promo hanya berlaku saat user mengetik kodenya di halaman daftar / pembayaran. Kosong = otomatis untuk semua.</p>
+            <p class="text-xs text-slate-500 mt-0.5"><span class="text-slate-400">Masa promo</span>: tiap perusahaan dapat potongan selama durasi tsb sejak pertama kali membayar dengan promo itu.</p>
         </div>
         <button type="button" @click="openCreate()"
                 class="shrink-0 inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-all">
@@ -70,12 +77,23 @@
                 <tr class="hover:bg-white/2 transition-colors">
                     <td class="px-6 py-4">
                         <p class="font-semibold text-white">{{ $p->name }}</p>
+                        @if($p->code)
+                            <span class="inline-block mt-1 font-mono text-[11px] font-semibold text-amber-300 bg-amber-500/10 rounded-md px-1.5 py-0.5">{{ $p->code }}</span>
+                        @else
+                            <span class="inline-block mt-1 text-[11px] text-slate-500">Otomatis (tanpa kode)</span>
+                        @endif
                         @if($p->notes)<p class="text-xs text-slate-500 mt-0.5">{{ $p->notes }}</p>@endif
                     </td>
                     <td class="px-6 py-4 font-semibold text-white">{{ $p->valueLabel() }}</td>
                     <td class="px-6 py-4 text-slate-300">{{ $p->company?->name ?? 'Semua perusahaan' }}</td>
                     <td class="px-6 py-4 text-slate-300 whitespace-nowrap">
-                        {{ $p->start_date->translatedFormat('d M Y') }} – {{ $p->end_date?->translatedFormat('d M Y') ?? 'seterusnya' }}
+                        @if($p->isUsagePeriod())
+                            <p class="font-medium text-white">Masa promo {{ $p->durationLabel() }}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">sejak pertama dipakai &middot; {{ $p->used_by_count }} perusahaan memakai</p>
+                            <p class="text-xs text-slate-500">Bisa mulai dipakai {{ $p->start_date->translatedFormat('d M Y') }} – {{ $p->end_date?->translatedFormat('d M Y') ?? 'seterusnya' }}</p>
+                        @else
+                            {{ $p->start_date->translatedFormat('d M Y') }} – {{ $p->end_date?->translatedFormat('d M Y') ?? 'seterusnya' }}
+                        @endif
                     </td>
                     <td class="px-6 py-4 text-center">
                         <span class="{{ $cls }} text-xs font-medium px-2.5 py-1 rounded-full">{{ $label }}</span>
@@ -149,6 +167,13 @@
                 </div>
 
                 <div class="space-y-1.5">
+                    <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Kode Promo (opsional)</label>
+                    <input type="text" name="code" x-model="form.code" @input="form.code = form.code.toUpperCase().replace(/\s+/g, '')" maxlength="50" placeholder="mis. AKHIRTAHUN25"
+                           class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:border-blue-500/60">
+                    <p class="text-xs text-slate-500">Kosongkan agar promo otomatis berlaku tanpa kode. Huruf, angka, - dan _ saja.</p>
+                </div>
+
+                <div class="space-y-1.5">
                     <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Berlaku Untuk</label>
                     <select name="company_id" x-model="form.company_id"
                             class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500/60">
@@ -178,14 +203,45 @@
                     </div>
                 </div>
 
+                <div class="space-y-1.5">
+                    <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Jenis Periode</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        @foreach(\App\Models\Promo::PERIOD_TYPES as $value => $label)
+                            <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer text-xs transition-colors"
+                                   :class="form.period_type === '{{ $value }}' ? 'border-blue-500/60 bg-blue-500/10 text-white' : 'border-white/10 bg-slate-800 text-slate-400'">
+                                <input type="radio" name="period_type" value="{{ $value }}" x-model="form.period_type" class="sr-only">
+                                {{ $label }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div x-show="form.period_type === 'usage'" x-cloak class="space-y-1.5">
+                    <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Lama Masa Promo</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="duration_value" x-model="form.duration_value" min="1" max="3650" step="1" placeholder="3"
+                               :required="form.period_type === 'usage'" :disabled="form.period_type !== 'usage'"
+                               class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-blue-500/60">
+                        <select name="duration_unit" x-model="form.duration_unit" :disabled="form.period_type !== 'usage'"
+                                class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500/60">
+                            @foreach(\App\Models\Promo::DURATION_UNITS as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <p class="text-xs text-slate-500">Dihitung sejak perusahaan pertama kali membayar dengan promo ini. Setelah habis, perusahaan itu tidak dapat potongan lagi.</p>
+                </div>
+
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1.5">
-                        <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Tanggal Mulai</label>
+                        <label class="text-xs font-medium text-slate-400 uppercase tracking-wide"
+                               x-text="form.period_type === 'usage' ? 'Bisa Dipakai Mulai' : 'Tanggal Mulai'"></label>
                         <input type="date" name="start_date" x-model="form.start_date" required
                                class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500/60">
                     </div>
                     <div class="space-y-1.5">
-                        <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Tanggal Berakhir</label>
+                        <label class="text-xs font-medium text-slate-400 uppercase tracking-wide"
+                               x-text="form.period_type === 'usage' ? 'Batas Mulai Pakai' : 'Tanggal Berakhir'"></label>
                         <input type="date" name="end_date" x-model="form.end_date"
                                class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500/60">
                     </div>

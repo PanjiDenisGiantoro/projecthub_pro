@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Package;
 use App\Models\PaymentMethod;
 use App\Models\PpnRate;
+use App\Models\Promo;
 use App\Models\SubscriptionOrder;
 use App\Models\User;
 use App\Services\DokuService;
@@ -66,7 +67,7 @@ class BillingWebController extends Controller
     {
         abort_unless(Auth::user()->can('access billing'), 403);
 
-        $orders = SubscriptionOrder::with('package')
+        $orders = SubscriptionOrder::with(['package', 'promo'])
             ->where('company_id', Auth::user()->company_id)
             ->latest()
             ->paginate($this->perPage($request))
@@ -112,13 +113,19 @@ class BillingWebController extends Controller
         abort_unless($package->is_active && $package->price > 0, 404);
 
         $users = $request->integer('users') ?: $this->companyUserCount($registrant->company_id);
-        $quote = $package->quote($users, (string) $request->query('cycle', 'monthly'), $registrant->company_id);
+        $code  = Promo::normalizeCode($request->query('promo'));
+        $quote = $package->quote($users, (string) $request->query('cycle', 'monthly'), $registrant->company_id, $code);
+        // Kode diketik tapi tidak terpakai → tampilkan alasannya.
+        $promoError = $code && $quote['promo']?->code !== $code
+            ? (Promo::checkCode($code, $registrant->company_id)[1] ?? 'Ada promo lain dengan potongan lebih besar yang sudah dipakai.')
+            : null;
 
         $methods = PaymentMethod::active()->ordered()->get();
 
         return view('billing.checkout', [
-            'package' => $package,
-            'quote'   => $quote,
+            'package'    => $package,
+            'quote'      => $quote,
+            'promoError' => $promoError,
             'methods' => $methods,
             'fees'    => $methods->mapWithKeys(fn ($m) => [$m->code => $m->feeFor($quote['total'])]),
         ]);
@@ -137,6 +144,7 @@ class BillingWebController extends Controller
             'users' => 'required|integer|min:1',
             'cycle'          => 'required|in:' . implode(',', array_keys(Package::CYCLE_MONTHS)),
             'payment_method' => 'required|string',
+            'promo'          => 'nullable|string|max:50',
         ], ['payment_method.required' => 'Pilih metode pembayaran terlebih dahulu.']);
 
         $method = PaymentMethod::active()->where('code', $request->input('payment_method'))->first();
@@ -146,7 +154,7 @@ class BillingWebController extends Controller
 
         try {
             $order = app(SubscriptionCheckoutService::class)
-                ->checkout($registrant, $package, $request->integer('users'), $request->input('cycle'), $method);
+                ->checkout($registrant, $package, $request->integer('users'), $request->input('cycle'), $method, $request->input('promo'));
         } catch (\Throwable $e) {
             Log::error('Checkout DOKU gagal', ['package' => $package->slug, 'error' => $e->getMessage()]);
 

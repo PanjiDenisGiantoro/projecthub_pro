@@ -16,11 +16,14 @@
     <div class="space-y-3">
     <h2 class="text-sm font-semibold text-gray-700">Riwayat Pembayaran</h2>
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
                 <tr>
                     <th class="px-4 py-3 text-left">No. Order</th>
                     <th class="px-4 py-3 text-left">Paket</th>
+                    <th class="px-4 py-3 text-left">Promo</th>
+                    <th class="px-4 py-3 text-right">Potongan</th>
                     <th class="px-4 py-3 text-left">Jumlah</th>
                     <th class="px-4 py-3 text-left">Status</th>
                     <th class="px-4 py-3 text-left">Tanggal Dibuat</th>
@@ -50,7 +53,25 @@
                     <td class="px-4 py-3 text-gray-600">
                         {{ $order->package?->name ?? $order->package_name }}
                         @if($order->user_count)<p class="text-[11px] text-gray-400">{{ $order->cycleLabel() }}</p>@endif
-                        @if($order->promo_name)<p class="text-[11px] text-emerald-600">Promo {{ $order->promo_name }} −Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</p>@endif
+                    </td>
+                    <td class="px-4 py-3">
+                        @if($order->promo_name)
+                            <p class="text-gray-800">{{ $order->promo_name }}</p>
+                            <p class="text-[11px] text-gray-400">
+                                @if($order->promo?->code)<span class="font-mono font-semibold text-emerald-700">{{ $order->promo->code }}</span> · @endif
+                                @if($order->promo){{ $order->promo->valueLabel() }}@endif
+                            </p>
+                        @else
+                            <span class="text-gray-400">—</span>
+                        @endif
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                        @if($order->discount_amount > 0)
+                            <p class="font-medium text-emerald-600">−Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</p>
+                            <p class="text-[11px] text-gray-400">dari Rp {{ number_format($order->grossAmount(), 0, ',', '.') }}</p>
+                        @else
+                            <span class="text-gray-400">—</span>
+                        @endif
                     </td>
                     <td class="px-4 py-3 font-medium text-gray-800">
                         Rp {{ number_format($order->amount, 0, ',', '.') }}
@@ -91,11 +112,12 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-4 py-8 text-center text-gray-400">Belum ada riwayat pembayaran.</td>
+                    <td colspan="9" class="px-4 py-8 text-center text-gray-400">Belum ada riwayat pembayaran.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
+        </div>
         <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between gap-3 flex-wrap">
             <x-per-page />
             @if($orders->hasPages())
