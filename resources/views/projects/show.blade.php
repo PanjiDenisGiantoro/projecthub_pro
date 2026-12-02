@@ -326,8 +326,44 @@
                                             Edit Project
                                         </button>
                                     @endif
+
+                                    {{-- Project tidak bisa dihapus, hanya diarsipkan (tetap dihitung ke limit paket) --}}
+                                    @can('delete project')
+                                        @if($project->isArchived())
+                                            <form method="POST" action="{{ route('projects.unarchive', $project) }}"
+                                                  data-confirm-submit="Aktifkan lagi project ini?"
+                                                  data-confirm-text="{{ $project->name }} akan tampil kembali di daftar project."
+                                                  data-confirm-btn="Ya, Aktifkan">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-xl hover:bg-gray-50 transition shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                                    Aktifkan Lagi
+                                                </button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('projects.archive', $project) }}"
+                                                  data-confirm-submit="Arsipkan project ini?"
+                                                  data-confirm-text="{{ $project->name }} akan disembunyikan dari daftar project (bisa diaktifkan lagi kapan saja) dan tetap dihitung ke limit project paket. Project tidak bisa dihapus."
+                                                  data-confirm-btn="Ya, Arsipkan">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-xl hover:bg-gray-50 transition shadow-2xs">
+                                                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                                                    Arsipkan
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endcan
                                 </div>
                             </div>
+
+                            @if($project->isArchived())
+                                <div class="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                                    <strong>Project ini diarsipkan</strong> pada {{ $project->archived_at->translatedFormat('d M Y H:i') }}@if($project->archivedBy) oleh {{ $project->archivedBy->name }}@endif.
+                                    Project arsip disembunyikan dari daftar project dan tetap dihitung ke limit project paket.
+                                </div>
+                            @endif
 
                             {{-- Meta Info Line --}}
                             <div
@@ -1191,22 +1227,7 @@
 
                                                             {{-- 3. Assignee (col-span-1) --}}
                                                             <div class="col-span-1 list-assignee-container flex items-center">
-                                                                @if($allMembers->isNotEmpty())
-                                                                    @php $assignee = $allMembers->first(); @endphp
-                                                                    @if($assignee->avatar)
-                                                                        <img src="{{ Storage::url($assignee->avatar) }}" alt="{{ $assignee->name }}"
-                                                                            title="{{ $assignee->name }}"
-                                                                            class="w-6 h-6 rounded-full object-cover shadow-2xs">
-                                                                    @else
-                                                                        <div class="w-6 h-6 rounded-full ring-2 ring-white dark:ring-gray-800 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs"
-                                                                            style="background-color: {{ $assignee->avatarColor() }};"
-                                                                            title="{{ $assignee->name }}">
-                                                                            {{ $assignee->initials() }}
-                                                                        </div>
-                                                                    @endif
-                                                                @else
-                                                                    <span class="text-xs text-gray-300">—</span>
-                                                                @endif
+                                                                @include('tasks.partials.member-avatars', ['members' => $allMembers])
                                                             </div>
 
                                                             {{-- 4. Labels (col-span-2) --}}

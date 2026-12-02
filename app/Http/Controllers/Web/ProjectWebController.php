@@ -71,8 +71,11 @@ class ProjectWebController extends Controller
             });
         }
 
+        // Arsip: default disembunyikan, hanya tampil di filter status=archived.
+        $request->input('status') === 'archived' ? $query->archived() : $query->notArchived();
+
         // Status filter
-        if ($request->filled('status')) {
+        if ($request->filled('status') && $request->status !== 'archived') {
             $status = $request->status;
             if ($status === 'overdue') {
                 $query->whereNotIn('status', ['completed', 'cancelled'])
@@ -565,11 +568,43 @@ class ProjectWebController extends Controller
         return back()->with('success', 'Meeting berhasil dibuat.');
     }
 
+    /** Project tidak bisa dihapus — hanya bisa diarsipkan (tetap dihitung ke limit paket). */
     public function destroy(Project $project)
     {
-        $project->delete();
+        $message = 'Project tidak bisa dihapus. Gunakan Arsipkan; project yang diarsipkan tetap dihitung ke limit paket.';
 
-        return redirect()->route('projects.index')->with('success', 'Proyek dihapus.');
+        return request()->expectsJson()
+            ? response()->json(['message' => $message], 403)
+            : back()->with('error', $message);
+    }
+
+    public function archive(Project $project)
+    {
+        $this->authorize('view', $project);
+
+        if (! $project->isArchived()) {
+            $project->archive(auth()->user());
+            if (function_exists('activity')) {
+                activity('project')->performedOn($project)->causedBy(auth()->user())->log('archived');
+            }
+        }
+
+        return back()
+            ->with('success', "Project {$project->name} diarsipkan. Lihat di filter Archived; project arsip tetap dihitung ke limit paket.");
+    }
+
+    public function unarchive(Project $project)
+    {
+        $this->authorize('view', $project);
+
+        if ($project->isArchived()) {
+            $project->unarchive();
+            if (function_exists('activity')) {
+                activity('project')->performedOn($project)->causedBy(auth()->user())->log('unarchived');
+            }
+        }
+
+        return back()->with('success', "Project {$project->name} diaktifkan kembali.");
     }
 
     public function addMember(Request $request, Project $project)

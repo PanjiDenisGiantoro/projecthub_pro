@@ -132,6 +132,7 @@
             'draft' => 'Draft',
             'cancelled' => 'Cancelled',
             'overdue' => 'Overdue',
+            'archived' => 'Archived',
         ];
         $selectedStatus = request('status', '');
         $selectedStatusLabel = $statusOptions[$selectedStatus] ?? ($selectedStatus ? ucfirst($selectedStatus) : 'All');
@@ -307,6 +308,16 @@
                 </div>
             </div>
 
+            {{-- Pintas ke project yang diarsipkan --}}
+            @php $viewingArchived = request('status') === 'archived'; @endphp
+            <a href="{{ route('projects.index', array_merge(request()->except(['page', 'status']), $viewingArchived ? [] : ['status' => 'archived'])) }}"
+               class="inline-flex items-center gap-1.5 px-3 py-2 border rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer {{ $viewingArchived ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white hover:bg-gray-50 border-gray-200/90 text-gray-600' }}">
+                <svg class="w-3.5 h-3.5 {{ $viewingArchived ? 'text-blue-600' : 'text-gray-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                </svg>
+                <span>{{ $viewingArchived ? 'Kembali ke project aktif' : 'Arsip' }}</span>
+            </a>
+
             @if(request('search') || request('status') || request('manager_id') || request('client_id') || request('deadline'))
                 <a href="{{ route('projects.index', ['view' => request('view', 'card')]) }}"
                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-gray-50 border border-gray-200/90 text-gray-600 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer">
@@ -423,7 +434,9 @@
                         ? (int) $project->progress
                         : ($totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0);
 
-                    if ($project->status === 'completed') {
+                    if ($project->isArchived()) {
+                        $sc = ['label' => 'Archived', 'class' => 'bg-gray-100 text-gray-600', 'dot' => 'bg-gray-400'];
+                    } elseif ($project->status === 'completed') {
                         $sc = ['label' => 'Completed', 'class' => 'bg-emerald-50 text-emerald-700', 'dot' => 'bg-emerald-500'];
                     } elseif ($project->status === 'on_hold') {
                         $sc = ['label' => 'Pending', 'class' => 'bg-purple-50 text-purple-700', 'dot' => 'bg-purple-500'];
@@ -579,6 +592,7 @@
                                 Edit Info
                             </button>
                         @endif
+                        @include('projects.partials.archive-button', ['project' => $project, 'size' => 'grid'])
                         <a href="{{ route('projects.show', $project) }}"
                            class="flex-1 py-2.5 px-3 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-600 text-xs font-semibold rounded-xl text-center transition cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <span>Details</span>
@@ -617,7 +631,9 @@
                                     ? (int) $project->progress
                                     : ($totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0);
 
-                                if ($project->status === 'completed') {
+                                if ($project->isArchived()) {
+                                    $sc = ['label' => 'Archived', 'class' => 'bg-gray-100 text-gray-600', 'dot' => 'bg-gray-400'];
+                                } elseif ($project->status === 'completed') {
                                     $sc = ['label' => 'Completed', 'class' => 'bg-emerald-50 text-emerald-700', 'dot' => 'bg-emerald-500'];
                                 } elseif ($project->status === 'on_hold') {
                                     $sc = ['label' => 'Pending', 'class' => 'bg-purple-50 text-purple-700', 'dot' => 'bg-purple-500'];
@@ -760,6 +776,7 @@
                                                 Edit
                                             </button>
                                         @endif
+                                        @include('projects.partials.archive-button', ['project' => $project, 'size' => 'list'])
                                         <a href="{{ route('projects.show', $project) }}"
                                            class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-600 text-xs font-semibold rounded-lg transition inline-flex items-center gap-1 cursor-pointer">
                                             <span>Details</span>

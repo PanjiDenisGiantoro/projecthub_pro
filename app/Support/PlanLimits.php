@@ -242,7 +242,9 @@ class PlanLimits
             ? ['user', $this->maxUsers()]
             : ['project', $this->maxProjects()];
 
-        $hint = $resource === 'user' ? ' (user nonaktif tetap dihitung; hapus user yang tidak dipakai untuk mengosongkan slot)' : '';
+        $hint = $resource === 'user'
+            ? ' (user nonaktif tetap dihitung; hapus user yang tidak dipakai untuk mengosongkan slot)'
+            : ' (project yang diarsipkan tetap dihitung)';
 
         return [
             'title'   => 'Batas paket tercapai',

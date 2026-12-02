@@ -232,7 +232,9 @@ Route::middleware(['auth', 'check.active', 'verified'])->group(function () {
         Route::post('/projects/{project}/meeting', [ProjectWebController::class, 'createMeeting'])->name('projects.meeting.create');
     });
     Route::middleware('can:delete project')->group(function () {
-        Route::delete('/projects/{project}', [ProjectWebController::class, 'destroy'])->name('projects.destroy');
+        Route::delete('/projects/{project}', [ProjectWebController::class, 'destroy'])->name('projects.destroy'); // ditolak: project hanya bisa diarsipkan
+        Route::post('/projects/{project}/archive', [ProjectWebController::class, 'archive'])->name('projects.archive');
+        Route::post('/projects/{project}/unarchive', [ProjectWebController::class, 'unarchive'])->name('projects.unarchive');
     });
     Route::middleware('can:manage project members')->group(function () {
         Route::post('/projects/{project}/members', [ProjectWebController::class, 'addMember'])->name('projects.members.add');

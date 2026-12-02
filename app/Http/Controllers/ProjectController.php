@@ -13,7 +13,9 @@ class ProjectController extends Controller
     {
         $user = $request->user();
 
+        // ?archived=1 → hanya project arsip; default project arsip disembunyikan.
         $query = Project::with(['client', 'manager', 'members.user'])
+            ->when($request->boolean('archived'), fn ($q) => $q->archived(), fn ($q) => $q->notArchived())
             ->when($request->status, fn($q) => $q->where('status', $request->status));
 
         if ($user->hasRole('client')) {
@@ -84,10 +86,41 @@ class ProjectController extends Controller
         return response()->json($project->fresh()->load(['client', 'manager']));
     }
 
+    /** Project tidak bisa dihapus — pakai POST /projects/{project}/archive. */
     public function destroy(Project $project)
     {
-        $project->delete();
-        return response()->json(['message' => 'Project deleted.']);
+        return response()->json([
+            'message' => 'Project tidak bisa dihapus. Gunakan arsip; project yang diarsipkan tetap dihitung ke limit paket.',
+        ], 403);
+    }
+
+    public function archive(Request $request, Project $project)
+    {
+        $this->authorizeArchive($request, $project);
+
+        if (! $project->isArchived()) {
+            $project->archive($request->user());
+        }
+
+        return response()->json(['message' => 'Project diarsipkan.', 'data' => $project->fresh()]);
+    }
+
+    public function unarchive(Request $request, Project $project)
+    {
+        $this->authorizeArchive($request, $project);
+
+        if ($project->isArchived()) {
+            $project->unarchive();
+        }
+
+        return response()->json(['message' => 'Project diaktifkan kembali.', 'data' => $project->fresh()]);
+    }
+
+    /** Sama dengan web: arsip/aktifkan hanya untuk yang punya izin 'delete project' dan akses ke project tsb. */
+    private function authorizeArchive(Request $request, Project $project): void
+    {
+        abort_unless($request->user()->can('delete project') && $request->user()->can('view', $project), 403,
+            'Anda tidak punya izin mengarsipkan project ini.');
     }
 
     public function addMember(Request $request, Project $project)

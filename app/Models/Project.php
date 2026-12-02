@@ -112,7 +112,42 @@ class Project extends Model
             'meeting_default_duration_minutes' => 'integer',
             'meeting_starts_at' => 'datetime',
             'images' => 'array',
+            'archived_at' => 'datetime',
         ];
+    }
+
+    // ── Arsip ──────────────────────────────────────────────────────────────
+    // Project tidak bisa dihapus, hanya diarsipkan. Project arsip tetap dihitung
+    // ke limit project paket (PlanLimits::projectCount menghitung semua yang belum dihapus).
+
+    public function archivedBy()
+    {
+        return $this->belongsTo(User::class, 'archived_by');
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function scopeArchived($query)
+    {
+        return $query->whereNotNull('archived_at');
+    }
+
+    public function scopeNotArchived($query)
+    {
+        return $query->whereNull('archived_at');
+    }
+
+    public function archive(?User $by = null): void
+    {
+        $this->forceFill(['archived_at' => now(), 'archived_by' => $by?->id])->save();
+    }
+
+    public function unarchive(): void
+    {
+        $this->forceFill(['archived_at' => null, 'archived_by' => null])->save();
     }
 
     /** Max jumlah foto/logo proyek yang boleh diunggah (lihat ProjectWebController::store/update). */

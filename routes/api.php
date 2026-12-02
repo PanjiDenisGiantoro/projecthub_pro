@@ -119,7 +119,9 @@ Route::middleware('auth:sanctum')->group(function () {
         // Project management
         Route::post('/projects', [ProjectController::class, 'store']);
         Route::put('/projects/{project}', [ProjectController::class, 'update']);
-        Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
+        Route::delete('/projects/{project}', [ProjectController::class, 'destroy']); // ditolak: project hanya bisa diarsipkan
+        Route::post('/projects/{project}/archive', [ProjectController::class, 'archive']);
+        Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive']);
         Route::post('/projects/{project}/members', [ProjectController::class, 'addMember']);
         Route::delete('/projects/{project}/members/{userId}', [ProjectController::class, 'removeMember']);
 
