@@ -32,7 +32,8 @@ class BugTicketController extends Controller
             ->when($request->status,   fn($q) => $q->where('status', $request->status))
             ->when($request->priority, fn($q) => $q->where('priority', $request->priority))
             ->when($request->type,     fn($q) => $q->where('type', $request->type))
-            ->when($request->search,   fn($q) => $q->where('title', 'like', "%{$request->search}%"));
+            ->when($request->search,   fn($q) => $q->where('title', 'like', "%{$request->search}%"))
+            ->when($request->created_by, fn($q) => $q->where('reporter_id', $request->created_by)); // pembuat = reporter
 
         if ($request->user()->hasRole('client')) {
             $query->where('reporter_id', $request->user()->id);

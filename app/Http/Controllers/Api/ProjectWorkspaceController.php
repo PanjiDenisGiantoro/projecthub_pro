@@ -40,11 +40,13 @@ class ProjectWorkspaceController extends Controller
 
     // ── Sprint ───────────────────────────────────────────────────────────────
 
-    public function sprints(Project $project): JsonResponse
+    public function sprints(Request $request, Project $project): JsonResponse
     {
         $this->authorize('view', $project);
 
-        $sprints = $project->sprints()->with('milestone:id,title')->withCount('tasks')->orderByDesc('start_date')->get();
+        $sprints = $project->sprints()->with(['milestone:id,title', 'creator:id,name'])->withCount('tasks')
+            ->when($request->query('created_by'), fn ($q, $by) => $q->where('created_by', $by))
+            ->orderByDesc('start_date')->get();
 
         return response()->json($sprints->map(fn (Sprint $s) => $this->sprintJson($s))->values());
     }
@@ -137,6 +139,9 @@ class ProjectWorkspaceController extends Controller
             'milestone_id' => $s->milestone_id,
             'milestone'    => $s->milestone?->title,
             'assigned_to'  => $s->assigned_to,
+            'created_by'   => $s->created_by,
+            'creator'      => $s->relationLoaded('creator') && $s->creator ? ['id' => $s->creator->id, 'name' => $s->creator->name] : null,
+            'created_at'   => $s->created_at?->toIso8601String(),
             'tasks_count'  => (int) ($s->tasks_count ?? 0),
         ];
     }
