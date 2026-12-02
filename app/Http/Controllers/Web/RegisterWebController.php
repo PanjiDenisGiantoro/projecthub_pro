@@ -47,7 +47,15 @@ class RegisterWebController extends Controller
             // Promo ber-kode tidak ikut; dicek lewat checkPromo() saat kodenya diketik.
             'promoData'    => Promo::applicable()->whereNull('company_id')->whereNull('code')->get()
                 ->map(fn (Promo $p) => $this->promoJson($p))->values(),
+            'customTemplate' => $custom = $this->customTemplate(),
+            'customData'   => $custom?->customClientData(),
         ]);
+    }
+
+    /** Template paket Custom kalau aktif & berharga. */
+    private function customTemplate(): ?Package
+    {
+        return Package::activeCustomTemplate();
     }
 
     /** GET /daftar/cek-promo?code= — validasi kode promo yang diketik di halaman daftar. */
@@ -87,6 +95,11 @@ class RegisterWebController extends Controller
     {
         $selectableTiers = Package::tiers()->active()->where('cta_type', 'register')->get();
         $selectablePlans = $selectableTiers->pluck('slug');
+        $customTemplate  = $this->customTemplate();
+        if ($customTemplate) {
+            $selectablePlans->push('custom');
+        }
+        $isCustom = $request->input('plan') === 'custom' && $customTemplate;
         $selectableModules = $this->selectableModules()->pluck('slug');
 
         $request->validate([
@@ -105,7 +118,17 @@ class RegisterWebController extends Controller
             'users'        => 'nullable|integer|min:1',
             'cycle'        => 'nullable|in:' . implode(',', array_keys(Package::CYCLE_MONTHS)),
             'promo_code'   => 'nullable|string|max:50',
+            // Paket Custom: user, storage & project dipilih sendiri.
+            'custom_users'      => $isCustom ? 'required|integer|min:' . $customTemplate->min_users . '|max:' . $customTemplate->max_users : 'nullable',
+            'custom_storage_gb' => $isCustom ? ['required', 'integer', \Illuminate\Validation\Rule::in($customTemplate->customStorageSteps())] : 'nullable',
+            'custom_projects'   => $isCustom ? 'nullable|required_unless:custom_unlimited_projects,1|integer|min:1|max:' . $customTemplate->customRates()['max_projects'] : 'nullable',
+            'custom_unlimited_projects' => 'nullable|boolean',
         ], [
+            'custom_users.min'   => 'Paket Custom minimal :min user.',
+            'custom_users.max'   => 'Paket Custom maksimal :max user. Lebih dari itu, hubungi sales.',
+            'custom_storage_gb.*'        => 'Pilih storage paket Custom dari pilihan yang tersedia.',
+            'custom_projects.required_unless' => 'Isi jumlah project paket Custom atau pilih Unlimited.',
+            'custom_projects.*'          => 'Jumlah project paket Custom tidak valid.',
             'email.unique'       => 'Email ini sudah terdaftar.',
             'password.min'       => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
@@ -113,10 +136,10 @@ class RegisterWebController extends Controller
             'modules.min'        => 'Pilih minimal satu modul aplikasi.',
         ]);
 
-        $selectedPackage = $selectableTiers->firstWhere('slug', $request->plan);
+        $selectedPackage = $isCustom ? $customTemplate : $selectableTiers->firstWhere('slug', $request->plan);
         $selectedModules = $request->input('modules', []);
 
-        $user = DB::transaction(function () use ($request, $selectedPackage, $selectedModules) {
+        $user = DB::transaction(function () use ($request, &$selectedPackage, $selectedModules, $isCustom) {
             $company = Company::create([
                 'name'      => $request->company_name,
                 'code'      => Company::uniqueCodeFor($request->company_name),
@@ -151,6 +174,15 @@ class RegisterWebController extends Controller
             $pkgIds = Package::whereIn('slug', $selectedModules)->pluck('id');
             $user->packages()->sync($pkgIds);
 
+            // Custom: buat paket tier privat perusahaan dengan kuota pilihan; checkout di bawah memakai paket ini.
+            if ($isCustom) {
+                $selectedPackage = $selectedPackage->makeCompanyCustomPackage(
+                    $company->id,
+                    $request->integer('custom_storage_gb'),
+                    $request->boolean('custom_unlimited_projects') ? null : $request->integer('custom_projects'),
+                );
+            }
+
             // Clone HRIS master templates for this company (hanya kalau modul HRIS dipilih)
             if (in_array('hris', $selectedModules, true)) {
                 LeaveType::whereNull('company_id')->get()->each(function ($t) use ($company) {
@@ -180,7 +212,7 @@ class RegisterWebController extends Controller
 
             return redirect()->route('billing.checkout.show', [
                 $selectedPackage,
-                'users' => $selectedPackage->clampUsers($request->integer('users')),
+                'users' => $selectedPackage->clampUsers($request->integer($isCustom ? 'custom_users' : 'users')),
                 'cycle' => $request->input('cycle', 'monthly'),
                 'promo' => Promo::normalizeCode($request->input('promo_code')),
             ]);

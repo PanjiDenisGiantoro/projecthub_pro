@@ -141,8 +141,14 @@
             <div class="mt-4 text-sm space-y-1">
                 <div class="flex justify-between gap-3 text-gray-500">
                     <span>{{ $rp($quote['price_per_user'] * $quote['months']) }} × {{ $quote['users'] }} user ({{ $quote['cycle'] === 'yearly' ? '1 tahun' : '1 bulan' }})</span>
-                    <span class="text-gray-800 whitespace-nowrap">{{ $rp($quote['gross']) }}</span>
+                    <span class="text-gray-800 whitespace-nowrap">{{ $rp($quote['users_subtotal']) }}</span>
                 </div>
+                @if($quote['addon'] > 0)
+                    <div class="flex justify-between gap-3 text-gray-500">
+                        <span>Tambahan storage & project ({{ $package->storage_label }} · {{ $package->max_projects === null ? 'project unlimited' : $package->max_projects . ' project' }})</span>
+                        <span class="text-gray-800 whitespace-nowrap">{{ $rp($quote['addon']) }}</span>
+                    </div>
+                @endif
                 @if($quote['discount'] > 0)
                     <div class="flex justify-between gap-3 text-emerald-600">
                         <span>Promo {{ $quote['promo']->name }} ({{ $quote['promo']->valueLabel() }})</span>

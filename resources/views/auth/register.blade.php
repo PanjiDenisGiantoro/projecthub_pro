@@ -56,6 +56,14 @@
         <input type="hidden" name="plan" x-model="plan">
         <input type="hidden" name="cycle" x-model="cycle">
         <input type="hidden" name="users" :value="clampedUsers">
+        <template x-if="plan === 'custom'">
+            <div>
+                <input type="hidden" name="custom_users" :value="clampedUsers">
+                <input type="hidden" name="custom_storage_gb" :value="customStorageGb">
+                <input type="hidden" name="custom_projects" :value="custom.unlimited ? '' : custom.projects">
+                <input type="hidden" name="custom_unlimited_projects" :value="custom.unlimited ? 1 : 0">
+            </div>
+        </template>
         <input type="hidden" name="promo_code" :value="isPaid && codePromo ? codePromo.code : ''">
 
         {{-- ── 1. Pilih paket ─────────────────────────────────────────── --}}
@@ -104,8 +112,10 @@
                             @endif
                         </div>
 
+                        @include('billing._quota', ['package' => $tier])
+
                         <ul class="mt-4 pt-4 border-t border-gray-100 space-y-1.5 text-gray-600">
-                            @foreach($tier->features as $feature)
+                            @foreach($tier->extraFeatures() as $feature)
                                 <li class="flex items-start gap-1.5 text-xs">
                                     <svg class="w-3.5 h-3.5 mt-0.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                     {{ $feature->label }}
@@ -116,14 +126,83 @@
                 @endforeach
             </div>
 
+            {{-- ── Paket Custom: atur sendiri user, storage & project, harga dihitung & langsung bayar ── --}}
+            @if($customData)
+            <div @click="selectCustom()" role="button"
+                 class="mt-3 rounded-2xl border-2 bg-white p-5 sm:p-6 cursor-pointer transition-colors"
+                 :class="plan === 'custom' ? 'border-blue-600 bg-blue-50/40' : 'border-gray-200 hover:border-gray-300'">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Custom <span class="font-normal text-gray-500">· Atur sendiri jumlah user, storage & project.</span></p>
+                        <p class="text-xs text-gray-500 mt-0.5">
+                            Mulai {{ \App\Models\Package::rupiah($customData['price']) }} / user / bulan · termasuk {{ $customData['included_gb'] }} GB & {{ $customData['included_projects'] }} project
+                            @if($customTemplate->support_label) · {{ $customTemplate->support_label }}@endif
+                        </p>
+                    </div>
+                    <span class="w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center"
+                          :class="plan === 'custom' ? 'border-blue-600 bg-blue-600' : 'border-gray-300'">
+                        <svg x-show="plan === 'custom'" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-4">
+                    <div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-gray-600 uppercase tracking-wide">User</span>
+                            <span class="font-bold text-gray-900" x-text="customUsers.toLocaleString('id-ID') + ' user'"></span>
+                        </div>
+                        <input type="range" :value="customUsers" @input="selectCustom(); setUsers($event.target.value)"
+                               :min="tiers.custom.min" :max="tiers.custom.max" step="1" class="w-full mt-2 accent-blue-600">
+                        <div class="flex justify-between text-[11px] text-gray-400"><span x-text="tiers.custom.min"></span><span x-text="tiers.custom.max"></span></div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-gray-600 uppercase tracking-wide">Storage</span>
+                            <span class="font-bold text-gray-900" x-text="fmtGb(customStorageGb)"></span>
+                        </div>
+                        <input type="range" x-model.number="custom.storageIdx" @input="selectCustom()" min="0" :max="custom.storage_steps.length - 1" step="1" class="w-full mt-2 accent-blue-600">
+                        <div class="flex justify-between text-[11px] text-gray-400">
+                            <span x-text="fmtGb(custom.storage_steps[0]) + ' (termasuk)'"></span>
+                            <span x-text="fmtGb(custom.storage_steps[custom.storage_steps.length - 1])"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-gray-600 uppercase tracking-wide">Project</span>
+                            <span class="font-bold text-gray-900" x-text="custom.unlimited ? 'Unlimited' : custom.projects + ' project'"></span>
+                        </div>
+                        <input type="range" x-model.number="custom.projects" @input="selectCustom()" :min="custom.included_projects" :max="custom.max_projects" step="1"
+                               :disabled="custom.unlimited" class="w-full mt-2 accent-blue-600" :class="custom.unlimited ? 'opacity-40' : ''">
+                        <div class="flex justify-between items-center text-[11px] text-gray-400">
+                            <span x-text="custom.included_projects + ' (termasuk)'"></span>
+                            <label class="inline-flex items-center gap-1.5 text-gray-600 cursor-pointer" @click.stop>
+                                <input type="checkbox" x-model="custom.unlimited" @change="selectCustom()" class="accent-blue-600"> Unlimited
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gray-600">
+                    <span>
+                        Tambahan: storage <span class="font-semibold" x-text="rp(customAddon.storage)"></span>
+                        · project <span class="font-semibold" x-text="rp(customAddon.projects)"></span> / bulan
+                    </span>
+                    <span class="font-semibold text-gray-900" x-text="'± ' + rp(customMonthly) + ' / bulan (sebelum PPN & promo)'"></span>
+                </div>
+            </div>
+            @endif
+
             {{-- Paket contact-sales (mis. Enterprise) — tidak bisa dipilih langsung --}}
             @foreach($contactTiers as $tier)
                 <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4">
-                    <div>
+                    <div class="flex-1">
                         <p class="text-sm font-bold text-gray-900">{{ $tier->name }} <span class="font-normal text-gray-500">· {{ $tier->tagline }}</span></p>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ $tier->features->pluck('label')->implode(' · ') }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">
+                            <span class="font-semibold text-gray-700">{{ collect($tier->quotaItems())->map(fn ($q) => $q['label'] . ' ' . $q['short'])->implode(' · ') }}</span>
+                            @if($tier->extraFeatures()->isNotEmpty()) · {{ $tier->extraFeatures()->pluck('label')->implode(' · ') }}@endif
+                        </p>
                     </div>
-                    <a href="mailto:sales@projecthubpro.id" class="shrink-0 text-center px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">{{ $tier->cta_label }}</a>
+                    <a href="mailto:sales@projecthubpro.id?subject={{ urlencode('Paket ' . $tier->name . ' Flovig') }}" class="shrink-0 text-center px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">{{ $tier->cta_label }}</a>
                 </div>
             @endforeach
         </section>
@@ -293,8 +372,14 @@
                     <div class="text-sm space-y-1.5 border-t border-gray-100 pt-4">
                         <div class="flex justify-between gap-3 text-gray-500">
                             <span x-text="rp(perUser * months) + ' × ' + clampedUsers + ' user' + (cycle === 'yearly' ? ' (1 tahun)' : ' (1 bulan)')"></span>
-                            <span class="text-gray-800 whitespace-nowrap" x-text="rp(gross)"></span>
+                            <span class="text-gray-800 whitespace-nowrap" x-text="rp((perUser ?? 0) * clampedUsers * months)"></span>
                         </div>
+                        <template x-if="plan === 'custom'">
+                            <div class="flex justify-between gap-3 text-gray-500">
+                                <span x-text="'Tambahan: ' + fmtGb(customStorageGb) + ' storage · ' + (custom.unlimited ? 'project unlimited' : custom.projects + ' project')"></span>
+                                <span class="text-gray-800 whitespace-nowrap" x-text="rp(addonPerMonth * months)"></span>
+                            </div>
+                        </template>
                         <div x-show="discount > 0" class="flex justify-between gap-3 text-emerald-600">
                             <span x-text="'Promo ' + (promo?.name ?? '') + ' (' + (promo?.label ?? '') + ')'"></span>
                             <span class="whitespace-nowrap" x-text="'−' + rp(discount)"></span>
@@ -328,6 +413,7 @@
         </div>
     </form>
 
+
     <p class="text-center text-xs text-gray-400 mt-6">
         Dengan mendaftar, Anda menyetujui
         <a href="{{ route('legal.terms') }}" target="_blank" class="underline hover:text-gray-600">Syarat & Ketentuan</a>
@@ -351,7 +437,19 @@ function registerForm() {
         submitting: false,
         usersNote: '',
         planFromUsers: false,
+        custom: @json($customData ?? (object) []),
         init() {
+            // Paket Custom ikut jadi "tier" (rentang user) supaya stepper jumlah user & harga per user ikut bekerja.
+            if (this.custom.price) {
+                this.tiers.custom = { name: 'Custom', price: this.custom.price, price_yearly: this.custom.price_yearly, min: this.custom.min, max: this.custom.max };
+                const oldGb = @json(old('custom_storage_gb'));
+                this.custom.storageIdx = Math.max(0, this.custom.storage_steps.indexOf(parseInt(oldGb)));
+                this.custom.projects = parseInt(@json(old('custom_projects'))) || this.custom.included_projects;
+                this.custom.unlimited = @json(old('plan') === 'custom' ? (bool) old('custom_unlimited_projects') : false);
+                if (this.plan === 'custom' && @json(old('custom_users'))) this.users = parseInt(@json(old('custom_users')));
+            } else if (this.plan === 'custom') {
+                this.plan = 'free';
+            }
             if (! this.users) this.users = this.tier?.min ?? 1;
             // Klik kartu paket → jumlah user ke minimum paket itu (kecuali paketnya dipilih otomatis dari jumlah user).
             this.$watch('plan', () => {
@@ -372,7 +470,7 @@ function registerForm() {
             if (! slug) {
                 // Melebihi semua paket self-service → paket terbesar + arahkan ke Enterprise.
                 slug = Object.keys(this.tiers).reduce((a, s) => (this.tiers[s].max ?? Infinity) > (this.tiers[a]?.max ?? 0) ? s : a, this.plan);
-                note = 'Maksimal ' + this.tiers[slug].max + ' user untuk daftar mandiri. Lebih dari itu, hubungi sales (paket Enterprise).';
+                note = 'Maksimal ' + this.tiers[slug].max + ' user untuk daftar mandiri. Lebih dari itu, hubungi sales.';
             } else if (slug !== this.plan) {
                 note = 'Paket otomatis diganti ke ' + this.tiers[slug].name + ' untuk ' + n + ' user.';
             }
@@ -393,7 +491,25 @@ function registerForm() {
         },
         get months() { return this.cycle === 'yearly' ? 12 : 1; },
         get perUser() { return this.cycle === 'yearly' ? this.tier?.price_yearly : this.tier?.price; },
-        get gross() { return (this.perUser ?? 0) * this.clampedUsers * this.months; },
+        get gross() { return ((this.perUser ?? 0) * this.clampedUsers + this.addonPerMonth) * this.months; },
+        // ── Paket Custom (rumus sama dengan Package::customAddon di server) ──
+        selectCustom() {
+            if (this.plan !== 'custom') { this.planFromUsers = true; this.plan = 'custom'; this.users = this.tiers.custom.min; this.usersNote = ''; }
+        },
+        get customUsers() { return this.plan === 'custom' ? this.clampedUsers : (this.tiers.custom?.min ?? 0); },
+        get customStorageGb() { return this.custom.storage_steps?.[this.custom.storageIdx] ?? 0; },
+        get customProjects() { return this.custom.unlimited ? null : this.custom.projects; },
+        get customAddon() {
+            const c = this.custom;
+            if (! c.price) return { storage: 0, projects: 0, monthly: 0, yearly: 0 };
+            const storage  = Math.max(0, this.customStorageGb - c.included_gb) * c.per_gb;
+            const projects = c.unlimited ? c.unlimited_projects : Math.max(0, c.projects - c.included_projects) * c.per_project;
+            const ratio    = c.price && c.price_yearly ? c.price_yearly / c.price : 1;
+            return { storage, projects, monthly: storage + projects, yearly: Math.round((storage + projects) * ratio) };
+        },
+        get customMonthly() { return (this.custom.price ?? 0) * this.customUsers + this.customAddon.monthly; },
+        get addonPerMonth() { return this.plan === 'custom' ? (this.cycle === 'yearly' ? this.customAddon.yearly : this.customAddon.monthly) : 0; },
+        fmtGb(gb) { return gb >= 1024 && gb % 1024 === 0 ? (gb / 1024) + ' TB' : gb + ' GB'; },
         promoDiscount(p) {
             const d = p.type === 'percent' ? Math.round(this.gross * p.value / 100) : Math.round(p.value);
             return Math.max(0, Math.min(d, this.gross));

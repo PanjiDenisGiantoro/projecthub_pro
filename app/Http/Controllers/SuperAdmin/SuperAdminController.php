@@ -271,7 +271,7 @@ class SuperAdminController extends Controller
             'expired'  => User::where('is_registered', true)->whereNotNull('active_until')->where('active_until', '<=', now())->count(),
         ];
 
-        $packages = Package::active()->get();
+        $packages = Package::active()->whereNull('company_id')->where('type', '!=', 'custom')->get();
 
         return view('superadmin.registered-users', compact('users', 'filter', 'counts', 'packages'));
     }
@@ -317,7 +317,9 @@ class SuperAdminController extends Controller
 
     public function packages()
     {
+        // Paket custom privat per perusahaan & template Custom diatur di Superadmin → Paket Custom.
         $packages = Package::withCount('users')->with('features')
+            ->whereNull('company_id')->where('type', '!=', 'custom')
             ->orderBy('type')->orderBy('sort_order')->orderBy('name')
             ->get();
 

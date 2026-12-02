@@ -116,6 +116,11 @@ class BillingController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        // Paket custom privat milik perusahaan ini (dibuat saat daftar paket Custom) ikut bisa diperpanjang.
+        if ($own = Package::currentCustomFor($registrant)) {
+            $packages->push($own);
+        }
+
         $contact = Package::tiers()->active()->where('cta_type', 'contact')->orderBy('sort_order')->first();
         $ppn     = PpnRate::activeOn();
 
@@ -149,7 +154,7 @@ class BillingController extends Controller
     {
         $registrant = $request->user()->companyOwner();
         abort_unless($registrant, 404, 'Data pendaftar perusahaan tidak ditemukan.');
-        abort_unless($package->is_active && $package->price > 0, 404);
+        abort_unless($package->purchasableBy($registrant->company_id), 404);
 
         $request->validate([
             'users'      => 'nullable|integer|min:1',
@@ -182,7 +187,7 @@ class BillingController extends Controller
     {
         $registrant = $request->user()->companyOwner();
         abort_unless($registrant, 404, 'Data pendaftar perusahaan tidak ditemukan.');
-        abort_unless($package->is_active && $package->price > 0, 404);
+        abort_unless($package->purchasableBy($registrant->company_id), 404);
 
         $data = $request->validate([
             'users'          => 'required|integer|min:1',
@@ -294,6 +299,9 @@ class BillingController extends Controller
             'description'           => $p->description,
             'price_per_user'        => $p->price,
             'price_per_user_yearly' => $p->price_yearly,
+            'addon_monthly'         => (int) $p->addon_monthly,
+            'addon_yearly'          => $p->addonPerMonth('yearly'),
+            'is_custom'             => $p->isPrivateCustom(),
             'yearly_saving_percent' => $p->yearlySavingPercent(),
             'min_users'             => $p->min_users,
             'max_users'             => $p->max_users,
@@ -312,6 +320,8 @@ class BillingController extends Controller
             'cycle'          => $q['cycle'],
             'months'         => $q['months'],
             'price_per_user' => $q['price_per_user'],
+            'users_subtotal' => $q['users_subtotal'],
+            'addon'          => $q['addon'],
             'gross'          => $q['gross'],
             'promo'          => $q['promo'] ? ['id' => $q['promo']->id, 'name' => $q['promo']->name, 'code' => $q['promo']->code] : null,
             'discount'       => $q['discount'],

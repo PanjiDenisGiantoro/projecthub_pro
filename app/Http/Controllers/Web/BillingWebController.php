@@ -40,6 +40,11 @@ class BillingWebController extends Controller
             ->where('price', '>', 0)
             ->orderBy('sort_order')
             ->get();
+        // Paket custom privat yang sedang dipakai perusahaan ini → kartu "Custom (paket Anda)" untuk diperpanjang.
+        if ($own = Package::currentCustomFor($registrant)) {
+            $packages->push($own);
+        }
+        $customTemplate = Package::activeCustomTemplate();
         $contactPackage = Package::tiers()->active()->where('cta_type', 'contact')->orderBy('sort_order')->first();
         $ownedSlugs = $registrant?->packages->pluck('slug')->toArray() ?? [];
         $limits     = PlanLimits::forUser($user);
@@ -50,6 +55,9 @@ class BillingWebController extends Controller
             'contactPackage' => $contactPackage,
             'ownedSlugs'     => $ownedSlugs,
             'registrant'     => $registrant,
+            'customTemplate' => $customTemplate,
+            'customData'     => $customTemplate?->customClientData(),
+            'currentCustom'  => $own,
             'userCount'      => $registrant ? $this->companyUserCount($registrant->company_id) : 1,
             'limits'         => $limits,
         ]);
@@ -110,7 +118,7 @@ class BillingWebController extends Controller
     {
         $registrant = Auth::user()->companyOwner();
         abort_unless($registrant, 404, 'Data pendaftar perusahaan tidak ditemukan.');
-        abort_unless($package->is_active && $package->price > 0, 404);
+        abort_unless($package->purchasableBy($registrant->company_id), 404);
 
         $users = $request->integer('users') ?: $this->companyUserCount($registrant->company_id);
         $code  = Promo::normalizeCode($request->query('promo'));
@@ -138,7 +146,7 @@ class BillingWebController extends Controller
         $registrant = $user->companyOwner();
 
         abort_unless($registrant, 404, 'Data pendaftar perusahaan tidak ditemukan.');
-        abort_unless($package->is_active && $package->price > 0, 404);
+        abort_unless($package->purchasableBy($registrant->company_id), 404);
 
         $request->validate([
             'users' => 'required|integer|min:1',
@@ -162,6 +170,40 @@ class BillingWebController extends Controller
         }
 
         return redirect()->away($order->payment_url);
+    }
+
+    /**
+     * POST /billing/custom — perusahaan memilih paket Custom (user, storage, project) di /billing/renew.
+     * Dibuatkan paket privat untuk konfigurasi itu, lalu lanjut ke checkout biasa (DOKU). Kuota baru
+     * berlaku setelah order lunas, sama seperti paket lain.
+     */
+    public function customCheckout(Request $request)
+    {
+        $registrant = Auth::user()->companyOwner();
+        abort_unless($registrant, 404, 'Data pendaftar perusahaan tidak ditemukan.');
+        $template = Package::activeCustomTemplate();
+        abort_unless($template, 404);
+
+        $data = $request->validate([
+            'users'              => 'required|integer|min:' . $template->min_users . '|max:' . $template->max_users,
+            'storage_gb'         => ['required', 'integer', \Illuminate\Validation\Rule::in($template->customStorageSteps())],
+            'unlimited_projects' => 'nullable|boolean',
+            'projects'           => 'nullable|required_unless:unlimited_projects,1|integer|min:1|max:' . $template->customRates()['max_projects'],
+        ], [
+            'users.min'                   => 'Paket Custom minimal :min user.',
+            'users.max'                   => 'Paket Custom maksimal :max user. Lebih dari itu, hubungi sales.',
+            'storage_gb.*'                => 'Pilih storage paket Custom dari pilihan yang tersedia.',
+            'projects.required_unless'    => 'Isi jumlah project paket Custom atau pilih Unlimited.',
+            'projects.*'                  => 'Jumlah project paket Custom tidak valid.',
+        ]);
+
+        $package = $template->makeCompanyCustomPackage(
+            $registrant->company_id,
+            (int) $data['storage_gb'],
+            $request->boolean('unlimited_projects') ? null : (int) $data['projects'],
+        );
+
+        return redirect()->route('billing.checkout.show', [$package, 'users' => (int) $data['users']]);
     }
 
     /** GET /billing/finish — halaman kembali setelah user menyelesaikan/membatalkan pembayaran di DOKU. */

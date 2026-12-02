@@ -130,6 +130,9 @@ Route::middleware(['auth', 'check.active', 'verified', 'superadmin'])->prefix('s
     Route::patch('/promos/{promo}/toggle', [PromoController::class, 'toggle'])->name('promos.toggle');
     Route::delete('/promos/{promo}', [PromoController::class, 'destroy'])->name('promos.destroy');
 
+    Route::get('/custom-package', [\App\Http\Controllers\SuperAdmin\CustomPackageController::class, 'index'])->name('custom-package');
+    Route::put('/custom-package', [\App\Http\Controllers\SuperAdmin\CustomPackageController::class, 'update'])->name('custom-package.update');
+
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods');
     Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');
     Route::put('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'update'])->name('payment-methods.update');
@@ -164,6 +167,7 @@ Route::middleware(['auth'])->prefix('billing')->name('billing.')->group(function
     Route::get('/history/{order:order_number}/pay', [BillingWebController::class, 'pay'])->name('pay');
     Route::get('/checkout/{package}', [BillingWebController::class, 'checkoutForm'])->name('checkout.show');
     Route::post('/checkout/{package}', [BillingWebController::class, 'checkout'])->name('checkout');
+    Route::post('/custom', [BillingWebController::class, 'customCheckout'])->name('custom');
     Route::get('/finish/{orderNumber?}', [BillingWebController::class, 'finish'])->name('finish');
     Route::get('/status/{order:order_number}', [BillingWebController::class, 'status'])->name('status');
 });
