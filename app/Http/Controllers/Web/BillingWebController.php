@@ -162,7 +162,7 @@ class BillingWebController extends Controller
 
         try {
             $order = app(SubscriptionCheckoutService::class)
-                ->checkout($registrant, $package, $request->integer('users'), $request->input('cycle'), $method, $request->input('promo'));
+                ->checkout($user, $package, $request->integer('users'), $request->input('cycle'), $method, $request->input('promo'));
         } catch (\Throwable $e) {
             Log::error('Checkout DOKU gagal', ['package' => $package->slug, 'error' => $e->getMessage()]);
 
@@ -217,7 +217,10 @@ class BillingWebController extends Controller
     /** GET /billing/status/{order} — polling status order dari halaman finish (untuk VA yang baru settle via webhook belakangan). */
     public function status(Request $request, SubscriptionOrder $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless(
+            $order->user_id === Auth::id() || ($order->company_id && $order->company_id === Auth::user()->company_id),
+            403
+        );
 
         return response()->json(['status' => $order->status]);
     }
@@ -269,7 +272,9 @@ class BillingWebController extends Controller
             ]);
 
             if ($newStatus === 'paid') {
-                $registrant = $order->user;
+                // Masa aktif & paket perusahaan menempel pada pendaftar (companyOwner),
+                // sementara $order->user adalah user yang melakukan pembayaran.
+                $registrant = $order->user?->companyOwner() ?? $order->user;
                 $base = $registrant->active_until && $registrant->active_until->isFuture()
                     ? $registrant->active_until
                     : now();

@@ -185,7 +185,8 @@ class BillingController extends Controller
     /** POST /api/billing/checkout/{package} — buat order & transaksi DOKU; client membuka payment_url. */
     public function checkout(Request $request, Package $package, SubscriptionCheckoutService $checkout)
     {
-        $registrant = $request->user()->companyOwner();
+        $user       = $request->user();
+        $registrant = $user->companyOwner();
         abort_unless($registrant, 404, 'Data pendaftar perusahaan tidak ditemukan.');
         abort_unless($package->purchasableBy($registrant->company_id), 404);
 
@@ -205,7 +206,7 @@ class BillingController extends Controller
         }
 
         try {
-            $order = $checkout->checkout($registrant, $package, (int) $data['users'], $data['cycle'], $method, $data['promo_code'] ?? null);
+            $order = $checkout->checkout($user, $package, (int) $data['users'], $data['cycle'], $method, $data['promo_code'] ?? null);
         } catch (\Throwable $e) {
             Log::error('Checkout DOKU gagal (API)', ['package' => $package->slug, 'error' => $e->getMessage()]);
 
