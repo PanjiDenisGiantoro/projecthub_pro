@@ -148,6 +148,14 @@ Route::get('/akun-kadaluarsa', [AuthWebController::class, 'expired'])->name('acc
 Route::get('/login/google', [AuthWebController::class, 'redirectToGoogle'])->name('login.google');
 Route::get('/login/google/callback', [AuthWebController::class, 'handleGoogleCallback'])->name('login.google.callback');
 
+// ─── Lupa / Reset Password ───────────────────────────────────────────────────
+Route::get('/lupa-password', [\App\Http\Controllers\Web\PasswordResetWebController::class, 'showRequest'])->name('password.request');
+Route::post('/lupa-password', [\App\Http\Controllers\Web\PasswordResetWebController::class, 'sendLink'])
+    ->middleware('throttle:6,1')->name('password.email');
+Route::get('/reset-password/{token}', [\App\Http\Controllers\Web\PasswordResetWebController::class, 'showReset'])->name('password.reset');
+Route::post('/reset-password', [\App\Http\Controllers\Web\PasswordResetWebController::class, 'reset'])
+    ->middleware('throttle:6,1')->name('password.update');
+
 // ─── Verifikasi Email ──────────────────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');

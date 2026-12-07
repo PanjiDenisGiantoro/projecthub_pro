@@ -275,7 +275,7 @@
                     </div>
 
                     {{-- Remember me --}}
-                    <div class="flex items-center mb-5">
+                    <div class="flex items-center justify-between mb-5">
                         <label class="flex items-center gap-2 cursor-pointer">
                             <span class="relative w-4 h-4 shrink-0">
                                 <input type="checkbox" name="remember" class="peer absolute inset-0 opacity-0 cursor-pointer z-10">
@@ -286,6 +286,7 @@
                             </span>
                             <span class="text-gray-500 text-xs">Ingat saya selama 30 hari</span>
                         </label>
+                        <a href="{{ route('password.request') }}" class="text-blue-600 text-xs font-semibold hover:underline">Lupa password?</a>
                     </div>
 
                     <button type="submit" :disabled="submitting"
