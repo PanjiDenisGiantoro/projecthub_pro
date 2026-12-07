@@ -21,15 +21,15 @@ class SubscriptionCheckoutService
      *
      * @throws \Throwable bila DOKU gagal (order tetap tersimpan sebagai pending tanpa payment_url).
      */
-    public function checkout(User $registrant, Package $package, int $users, string $cycle, PaymentMethod $method, ?string $promoCode = null): SubscriptionOrder
+    public function checkout(User $payer, Package $package, int $users, string $cycle, PaymentMethod $method, ?string $promoCode = null): SubscriptionOrder
     {
-        $quote = $package->quote($users, $cycle, $registrant->company_id, $promoCode);
+        $quote = $package->quote($users, $cycle, $payer->company_id, $promoCode);
         $fee   = $method->feeFor($quote['total']);
 
         $order = SubscriptionOrder::create([
             'order_number'          => 'SUB-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(6)),
-            'user_id'               => $registrant->id,
-            'company_id'            => $registrant->company_id,
+            'user_id'               => $payer->id,
+            'company_id'            => $payer->company_id,
             'package_id'            => $package->id,
             'package_name'          => $package->name,
             'billing_cycle'         => $quote['cycle'],
