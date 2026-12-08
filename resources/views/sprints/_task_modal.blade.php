@@ -3802,11 +3802,15 @@
 
             // 10. Column / Bucket Movement
             if (task.board_column_id) {
+                const fromColId = card.parentElement?.dataset?.columnId || card.closest('.kanban-column')?.dataset?.columnId || null;
                 const targetContainer = document.querySelector(
                     `#detail-cards-column-${task.board_column_id}, #project-cards-column-${task.board_column_id}, #cards-column-${task.board_column_id}, [data-column-id="${task.board_column_id}"] .project-cards-dropzone, [data-column-id="${task.board_column_id}"] .project-detail-cards-dropzone, [data-column-id="${task.board_column_id}"] .cards-dropzone`
                 );
                 if (targetContainer && card.parentElement !== targetContainer) {
                     targetContainer.prepend(card);
+                    if (typeof window.onBoardCardMoved === 'function') {
+                        window.onBoardCardMoved(fromColId, task.board_column_id);
+                    }
                 }
             }
 
@@ -3968,8 +3972,12 @@
 
     window.removeCardFromDOM = function (taskId) {
         if (!taskId) return;
-        const cards = document.querySelectorAll(`.kanban-card[data-task-id="${taskId}"], tr[data-task-id="${taskId}"], .task-list-row[data-task-id="${taskId}"]`);
+        const cards = document.querySelectorAll(`.kanban-card[data-task-id="${taskId}"], tr[data-task-id="${taskId}"], .task-list-row[data-task-id="${taskId}"], .list-task-row[data-task-id="${taskId}"]`);
+        let removedColId = null;
         cards.forEach(card => {
+            if (!removedColId) {
+                removedColId = card.parentElement?.dataset?.columnId || card.closest('.kanban-column')?.dataset?.columnId || null;
+            }
             card.style.transition = 'all 0.3s ease-out';
             card.style.opacity = '0';
             card.style.transform = 'scale(0.9)';
@@ -3982,9 +3990,16 @@
                 window.updateColumnCounters();
             }, 300);
         });
+        if (removedColId && typeof window.onBoardCardRemoved === 'function') {
+            window.onBoardCardRemoved(removedColId);
+        }
     };
 
     window.updateColumnCounters = function () {
+        if (typeof window.syncProjectBoardCounters === 'function') {
+            window.syncProjectBoardCounters();
+            return;
+        }
         document.querySelectorAll('.kanban-column, [data-column-id]').forEach(col => {
             const counter = col.querySelector('.column-counter');
             const dropzone = col.querySelector('.project-cards-dropzone, .project-detail-cards-dropzone, .cards-dropzone') || col;

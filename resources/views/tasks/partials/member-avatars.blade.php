@@ -12,7 +12,7 @@
         <span class="flex -space-x-1.5 shrink-0">
             @foreach($members->take(3) as $m)
                 @if($m->avatar)
-                    <img src="{{ Storage::url($m->avatar) }}" alt="{{ $m->name }}" title="{{ $m->name }}"
+                    <img src="{{ Storage::url($m->avatar) }}" alt="{{ $m->name }}" title="{{ $m->name }}" loading="lazy"
                          class="{{ $px }} rounded-full object-cover ring-2 ring-white dark:ring-gray-800">
                 @else
                     <span class="{{ $px }} rounded-full ring-2 ring-white dark:ring-gray-800 text-white flex items-center justify-center text-[10px] font-bold"

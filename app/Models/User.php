@@ -113,9 +113,9 @@ class User extends Authenticatable implements MustVerifyEmailContract
         $name = $this->name ?? '';
         $hash = 0;
         for ($i = 0; $i < strlen($name); $i++) {
-            $hash = ord($name[$i]) + (($hash << 5) - $hash);
+            $hash = (ord($name[$i]) + (($hash << 5) - $hash)) & 0x7fffffff;
         }
-        return $colors[abs($hash) % count($colors)];
+        return $colors[$hash % count($colors)];
     }
 
     /** Masa kerja dalam bulan sejak hire_date, dasar hitung THR pro-rata & eligibilitas cuti tahunan. */

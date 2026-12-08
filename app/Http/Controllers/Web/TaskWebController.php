@@ -17,8 +17,10 @@ use App\Models\TimeLog;
 use App\Models\User;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
+use App\Services\ProjectBoardService;
 use App\Services\TeamNotifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -252,13 +254,16 @@ class TaskWebController extends Controller
         $this->teamNotifier->notify($project, '🆕 Task Baru', "\"{$task->title}\" ditambahkan oleh ".auth()->user()->name.'.');
 
         if ($request->wantsJson() || $request->ajax() || $request->header('Accept') === 'application/json') {
-            $task->load(['assignee', 'members', 'labels', 'checklists.items', 'attachments', 'recurringDefinition', 'boardColumn']);
+            $task->load(['assignee:id,name,avatar', 'members:id,name,avatar', 'labels:id,name,color', 'checklists.items', 'attachments', 'recurringDefinition', 'boardColumn'])
+                ->loadCount(['comments', 'attachments']);
             $cardHtml = view('sprints._kanban_card', ['task' => $task, 'col' => $task->boardColumn])->render();
+            $listRowHtml = view('projects.partials._list_task_row', ['task' => $task])->render();
             return response()->json([
                 'ok' => true,
                 'message' => 'Task berhasil dibuat.',
                 'task' => $task,
                 'card_html' => $cardHtml,
+                'list_row_html' => $listRowHtml,
             ], 201);
         }
 
@@ -434,12 +439,15 @@ class TaskWebController extends Controller
 
         if ($request->wantsJson() || $request->ajax() || $request->header('Accept') === 'application/json') {
             $freshTask = $task->fresh(['assignee', 'members', 'labels', 'checklists.items', 'attachments', 'recurringDefinition', 'boardColumn', 'milestone', 'creator']);
+            $freshTask->loadCount(['comments', 'attachments']);
             $cardHtml = view('sprints._kanban_card', ['task' => $freshTask, 'col' => $freshTask->boardColumn])->render();
+            $listRowHtml = view('projects.partials._list_task_row', ['task' => $freshTask])->render();
             return response()->json([
                 'ok' => true,
                 'message' => 'Task diperbarui.',
                 'task' => $freshTask,
                 'card_html' => $cardHtml,
+                'list_row_html' => $listRowHtml,
             ]);
         }
 
@@ -872,6 +880,74 @@ class TaskWebController extends Controller
     }
 
     /**
+     * Paginated / filtered task loader for Project Board & List view.
+     * Supports fetching all columns (filter change / initial List view load) or
+     * a single column page (infinite scroll / "Load more" button).
+     */
+    public function boardTasks(Request $request, Project $project, ProjectBoardService $boardService)
+    {
+        $this->authorize('view', $project);
+
+        $view = $request->query('view') === 'list' ? 'list' : 'board';
+        $filters = $boardService->extractFilters($request);
+        $limit = (int) $request->query('limit', ProjectBoardService::PER_COLUMN_LIMIT);
+
+        if ($request->filled('column_id')) {
+            $col = $project->boardColumns()->findOrFail((int) $request->query('column_id'));
+            $offset = max(0, (int) $request->query('offset', 0));
+            $page = $boardService->loadColumnPage($project, $col->id, $filters, $offset, $limit);
+
+            $html = '';
+            foreach ($page['tasks'] as $task) {
+                $html .= $view === 'list'
+                    ? view('projects.partials._list_task_row', ['task' => $task])->render()
+                    : view('sprints._kanban_card', ['task' => $task, 'col' => $col])->render();
+            }
+
+            return response()->json([
+                'ok' => true,
+                'view' => $view,
+                'column_id' => $col->id,
+                'html' => $html,
+                'count' => $page['tasks']->count(),
+                'loaded' => $page['loaded'],
+                'total' => $page['total'],
+                'has_more' => $page['has_more'],
+            ]);
+        }
+
+        $columns = $project->boardColumns()->orderBy('sort_order')->get();
+        $board = $boardService->loadBoard($project, $columns, $filters, $limit);
+
+        $columnsPayload = [];
+        foreach ($columns as $col) {
+            $colTasks = $board['tasksByColumn']->get($col->id, collect());
+            $meta = $board['columnMeta'][$col->id] ?? ['loaded' => 0, 'total' => 0, 'has_more' => false];
+
+            $html = '';
+            foreach ($colTasks as $task) {
+                $html .= $view === 'list'
+                    ? view('projects.partials._list_task_row', ['task' => $task])->render()
+                    : view('sprints._kanban_card', ['task' => $task, 'col' => $col])->render();
+            }
+
+            $columnsPayload[(string) $col->id] = [
+                'html' => $html,
+                'loaded' => $meta['loaded'],
+                'total' => $meta['total'],
+                'has_more' => $meta['has_more'],
+            ];
+        }
+
+        return response()->json([
+            'ok' => true,
+            'view' => $view,
+            'total_tasks' => $board['totalTasks'],
+            'columns' => $columnsPayload,
+        ]);
+    }
+
+    /**
      * Reorder cards within a bucket (persist sort_order).
      * Accepts: { order: [taskId1, taskId2, ...], board_column_id: X }
      */
@@ -885,12 +961,49 @@ class TaskWebController extends Controller
             'board_column_id'=> 'required|integer|exists:board_columns,id',
         ]);
 
-        foreach ($request->order as $index => $taskId) {
-            $project->tasks()
-                ->where('id', $taskId)
-                ->where('board_column_id', $request->board_column_id)
-                ->update(['sort_order' => $index]);
+        $order = array_values(array_unique(array_map('intval', $request->order)));
+        if (empty($order)) {
+            return response()->json(['ok' => true]);
         }
+
+        $colId = (int) $request->board_column_id;
+
+        DB::transaction(function () use ($project, $colId, $order) {
+            $cases = [];
+            $bindings = [];
+            foreach ($order as $index => $taskId) {
+                $cases[] = 'WHEN ? THEN ?';
+                $bindings[] = $taskId;
+                $bindings[] = $index;
+            }
+            $placeholders = implode(',', array_fill(0, count($order), '?'));
+            $caseSql = implode(' ', $cases);
+
+            DB::update(
+                "UPDATE tasks SET sort_order = CASE id {$caseSql} END WHERE project_id = ? AND board_column_id = ? AND deleted_at IS NULL AND id IN ({$placeholders})",
+                [...$bindings, $project->id, $colId, ...$order]
+            );
+
+            // Bila kolom terpaginasi (hanya sebagian kartu yang dimuat), pastikan kartu lain
+            // yang belum dimuat tetap berada setelah kartu yang baru diurutkan.
+            $minUnloaded = count($order);
+            $conflictMin = DB::table('tasks')
+                ->where('project_id', $project->id)
+                ->where('board_column_id', $colId)
+                ->whereNull('deleted_at')
+                ->whereNotIn('id', $order)
+                ->min('sort_order');
+
+            if ($conflictMin !== null && (int) $conflictMin < $minUnloaded) {
+                $shift = $minUnloaded - (int) $conflictMin;
+                DB::table('tasks')
+                    ->where('project_id', $project->id)
+                    ->where('board_column_id', $colId)
+                    ->whereNull('deleted_at')
+                    ->whereNotIn('id', $order)
+                    ->increment('sort_order', $shift);
+            }
+        });
 
         return response()->json(['ok' => true]);
     }
