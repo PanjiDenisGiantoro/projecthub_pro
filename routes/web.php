@@ -59,6 +59,7 @@ use App\Http\Controllers\Web\ProjectWebController;
 use App\Http\Controllers\Web\PushSubscriptionController;
 use App\Http\Controllers\Web\RecurringTaskWebController;
 use App\Http\Controllers\Web\RegisterWebController;
+use App\Http\Controllers\Web\TeamCardWebController;
 use App\Http\Controllers\Web\ReportWebController;
 use App\Http\Controllers\Web\RequestWebController;
 use App\Http\Controllers\Web\RiskWebController;
@@ -97,6 +98,10 @@ Route::post('/daftar', [RegisterWebController::class, 'store'])->name('register.
 Route::get('/daftar/cek-promo', [RegisterWebController::class, 'checkPromo'])->middleware('throttle:20,1')->name('register.promo');
 Route::get('/privacy-policy', fn() => view('legal.privacy-policy'))->name('legal.privacy');
 Route::get('/terms-of-service', fn() => view('legal.terms-of-service'))->name('legal.terms');
+
+// Kartu nama digital tim (data: resources/data/team.json)
+Route::get('/team/{slug}', [TeamCardWebController::class, 'show'])->name('team.card');
+Route::get('/team/{slug}/vcard', [TeamCardWebController::class, 'vcard'])->name('team.vcard');
 
 // ─── Super Admin ─────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'check.active', 'verified', 'superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {

@@ -1,0 +1,44 @@
+{
+    "company": {
+        "name": "ARUNIKA Solusi Inovasi",
+        "website": "https://arunikasolusiinovasi.co.id",
+        "email": null,
+        "phone": null,
+        "address": null,
+        "maps_url": null
+    },
+    "members": [
+        {
+            "slug": "angga-febriati",
+            "first_name": "Angga",
+            "last_name": "Febriati",
+            "title": "Founder",
+            "email": "angga.febriati@arunikasolusiinovasi.co.id",
+            "phone": "6281211955805"
+        },
+        {
+            "slug": "dasril",
+            "first_name": "Dasril",
+            "last_name": "AS",
+            "title": "Co-Founder",
+            "email": "dasril@arunikasolusiinovasi.co.id",
+            "phone": "6287888768910"
+        },
+        {
+            "slug": "panji-giantoro",
+            "first_name": "Panjidenis",
+            "last_name": "Giantoro",
+            "title": "Developer",
+            "email": "panji@arunikasolusiinovasi.co.id",
+            "phone": "6289522900800"
+        },
+        {
+            "slug": "rizki-wahyudie",
+            "first_name": "Rizki",
+            "last_name": "Wahyudiei",
+            "title": "Developer",
+            "email": "rizki.wahyudie@arunikasolusiinovasi.co.id",
+            "phone": "6289527363619"
+        }
+    ]
+}
