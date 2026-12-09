@@ -114,8 +114,8 @@
             height: 0 !important;
         }
 
-        /* Bucket dropzone max height and smooth custom scrollbar */
-        .project-detail-cards-dropzone {
+        /* Bucket scroll container & dropzone smooth custom scrollbar */
+        .project-detail-cards-scroll {
             max-height: calc(100vh - 300px);
             min-height: 180px;
             overflow-y: auto !important;
@@ -125,68 +125,47 @@
             scrollbar-color: rgba(156, 163, 175, 0.4) transparent;
         }
 
-        .project-detail-cards-dropzone::-webkit-scrollbar {
+        .project-detail-cards-scroll::-webkit-scrollbar {
             width: 5px;
         }
 
-        .project-detail-cards-dropzone::-webkit-scrollbar-track {
+        .project-detail-cards-scroll::-webkit-scrollbar-track {
             background: transparent;
         }
 
-        .project-detail-cards-dropzone::-webkit-scrollbar-thumb {
+        .project-detail-cards-scroll::-webkit-scrollbar-thumb {
             background-color: rgba(156, 163, 175, 0.35);
             border-radius: 9999px;
         }
 
-        .project-detail-cards-dropzone::-webkit-scrollbar-thumb:hover {
+        .project-detail-cards-scroll::-webkit-scrollbar-thumb:hover {
             background-color: rgba(156, 163, 175, 0.65);
+        }
+
+        .project-detail-cards-dropzone {
+            min-height: 160px;
+        }
+
+        /* Skip layout/paint for off-screen cards & rows when columns hold many tasks */
+        .kanban-card {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 150px;
+        }
+
+        .list-task-row {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 48px;
+        }
+
+        .sortable-drag-chosen,
+        .sortable-drag-ghost {
+            content-visibility: visible !important;
         }
     </style>
 @endpush
 
 @section('content')
     <div class="pt-4 pb-6 w-full max-w-full min-w-0" x-data="projectPageData()" x-init="initProjectPage()">
-
-        {{-- ============================================================
-        PROJECT DATA INITIALIZATION
-        ============================================================ --}}
-        @php
-            $statusConfig = [
-                'draft' => ['label' => 'Draft', 'class' => 'bg-gray-100 text-gray-700 border-gray-200', 'dot' => 'bg-gray-400'],
-                'active' => ['label' => 'Active', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'],
-                'on_hold' => ['label' => 'On Hold', 'class' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500'],
-                'completed' => ['label' => 'Completed', 'class' => 'bg-blue-50 text-blue-700 border-blue-200', 'dot' => 'bg-blue-500'],
-                'cancelled' => ['label' => 'Cancelled', 'class' => 'bg-red-50 text-red-700 border-red-200', 'dot' => 'bg-red-500'],
-            ];
-            $sc = $statusConfig[$project->status] ?? ['label' => ucfirst($project->status), 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'];
-            $progress = $project->progress ?? 0;
-            $totalTasks = $project->tasks()->count();
-            $doneTasks = $project->tasks()->where('status', 'done')->count();
-
-            // Calculate progress percentage if 0
-            if ($progress == 0 && $totalTasks > 0) {
-                $progress = round(($doneTasks / $totalTasks) * 100);
-            }
-
-            // Sisa hari = total hari kerja dari task, sprint, dan ticket yang belum beres
-            $today = now()->startOfDay();
-
-            $openTaskDays = $project->tasks()->where('status', '!=', 'done')->whereNotNull('due_date')->pluck('due_date')
-                ->sum(fn($d) => max(0, $today->diffInDays(\Carbon\Carbon::parse($d)->startOfDay(), false)));
-
-            $openSprintDays = $project->sprints()->where('status', '!=', 'completed')->whereNotNull('end_date')->pluck('end_date')
-                ->sum(fn($d) => max(0, $today->diffInDays(\Carbon\Carbon::parse($d)->startOfDay(), false)));
-
-            $openTicketDays = $project->tickets()->whereNotIn('status', ['resolved', 'closed'])->whereNotNull('sla_due_at')->pluck('sla_due_at')
-                ->sum(fn($d) => max(0, $today->diffInDays(\Carbon\Carbon::parse($d)->startOfDay(), false)));
-
-            $hasOpenItems = $project->tasks()->where('status', '!=', 'done')->whereNotNull('due_date')->exists()
-                || $project->sprints()->where('status', '!=', 'completed')->whereNotNull('end_date')->exists()
-                || $project->tickets()->whereNotIn('status', ['resolved', 'closed'])->whereNotNull('sla_due_at')->exists();
-
-            $daysLeft = $hasOpenItems ? (int) ($openTaskDays + $openSprintDays + $openTicketDays) : null;
-
-        @endphp
 
         <div class="flex flex-col lg:flex-row gap-6 items-start w-full max-w-full min-w-0">
             @include('projects.partials.sidebar', ['project' => $project, 'tab' => $tab])
@@ -224,6 +203,42 @@
                 </div>
 
                 @if($tab === 'overview')
+                    @php
+                        $statusConfig = [
+                            'draft' => ['label' => 'Draft', 'class' => 'bg-gray-100 text-gray-700 border-gray-200', 'dot' => 'bg-gray-400'],
+                            'active' => ['label' => 'Active', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'],
+                            'on_hold' => ['label' => 'On Hold', 'class' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500'],
+                            'completed' => ['label' => 'Completed', 'class' => 'bg-blue-50 text-blue-700 border-blue-200', 'dot' => 'bg-blue-500'],
+                            'cancelled' => ['label' => 'Cancelled', 'class' => 'bg-red-50 text-red-700 border-red-200', 'dot' => 'bg-red-500'],
+                        ];
+                        $sc = $statusConfig[$project->status] ?? ['label' => ucfirst($project->status), 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'];
+                        $progress = $project->progress ?? 0;
+                        $totalTasks = $project->tasks()->count();
+                        $doneTasks = $project->tasks()->where('status', 'done')->count();
+
+                        // Calculate progress percentage if 0
+                        if ($progress == 0 && $totalTasks > 0) {
+                            $progress = round(($doneTasks / $totalTasks) * 100);
+                        }
+
+                        // Sisa hari = total hari kerja dari task, sprint, dan ticket yang belum beres
+                        $today = now()->startOfDay();
+
+                        $openTaskDays = $project->tasks()->where('status', '!=', 'done')->whereNotNull('due_date')->pluck('due_date')
+                            ->sum(fn($d) => max(0, $today->diffInDays(\Carbon\Carbon::parse($d)->startOfDay(), false)));
+
+                        $openSprintDays = $project->sprints()->where('status', '!=', 'completed')->whereNotNull('end_date')->pluck('end_date')
+                            ->sum(fn($d) => max(0, $today->diffInDays(\Carbon\Carbon::parse($d)->startOfDay(), false)));
+
+                        $openTicketDays = $project->tickets()->whereNotIn('status', ['resolved', 'closed'])->whereNotNull('sla_due_at')->pluck('sla_due_at')
+                            ->sum(fn($d) => max(0, $today->diffInDays(\Carbon\Carbon::parse($d)->startOfDay(), false)));
+
+                        $hasOpenItems = $project->tasks()->where('status', '!=', 'done')->whereNotNull('due_date')->exists()
+                            || $project->sprints()->where('status', '!=', 'completed')->whereNotNull('end_date')->exists()
+                            || $project->tickets()->whereNotIn('status', ['resolved', 'closed'])->whereNotNull('sla_due_at')->exists();
+
+                        $daysLeft = $hasOpenItems ? (int) ($openTaskDays + $openSprintDays + $openTicketDays) : null;
+                    @endphp
                     {{-- ============================================================
                     TOP HEADER & 4 STAT CARDS (ONLY FOR OVERVIEW TAB)
                     ============================================================ --}}
@@ -788,6 +803,16 @@
                                     </svg>
                                     Clear filters
                                 </button>
+
+                                {{-- Filtering indicator --}}
+                                <span x-show="isFilteringBoard" x-cloak
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">
+                                    <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                    </svg>
+                                    Loading...
+                                </span>
                             </div>
                         </div>
 
@@ -882,14 +907,18 @@
 
                                     @foreach($columns as $col)
                                         @php
-                                            $colTasks = $project->tasks->where('board_column_id', $col->id)->sortBy('sort_order');
+                                            $colTasks = isset($boardTasksByColumn)
+                                                ? $boardTasksByColumn->get($col->id, collect())
+                                                : $project->tasks->where('board_column_id', $col->id)->sortBy('sort_order');
+                                            $colTotal = $boardColumnTotals[$col->id] ?? $colTasks->count();
                                             $dotColor = \App\Support\BoardColumnPalette::dot($col->color);
                                             $pillBg = \App\Support\BoardColumnPalette::pill($col->color);
                                             $slug = strtolower($col->slug ?? '');
                                         @endphp
                                         <div class="kanban-column w-80 shrink-0 flex flex-col space-y-3" data-column-id="{{ $col->id }}"
                                             data-column-slug="{{ $col->slug }}" data-column-name="{{ $col->name }}"
-                                            data-column-color="{{ $col->color }}" data-column-icon="{{ $col->icon }}">
+                                            data-column-color="{{ $col->color }}" data-column-icon="{{ $col->icon }}"
+                                            data-total-count="{{ $colTotal }}">
                                             {{-- Column Header Row (Pixel-Perfect with Reference Image & Draggable Handle) --}}
                                             <div
                                                 class="kanban-column-header flex items-center justify-between gap-2 px-1 shrink-0 cursor-grab active:cursor-grabbing">
@@ -905,7 +934,7 @@
                                                             {{ $col->name }}
                                                         </h3>
                                                         <span
-                                                            class="column-counter text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full shadow-2xs">{{ $colTasks->count() }}</span>
+                                                            class="column-counter text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full shadow-2xs">{{ $colTotal }}</span>
                                                     </div>
                                                 @else
                                                     <div class="flex items-center gap-2 min-w-0">
@@ -914,7 +943,7 @@
                                                             {!! $col->renderIcon('w-3.5 h-3.5 text-white shrink-0') !!}
                                                             <span class="truncate">{{ $col->name }}</span>
                                                             <span
-                                                                class="column-counter bg-white/25 text-white text-[10.5px] px-1.5 py-0.2 rounded-full font-bold">{{ $colTasks->count() }}</span>
+                                                                class="column-counter bg-white/25 text-white text-[10.5px] px-1.5 py-0.2 rounded-full font-bold">{{ $colTotal }}</span>
                                                         </span>
                                                     </div>
                                                 @endif
@@ -944,7 +973,7 @@
                                                                     class="text-xs font-bold uppercase truncate text-gray-900 dark:text-white">{{ $col->name }}</span>
                                                             </div>
                                                             <span
-                                                                class="column-counter text-[10.5px] font-bold px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded-full text-gray-600 dark:text-gray-300 shrink-0">{{ $colTasks->count() }}</span>
+                                                                class="column-counter text-[10.5px] font-bold px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded-full text-gray-600 dark:text-gray-300 shrink-0">{{ $colTotal }}</span>
                                                         </div>
 
                                                         <p
@@ -995,7 +1024,7 @@
 
                                                         {{-- Delete Bucket --}}
                                                         <button type="button"
-                                                            @click="open = false; promptDeleteBucketModal({{ $col->id }}, '{{ addslashes($col->name) }}', {{ $colTasks->count() }})"
+                                                            @click="open = false; promptDeleteBucketModal({{ $col->id }}, '{{ addslashes($col->name) }}', columnMeta[{{ $col->id }}]?.total ?? {{ $colTotal }})"
                                                             class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 transition flex items-center gap-3 cursor-pointer group">
                                                             <div
                                                                 class="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200/60 dark:border-red-800/60 flex items-center justify-center text-red-600 dark:text-red-400 shrink-0 group-hover:scale-105 transition-transform">
@@ -1031,12 +1060,26 @@
                                                 </div>
                                             @endif
 
-                                            {{-- Cards Droppable Container --}}
-                                            <div id="detail-cards-column-{{ $col->id }}" data-column-id="{{ $col->id }}"
-                                                class="project-detail-cards-dropzone space-y-3 min-h-[160px] pb-6">
-                                                @foreach($colTasks as $task)
-                                                    @include('sprints._kanban_card', ['task' => $task, 'col' => $col])
-                                                @endforeach
+                                            {{-- Cards Scrollable Area + Droppable Container --}}
+                                            <div class="project-detail-cards-scroll">
+                                                <div id="detail-cards-column-{{ $col->id }}" data-column-id="{{ $col->id }}" x-ignore
+                                                    class="project-detail-cards-dropzone space-y-3 min-h-[160px] pb-3">
+                                                    @foreach($colTasks as $task)
+                                                        @include('sprints._kanban_card', ['task' => $task, 'col' => $col])
+                                                    @endforeach
+                                                </div>
+
+                                                <div x-show="columnMeta[{{ $col->id }}] && columnMeta[{{ $col->id }}].has_more" x-cloak class="pt-1 pb-4">
+                                                    <button type="button"
+                                                        @click="loadMoreColumn({{ $col->id }}, 'board')"
+                                                        :disabled="columnLoading[{{ $col->id }}]"
+                                                        class="w-full py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 hover:bg-gray-50 dark:hover:bg-gray-750 text-xs font-semibold text-gray-600 dark:text-gray-300 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60">
+                                                        <span x-show="!columnLoading[{{ $col->id }}]"
+                                                            x-text="`Load more (${Math.max(0, (columnMeta[{{ $col->id }}]?.total || 0) - (columnMeta[{{ $col->id }}]?.loaded || 0))} remaining)`"></span>
+                                                        <span x-show="columnLoading[{{ $col->id }}]" x-cloak>Loading...</span>
+                                                    </button>
+                                                    <div class="board-load-more-sentinel h-1" data-column-id="{{ $col->id }}"></div>
+                                                </div>
                                             </div>
 
                                             {{-- Inline Quick Add Input (if active) --}}
@@ -1102,10 +1145,13 @@
                                         <div class="col-span-1 text-right">Details</div>
                                     </div>
 
-                                    {{-- Buckets Accordion List --}}
+                                    {{-- Buckets Accordion List (lazy-loaded saat user membuka List View) --}}
+                                    <div x-show="listLoading && !listLoaded" x-cloak class="py-8 text-center text-xs text-gray-400">
+                                        Memuat daftar task...
+                                    </div>
                                     @foreach($columns as $col)
                                         @php
-                                            $colTasks = $project->tasks->where('board_column_id', $col->id)->sortBy('sort_order');
+                                            $colTotal = $boardColumnTotals[$col->id] ?? 0;
                                             $dotColor = \App\Support\BoardColumnPalette::dot($col->color);
                                             $pillBg = \App\Support\BoardColumnPalette::pill($col->color);
                                             $slug = strtolower($col->slug ?? '');
@@ -1139,226 +1185,25 @@
                                                     </span>
                                                 @endif
 
-                                                <span class="text-xs text-gray-400 font-semibold">{{ $colTasks->count() }}</span>
+                                                <span class="list-column-counter text-xs text-gray-400 font-semibold" data-column-id="{{ $col->id }}">{{ $colTotal }}</span>
                                             </div>
 
-                                            {{-- Task Rows with SortableJS --}}
+                                            {{-- Task Rows with SortableJS (populated on demand when List view is active) --}}
                                             <div x-show="accordionOpen" class="space-y-1 pt-1">
                                                 <div id="list-tasks-column-{{ $col->id }}" data-column-id="{{ $col->id }}"
-                                                    data-column-name="{{ $col->name }}"
+                                                    data-column-name="{{ $col->name }}" x-ignore
                                                     class="project-detail-list-dropzone space-y-1 min-h-[44px]">
-                                                    @foreach($colTasks as $task)
-                                                        @php
-                                                            $allMembers = $task->members->isNotEmpty() ? $task->members : ($task->assignee ? collect([$task->assignee]) : collect());
-                                                            $isDone = $task->isMarkedDone();
-                                                            $overdue = !$isDone && $task->isOverdue();
-                                                            $days = $task->daysRemaining();
+                                                </div>
 
-                                                            $doneCount = $task->checklists->flatMap->items->where('is_done', true)->count();
-                                                            $totalCount = $task->checklists->flatMap->items->count();
-                                                            $pctChecklist = $totalCount > 0 ? round(($doneCount / $totalCount) * 100) : 0;
-
-                                                            $pListCfg = [
-                                                                'urgent' => ['class' => 'text-rose-600', 'label' => 'Urgent'],
-                                                                'critical' => ['class' => 'text-rose-600', 'label' => 'Urgent'],
-                                                                'high' => ['class' => 'text-amber-500', 'label' => 'High'],
-                                                                'medium' => ['class' => 'text-blue-600', 'label' => 'Normal'],
-                                                                'low' => ['class' => 'text-gray-400', 'label' => 'Low'],
-                                                            ];
-                                                            $plc = $pListCfg[$task->priority] ?? $pListCfg['medium'];
-
-                                                            $lblPalette = [
-                                                                'ux stages' => 'bg-rose-100/80 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'research' => 'bg-amber-100/80 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'it frontend' => 'bg-sky-100/80 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'core' => 'bg-purple-100/80 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'design system' => 'bg-purple-100/80 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'backend' => 'bg-emerald-100/80 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'api' => 'bg-amber-100/80 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'frontend' => 'bg-teal-100/80 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'qa' => 'bg-purple-100/80 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'performance' => 'bg-rose-100/80 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'auth' => 'bg-amber-100/80 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'data' => 'bg-rose-100/80 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                                'infra' => 'bg-purple-100/80 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 font-bold text-[10.5px] uppercase tracking-wider',
-                                                            ];
-                                                        @endphp
-                                                        <div class="list-task-row grid grid-cols-12 gap-2 py-2.5 px-3 hover:bg-gray-50/90 dark:hover:bg-gray-800/60 rounded-xl transition-all items-center group cursor-pointer border border-transparent hover:border-gray-100 dark:hover:border-gray-750"
-                                                            data-task-id="{{ $task->id }}" data-priority="{{ $task->priority }}"
-                                                            data-assignee-ids="{{ $allMembers->pluck('id')->push($task->assigned_to)->filter()->unique()->join(',') }}"
-                                                            data-labels="{{ $task->labels->pluck('id')->join(',') }}"
-                                                            data-due="{{ $task->due_date ? $task->due_date->format('Y-m-d') : '' }}"
-                                                            data-is-done="{{ $isDone ? '1' : '0' }}"
-                                                            data-sprint-id="{{ $task->sprint_id ?? '' }}"
-                                                            data-milestone-id="{{ $task->milestone_id ?? '' }}"
-                                                            @click="openTask({{ $task->id }})">
-                                                            {{-- 1. Name + Drag handle + Checkbox (col-span-4) --}}
-                                                            <div class="col-span-4 flex items-center gap-2.5 min-w-0 pr-2">
-                                                                <span
-                                                                    class="list-drag-handle cursor-grab active:cursor-grabbing text-gray-300 group-hover:text-gray-500 p-0.5 shrink-0"
-                                                                    @click.stop>
-                                                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                                                                        <path
-                                                                            d="M9 5a2 2 0 11-4 0 2 2 0 014 0zM9 12a2 2 0 11-4 0 2 2 0 014 0zM9 19a2 2 0 11-4 0 2 2 0 014 0zM19 5a2 2 0 11-4 0 2 2 0 014 0zM19 12a2 2 0 11-4 0 2 2 0 014 0zM19 19a2 2 0 11-4 0 2 2 0 014 0z" />
-                                                                    </svg>
-                                                                </span>
-                                                                <span data-complete-btn
-                                                                    class="w-4 h-4 rounded-full flex items-center justify-center transition-colors shrink-0 {{ $isDone ? 'bg-emerald-500 text-white' : 'border-2 border-gray-300 text-transparent' }}">
-                                                                    <svg class="w-2.5 h-2.5 stroke-[3]" fill="none" stroke="currentColor"
-                                                                        viewBox="0 0 24 24">
-                                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                                            d="M5 13l4 4L19 7" />
-                                                                    </svg>
-                                                                </span>
-                                                                <span
-                                                                    class="text-xs font-bold text-gray-800 dark:text-gray-100 group-hover:text-blue-600 truncate {{ $isDone ? 'line-through text-gray-400 dark:text-gray-500' : '' }}">
-                                                                    {{ $task->title }}
-                                                                </span>
-                                                            </div>
-
-                                                            {{-- 2. Priority (col-span-1) --}}
-                                                            <div
-                                                                class="col-span-1 list-priority-container flex items-center gap-1.5 text-xs font-bold {{ $plc['class'] }}">
-                                                                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                                                    <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                                                                </svg>
-                                                                <span class="truncate">{{ $plc['label'] }}</span>
-                                                            </div>
-
-                                                            {{-- 3. Assignee (col-span-1) --}}
-                                                            <div class="col-span-1 list-assignee-container flex items-center">
-                                                                @include('tasks.partials.member-avatars', ['members' => $allMembers])
-                                                            </div>
-
-                                                            {{-- 4. Labels (col-span-2) --}}
-                                                            <div
-                                                                class="col-span-2 list-labels-container flex items-center gap-1.5 flex-wrap">
-                                                                @if($task->labels->isNotEmpty())
-                                                                    @foreach($task->labels->take(2) as $lbl)
-                                                                        @php
-                                                                            $lKey = strtolower(trim($lbl->name));
-                                                                            $lStyle = $lblPalette[$lKey] ?? null;
-                                                                            if (!$lStyle) {
-                                                                                $c = $lbl->colorClasses();
-                                                                                $lStyle = $c['bg'] . ' ' . $c['text'];
-                                                                            }
-                                                                        @endphp
-                                                                        <span
-                                                                            class="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold {{ $lStyle }} truncate max-w-[120px]">
-                                                                            {{ $lbl->name }}
-                                                                        </span>
-                                                                    @endforeach
-                                                                    @if($task->labels->count() > 2)
-                                                                        <span
-                                                                            class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 shrink-0">
-                                                                            +{{ $task->labels->count() - 2 }}
-                                                                        </span>
-                                                                    @endif
-                                                                @else
-                                                                    <span class="text-xs text-gray-300">—</span>
-                                                                @endif
-                                                            </div>
-
-                                                            {{-- 5. Due Date (col-span-2) --}}
-                                                            <div class="col-span-2 list-due-container flex items-center text-xs">
-                                                                @if($isDone)
-                                                                    <span
-                                                                        class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                                                                        <svg class="w-3 h-3 shrink-0 text-emerald-500" fill="none"
-                                                                            stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                                stroke-width="2.5" d="M5 13l4 4L19 7" />
-                                                                        </svg>
-                                                                        Completed {{ $task->updated_at?->format('d M') ?? '' }}
-                                                                    </span>
-                                                                @elseif($task->due_date)
-                                                                    @if($overdue)
-                                                                        <span
-                                                                            class="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 dark:text-red-400">
-                                                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
-                                                                            {{ $task->due_date->format('d M') }} (Overdue)
-                                                                        </span>
-                                                                    @elseif($days !== null && $days <= 2)
-                                                                        <span
-                                                                            class="inline-flex items-center gap-1 text-[11px] font-bold text-red-500 dark:text-red-400">
-                                                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
-                                                                            Due: {{ $task->due_date->format('d M') }}
-                                                                        </span>
-                                                                    @else
-                                                                        <span
-                                                                            class="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                                                                            <svg class="w-3 h-3 shrink-0 text-gray-400" fill="none"
-                                                                                stroke="currentColor" viewBox="0 0 24 24">
-                                                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                                                    stroke-width="2"
-                                                                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                                            </svg>
-                                                                            {{ $task->due_date->format('d M') }}
-                                                                        </span>
-                                                                    @endif
-                                                                @else
-                                                                    <span class="text-[11px] text-gray-300 dark:text-gray-600">—</span>
-                                                                @endif
-                                                            </div>
-
-                                                            {{-- 6. Checklists (col-span-1) --}}
-                                                            <div class="col-span-1 list-checklist-container flex items-center">
-                                                                @if($totalCount > 0)
-                                                                    <span
-                                                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold {{ $pctChecklist === 100 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400' }}">
-                                                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor"
-                                                                            viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                                stroke-width="2"
-                                                                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                                                                        </svg>
-                                                                        <span>{{ $doneCount }}/{{ $totalCount }}</span>
-                                                                    </span>
-                                                                @else
-                                                                    <span class="text-[11px] text-gray-300 dark:text-gray-600">—</span>
-                                                                @endif
-                                                            </div>
-
-                                                            {{-- 7. Details (col-span-1: Comments, Attachments, Link Arrow) --}}
-                                                            <div
-                                                                class="col-span-1 list-details-container flex items-center justify-end gap-2 text-xs">
-                                                                {{-- Comments count --}}
-                                                                <span
-                                                                    class="inline-flex items-center gap-1 text-[11px] {{ $task->comments_count > 0 ? 'text-gray-500 dark:text-gray-400 font-medium' : 'text-gray-300 dark:text-gray-600' }}"
-                                                                    title="{{ $task->comments_count }} comments">
-                                                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor"
-                                                                        viewBox="0 0 24 24">
-                                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                                            stroke-width="2"
-                                                                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                                                    </svg>
-                                                                    <span>{{ $task->comments_count }}</span>
-                                                                </span>
-
-                                                                {{-- Attachments count --}}
-                                                                @if($task->attachments_count > 0)
-                                                                    <span
-                                                                        class="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400 font-medium"
-                                                                        title="{{ $task->attachments_count }} attachments">
-                                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor"
-                                                                            viewBox="0 0 24 24">
-                                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                                stroke-width="2"
-                                                                                d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                                                                        </svg>
-                                                                        <span>{{ $task->attachments_count }}</span>
-                                                                    </span>
-                                                                @endif
-
-                                                                {{-- Detail Link Arrow --}}
-                                                                <svg class="w-4 h-4 text-gray-300 group-hover:text-gray-500 dark:text-gray-600 dark:group-hover:text-gray-400 shrink-0"
-                                                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                        d="M9 5l7 7-7 7" />
-                                                                </svg>
-                                                            </div>
-                                                        </div>
-                                                    @endforeach
+                                                <div x-show="listColumnMeta[{{ $col->id }}] && listColumnMeta[{{ $col->id }}].has_more" x-cloak class="px-3 pt-1">
+                                                    <button type="button"
+                                                        @click="loadMoreColumn({{ $col->id }}, 'list')"
+                                                        :disabled="listColumnLoading[{{ $col->id }}]"
+                                                        class="w-full py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-800/70 hover:bg-gray-100 dark:hover:bg-gray-750 text-xs font-semibold text-gray-600 dark:text-gray-300 transition cursor-pointer disabled:opacity-60">
+                                                        <span x-show="!listColumnLoading[{{ $col->id }}]"
+                                                            x-text="`Load more (${Math.max(0, (listColumnMeta[{{ $col->id }}]?.total || 0) - (listColumnMeta[{{ $col->id }}]?.loaded || 0))} remaining)`"></span>
+                                                        <span x-show="listColumnLoading[{{ $col->id }}]" x-cloak>Loading...</span>
+                                                    </button>
                                                 </div>
 
                                                 {{-- Inline Quick Add Input (if active in List View) --}}
@@ -1404,8 +1249,7 @@
                                                         <div></div>
                                                     @endif
 
-                                                    <span class="text-[11px] font-semibold text-gray-400">Count
-                                                        {{ $colTasks->count() }}</span>
+                                                    <span class="list-column-footer-counter text-[11px] font-semibold text-gray-400" data-column-id="{{ $col->id }}">Count {{ $colTotal }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -1792,7 +1636,9 @@
         {{-- /sidebar + main flex wrapper --}}
 
         {{-- Include Project Create & Edit Modal --}}
-        @include('projects._project_modal', ['clients' => $clients ?? [], 'managers' => $managers ?? []])
+        @if($tab === 'overview')
+            @include('projects._project_modal', ['clients' => $clients ?? [], 'managers' => $managers ?? []])
+        @endif
     </div>
 @endsection
 
@@ -1811,19 +1657,33 @@
                 // (mis. tombol shortcut di Overview) = pindah ke URL tab tsb.
                 tab: @js($tab),
                 taskView: localStorage.getItem('projecthub_task_view') || 'board',
-                filterAssignee: '',
+                filterAssignee: new URLSearchParams(window.location.search).get('assignee') || '',
                 filterAssigneeName: 'All',
-                filterDueDate: '',
+                filterDueDate: new URLSearchParams(window.location.search).get('due_date') || '',
                 filterDueDateName: 'Any time',
-                filterLabel: '',
+                filterLabel: new URLSearchParams(window.location.search).get('label') || '',
                 filterLabelName: 'All',
-                filterPriority: '',
+                filterPriority: new URLSearchParams(window.location.search).get('priority') || '',
                 filterPriorityName: 'All',
                 filterSprint: new URLSearchParams(window.location.search).get('sprint') || '',
                 filterSprintName: 'All',
                 filterMilestone: new URLSearchParams(window.location.search).get('milestone') || '',
                 filterMilestoneName: 'All',
-                searchQuery: '',
+                searchQuery: new URLSearchParams(window.location.search).get('search') || '',
+
+                // Pagination & lazy loading state per bucket (untuk board dengan >300 task)
+                boardPerColumn: @js($boardPerColumn ?? 25),
+                columnMeta: @js($boardColumnMeta ?? (object) []),
+                listColumnMeta: @js(collect($boardColumnMeta ?? [])->map(fn($m) => ['loaded' => 0, 'total' => $m['total'], 'has_more' => $m['total'] > 0])->all() ?: (object) []),
+                columnLoading: {},
+                listColumnLoading: {},
+                isFilteringBoard: false,
+                listLoaded: false,
+                listLoading: false,
+                boardNeedsReload: false,
+                listNeedsReload: true,
+                _boardFetchController: null,
+                _columnObservers: [],
 
                 // Bucket modal
                 showBucketModal: false,
@@ -1853,26 +1713,66 @@
                 quickTaskTitle: '',
 
                 initProjectPage() {
+                    this.$watch('tab', (val) => {
+                        if (val !== @js($tab)) {
+                            window.location.href = window.projectTabUrl(val);
+                        }
+                    });
+
+                    if (this.tab !== 'tasks') {
+                        return;
+                    }
+
                     const urlParams = new URLSearchParams(window.location.search);
                     const sprintParam = urlParams.get('sprint');
                     const milestoneParam = urlParams.get('milestone');
+                    const assigneeParam = urlParams.get('assignee');
+                    const labelParam = urlParams.get('label');
+                    const priorityParam = urlParams.get('priority');
+                    const dueParam = urlParams.get('due_date');
 
                     if (sprintParam) {
                         this.filterSprint = sprintParam;
-                        const sList = @json($project->sprints->map(fn($s) => ['id' => (string) $s->id, 'name' => $s->name]));
+                        const sList = @json($tab === 'tasks' ? ($sprints ?? collect())->map(fn($s) => ['id' => (string) $s->id, 'name' => $s->name])->values() : []);
                         const foundS = sList.find(s => s.id === sprintParam);
                         if (foundS) this.filterSprintName = foundS.name;
                     }
 
                     if (milestoneParam) {
                         this.filterMilestone = milestoneParam;
-                        const mList = @json($project->milestones->map(fn($m) => ['id' => (string) $m->id, 'title' => $m->title]));
+                        const mList = @json($tab === 'tasks' ? ($milestones ?? collect())->map(fn($m) => ['id' => (string) $m->id, 'title' => $m->title])->values() : []);
                         const foundM = mList.find(m => m.id === milestoneParam);
                         if (foundM) this.filterMilestoneName = foundM.title;
                     }
 
-                    // Setelah task disimpan dari modal: samakan atribut filter di semua tampilan
-                    // (kartu board diganti card_html, baris list belum) lalu terapkan ulang filter.
+                    if (assigneeParam) {
+                        const uList = @json($tab === 'tasks' ? ($assignableUsers ?? collect())->map(fn($u) => ['id' => (string) $u->id, 'name' => $u->name])->values() : []);
+                        const foundU = uList.find(u => u.id === assigneeParam);
+                        if (foundU) this.filterAssigneeName = foundU.name;
+                    }
+
+                    if (labelParam) {
+                        const lList = @json($tab === 'tasks' ? ($projectLabels ?? collect())->map(fn($l) => ['id' => (string) $l->id, 'name' => $l->name])->values() : []);
+                        const foundL = lList.find(l => l.id === labelParam);
+                        if (foundL) this.filterLabelName = foundL.name;
+                    }
+
+                    if (priorityParam) {
+                        const pMap = { urgent: 'Urgent', high: 'Important', medium: 'Medium', low: 'Low' };
+                        this.filterPriorityName = pMap[priorityParam] || priorityParam;
+                    }
+
+                    if (dueParam) {
+                        const dMap = { today: 'Today', week: 'This Week', overdue: 'Overdue', completed: 'Completed' };
+                        this.filterDueDateName = dMap[dueParam] || dueParam;
+                    }
+
+                    // Sinkronisasi counter & perpindahan kolom dari modal task detail
+                    window.syncProjectBoardCounters = () => this.updateCounters();
+                    window.onBoardCardMoved = (fromColId, toColId) => this.adjustColumnMove(fromColId, toColId);
+                    window.onBoardCardRemoved = (colId) => this.adjustColumnRemoved(colId);
+
+                    // Setelah task disimpan dari modal: update dataset & refresh hanya bila filter aktif.
                     window.addEventListener('task-updated', (e) => {
                         const t = e.detail && e.detail.task;
                         if (t && t.id) {
@@ -1888,30 +1788,233 @@
                                 el.dataset.due = due;
                             });
                         }
-                        this.$nextTick(() => this.applyFilters());
+                        if (this.hasActiveFilters()) {
+                            this.$nextTick(() => this.applyFilters());
+                        } else {
+                            this.updateCounters();
+                            if (this.taskView === 'board') this.listNeedsReload = true;
+                            else this.boardNeedsReload = true;
+                        }
                     });
 
                     this.$watch('taskView', (val) => {
                         localStorage.setItem('projecthub_task_view', val);
                         this.$nextTick(() => {
-                            this.initSortables();
-                            this.applyFilters();
+                            if (val === 'list' && (!this.listLoaded || this.listNeedsReload)) {
+                                this.fetchBoardData('list');
+                            } else if (val === 'board' && this.boardNeedsReload) {
+                                this.fetchBoardData('board');
+                            } else {
+                                this.initSortables();
+                                this.updateCounters();
+                            }
                         });
-                    });
-
-                    this.$watch('tab', (val) => {
-                        if (val !== @js($tab)) {
-                            window.location.href = window.projectTabUrl(val);
-                        }
                     });
 
                     this.$nextTick(() => {
                         this.initSortables();
                         this.initBoardHorizontalScroll();
-                        if (sprintParam || milestoneParam) {
-                            this.applyFilters();
+                        this.initColumnObservers();
+                        this.updateCounters();
+                        if (this.taskView === 'list') {
+                            this.fetchBoardData('list');
                         }
                     });
+                },
+
+                hasActiveFilters() {
+                    return Boolean(
+                        this.filterAssignee || this.filterDueDate || this.filterLabel ||
+                        this.filterPriority || this.filterMilestone || this.filterSprint || this.searchQuery
+                    );
+                },
+
+                buildFilterParams() {
+                    const params = new URLSearchParams();
+                    if (this.filterAssignee) params.set('assignee', this.filterAssignee);
+                    if (this.filterDueDate) params.set('due_date', this.filterDueDate);
+                    if (this.filterLabel) params.set('label', this.filterLabel);
+                    if (this.filterPriority) params.set('priority', this.filterPriority);
+                    if (this.filterMilestone) params.set('milestone', this.filterMilestone);
+                    if (this.filterSprint) params.set('sprint', this.filterSprint);
+                    if (this.searchQuery) params.set('search', this.searchQuery);
+                    return params;
+                },
+
+                initColumnObservers() {
+                    this._columnObservers.forEach(obs => obs.disconnect());
+                    this._columnObservers = [];
+
+                    document.querySelectorAll('.project-detail-cards-scroll').forEach(scrollEl => {
+                        const sentinel = scrollEl.querySelector('.board-load-more-sentinel');
+                        if (!sentinel) return;
+                        const colId = sentinel.dataset.columnId;
+                        const observer = new IntersectionObserver((entries) => {
+                            entries.forEach(entry => {
+                                if (!entry.isIntersecting) return;
+                                const meta = this.columnMeta[colId];
+                                if (meta && meta.has_more && !this.columnLoading[colId] && !this.isFilteringBoard) {
+                                    this.loadMoreColumn(colId, 'board');
+                                }
+                            });
+                        }, { root: scrollEl, rootMargin: '220px' });
+                        observer.observe(sentinel);
+                        this._columnObservers.push(observer);
+                    });
+                },
+
+                async fetchBoardData(view = null) {
+                    const targetView = view || this.taskView;
+                    if (this._boardFetchController) {
+                        this._boardFetchController.abort();
+                    }
+                    this._boardFetchController = new AbortController();
+
+                    const params = this.buildFilterParams();
+                    params.set('view', targetView);
+                    params.set('limit', String(this.boardPerColumn));
+
+                    this.isFilteringBoard = true;
+                    if (targetView === 'list') this.listLoading = true;
+
+                    try {
+                        const res = await fetch(`/projects/{{ $project->slug }}/tasks/board?${params.toString()}`, {
+                            headers: { 'Accept': 'application/json' },
+                            signal: this._boardFetchController.signal
+                        });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (!data || !data.ok || !data.columns) return;
+
+                        Object.entries(data.columns).forEach(([colId, colData]) => {
+                            if (targetView === 'list') {
+                                const dz = document.getElementById(`list-tasks-column-${colId}`);
+                                if (dz) dz.innerHTML = colData.html || '';
+                                this.listColumnMeta[colId] = {
+                                    loaded: colData.loaded,
+                                    total: colData.total,
+                                    has_more: colData.has_more
+                                };
+                                // Sinkronkan total kolom di board meta agar badge tetap konsisten
+                                if (this.columnMeta[colId]) {
+                                    this.columnMeta[colId].total = colData.total;
+                                }
+                            } else {
+                                const dz = document.getElementById(`detail-cards-column-${colId}`);
+                                if (dz) dz.innerHTML = colData.html || '';
+                                this.columnMeta[colId] = {
+                                    loaded: colData.loaded,
+                                    total: colData.total,
+                                    has_more: colData.has_more
+                                };
+                                if (this.listColumnMeta[colId]) {
+                                    this.listColumnMeta[colId].total = colData.total;
+                                }
+                            }
+                        });
+
+                        if (targetView === 'list') {
+                            this.listLoaded = true;
+                            this.listNeedsReload = false;
+                        } else {
+                            this.boardNeedsReload = false;
+                        }
+
+                        this.$nextTick(() => {
+                            this.initSortables();
+                            if (targetView === 'board') this.initColumnObservers();
+                            this.updateCounters();
+                        });
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            console.error('Failed to fetch board tasks:', err);
+                        }
+                    } finally {
+                        this.isFilteringBoard = false;
+                        if (targetView === 'list') this.listLoading = false;
+                    }
+                },
+
+                async loadMoreColumn(columnId, view = 'board') {
+                    const cid = String(columnId);
+                    const isList = view === 'list';
+                    const metaMap = isList ? this.listColumnMeta : this.columnMeta;
+                    const loadingMap = isList ? this.listColumnLoading : this.columnLoading;
+                    const meta = metaMap[cid];
+
+                    if (!meta || !meta.has_more || loadingMap[cid]) return;
+                    loadingMap[cid] = true;
+
+                    const params = this.buildFilterParams();
+                    params.set('view', view);
+                    params.set('column_id', cid);
+                    params.set('offset', String(meta.loaded || 0));
+                    params.set('limit', String(this.boardPerColumn));
+
+                    try {
+                        const res = await fetch(`/projects/{{ $project->slug }}/tasks/board?${params.toString()}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (!data || !data.ok) return;
+
+                        const containerId = isList ? `list-tasks-column-${cid}` : `detail-cards-column-${cid}`;
+                        const container = document.getElementById(containerId);
+                        if (container && data.html) {
+                            const temp = document.createElement('div');
+                            temp.innerHTML = data.html;
+                            const frag = document.createDocumentFragment();
+                            while (temp.firstElementChild) {
+                                frag.appendChild(temp.firstElementChild);
+                            }
+                            container.appendChild(frag);
+                        }
+
+                        metaMap[cid] = {
+                            loaded: data.loaded,
+                            total: data.total,
+                            has_more: data.has_more
+                        };
+                        this.updateCounters();
+                    } catch (err) {
+                        console.error('Failed to load more tasks:', err);
+                    } finally {
+                        loadingMap[cid] = false;
+                    }
+                },
+
+                adjustColumnMove(fromColId, toColId) {
+                    const fromKey = fromColId ? String(fromColId) : null;
+                    const toKey = toColId ? String(toColId) : null;
+                    if (!toKey || fromKey === toKey) return;
+
+                    [this.columnMeta, this.listColumnMeta].forEach(map => {
+                        if (fromKey && map[fromKey]) {
+                            map[fromKey].total = Math.max(0, (map[fromKey].total || 0) - 1);
+                            map[fromKey].loaded = Math.max(0, (map[fromKey].loaded || 0) - 1);
+                            map[fromKey].has_more = map[fromKey].loaded < map[fromKey].total;
+                        }
+                        if (map[toKey]) {
+                            map[toKey].total = (map[toKey].total || 0) + 1;
+                            map[toKey].loaded = (map[toKey].loaded || 0) + 1;
+                            map[toKey].has_more = map[toKey].loaded < map[toKey].total;
+                        }
+                    });
+                    this.updateCounters();
+                },
+
+                adjustColumnRemoved(colId) {
+                    const key = colId ? String(colId) : null;
+                    if (!key) return;
+                    [this.columnMeta, this.listColumnMeta].forEach(map => {
+                        if (map[key]) {
+                            map[key].total = Math.max(0, (map[key].total || 0) - 1);
+                            map[key].loaded = Math.max(0, (map[key].loaded || 0) - 1);
+                            map[key].has_more = map[key].loaded < map[key].total;
+                        }
+                    });
+                    this.updateCounters();
                 },
 
                 initBoardHorizontalScroll() {
@@ -1920,7 +2023,7 @@
                         container._wheelAttached = true;
                         container.addEventListener('wheel', (e) => {
                             if (e.deltaY !== 0 && !e.shiftKey) {
-                                const cardList = e.target.closest('.project-detail-cards-dropzone');
+                                const cardList = e.target.closest('.project-detail-cards-scroll') || e.target.closest('.project-detail-cards-dropzone');
                                 if (cardList) {
                                     const canScrollUp = cardList.scrollTop > 0 && e.deltaY < 0;
                                     const canScrollDown = Math.ceil(cardList.scrollTop + cardList.clientHeight) < cardList.scrollHeight && e.deltaY > 0;
@@ -1958,6 +2061,8 @@
                                 const order = cardElements.map(el => parseInt(el.dataset.taskId, 10));
 
                                 if (evt.from !== evt.to) {
+                                    this.adjustColumnMove(evt.from.dataset.columnId, targetColumnId);
+                                    this.listNeedsReload = true;
                                     try {
                                         await fetch(`/projects/{{ $project->slug }}/tasks/${taskId}/move`, {
                                             method: 'PATCH',
@@ -2017,6 +2122,8 @@
                                 const order = rowElements.map(el => parseInt(el.dataset.taskId, 10));
 
                                 if (evt.from !== evt.to) {
+                                    this.adjustColumnMove(evt.from.dataset.columnId, targetColumnId);
+                                    this.boardNeedsReload = true;
                                     try {
                                         await fetch(`/projects/{{ $project->slug }}/tasks/${taskId}/move`, {
                                             method: 'PATCH',
@@ -2091,107 +2198,50 @@
                 },
 
                 updateCounters() {
-                    // Hanya hitung kartu yang tidak disembunyikan filter, supaya angka kolom sesuai filter aktif.
-                    const visible = el => !el.classList.contains('hidden') && el.style.display !== 'none';
-                    // Update board counters
+                    // Gunakan total dari server (columnMeta) agar angka tetap akurat meski kolom terpaginasi.
                     document.querySelectorAll('#project-detail-kanban-columns .kanban-column').forEach(col => {
-                        const count = Array.from(col.querySelectorAll('.kanban-card')).filter(visible).length;
+                        const cid = col.dataset.columnId;
+                        const meta = this.columnMeta[cid];
+                        const count = meta ? meta.total : col.querySelectorAll('.kanban-card').length;
+                        col.dataset.totalCount = count;
                         col.querySelectorAll('.column-counter').forEach(counter => counter.textContent = count);
                     });
-                    // Update list counters
-                    document.querySelectorAll('.project-detail-list-dropzone').forEach(dz => {
-                        const count = Array.from(dz.querySelectorAll('.list-task-row')).filter(visible).length;
-                        const card = dz.closest('.space-y-2');
-                        if (card) {
-                            const counter = card.querySelector('.text-xs.text-gray-400.font-semibold');
-                            if (counter) counter.textContent = count;
-                        }
+                    document.querySelectorAll('.list-column-counter').forEach(counter => {
+                        const cid = counter.dataset.columnId;
+                        const meta = this.listColumnMeta[cid] || this.columnMeta[cid];
+                        if (meta) counter.textContent = meta.total;
+                    });
+                    document.querySelectorAll('.list-column-footer-counter').forEach(counter => {
+                        const cid = counter.dataset.columnId;
+                        const meta = this.listColumnMeta[cid] || this.columnMeta[cid];
+                        if (meta) counter.textContent = `Count ${meta.total}`;
                     });
                 },
 
                 applyFilters() {
-                    const todayStr = new Date().toISOString().split('T')[0];
-                    const now = new Date();
-                    const dayOfWeek = now.getDay() || 7;
-                    const startOfWeek = new Date(now);
-                    startOfWeek.setDate(now.getDate() - dayOfWeek + 1);
-                    startOfWeek.setHours(0, 0, 0, 0);
-                    const endOfWeek = new Date(startOfWeek);
-                    endOfWeek.setDate(startOfWeek.getDate() + 6);
-                    endOfWeek.setHours(23, 59, 59, 999);
+                    // Sinkronkan filter ke query string URL
+                    const url = new URL(window.location);
+                    const filterKeys = [
+                        ['assignee', this.filterAssignee],
+                        ['due_date', this.filterDueDate],
+                        ['label', this.filterLabel],
+                        ['priority', this.filterPriority],
+                        ['milestone', this.filterMilestone],
+                        ['sprint', this.filterSprint],
+                        ['search', this.searchQuery],
+                    ];
+                    filterKeys.forEach(([k, v]) => {
+                        if (v) url.searchParams.set(k, v);
+                        else url.searchParams.delete(k);
+                    });
+                    window.history.replaceState({}, '', url);
 
-                    const filterItems = (elements, isList = false) => {
-                        elements.forEach(el => {
-                            const assigneeIds = (el.dataset.assigneeIds || '').split(',').map(s => s.trim()).filter(Boolean);
-                            const priority = (el.dataset.priority || '').toLowerCase();
-                            const labels = (el.dataset.labels || '').split(',').map(s => s.trim()).filter(Boolean);
-                            const due = el.dataset.due || '';
-                            const isDone = el.dataset.isDone === '1';
-                            const text = (el.textContent || '').toLowerCase();
-
-                            let match = true;
-
-                            // Assignee filter
-                            if (this.filterAssignee && !assigneeIds.includes(this.filterAssignee.toString())) {
-                                match = false;
-                            }
-
-                            // Priority filter
-                            if (this.filterPriority && priority !== this.filterPriority.toLowerCase()) {
-                                match = false;
-                            }
-
-                            // Label filter
-                            if (this.filterLabel && !labels.includes(this.filterLabel.toString())) {
-                                match = false;
-                            }
-
-                            // Milestone filter
-                            const milestoneId = (el.dataset.milestoneId || '').trim();
-                            if (this.filterMilestone && milestoneId !== this.filterMilestone.toString()) {
-                                match = false;
-                            }
-
-                            // Sprint filter
-                            const sprintId = (el.dataset.sprintId || '').trim();
-                            if (this.filterSprint && sprintId !== this.filterSprint.toString()) {
-                                match = false;
-                            }
-
-                            // Due date filter
-                            if (this.filterDueDate) {
-                                if (this.filterDueDate === 'today' && due !== todayStr) match = false;
-                                else if (this.filterDueDate === 'week') {
-                                    if (!due) match = false;
-                                    else {
-                                        const d = new Date(due);
-                                        if (d < startOfWeek || d > endOfWeek) match = false;
-                                    }
-                                }
-                                else if (this.filterDueDate === 'overdue') {
-                                    if (!due || isDone || due >= todayStr) match = false;
-                                }
-                                else if (this.filterDueDate === 'completed' && !isDone) match = false;
-                            }
-
-                            // Search query
-                            if (this.searchQuery && !text.includes(this.searchQuery.toLowerCase())) {
-                                match = false;
-                            }
-
-                            if (match) {
-                                el.classList.remove('hidden');
-                                el.style.display = '';
-                            } else {
-                                el.classList.add('hidden');
-                                el.style.display = 'none';
-                            }
-                        });
-                    };
-
-                    filterItems(document.querySelectorAll('.kanban-card'));
-                    filterItems(document.querySelectorAll('.list-task-row'), true);
-                    this.updateCounters();
+                    if (this.taskView === 'list') {
+                        this.boardNeedsReload = true;
+                    } else {
+                        this.listNeedsReload = true;
+                    }
+                    this.fetchBoardData(this.taskView);
                 },
 
                 clearAllFilters() {
@@ -2208,10 +2258,6 @@
                     this.filterMilestone = '';
                     this.filterMilestoneName = 'All';
                     this.searchQuery = '';
-                    const url = new URL(window.location);
-                    url.searchParams.delete('sprint');
-                    url.searchParams.delete('milestone');
-                    window.history.replaceState({}, '', url);
                     this.applyFilters();
                 },
 
@@ -2406,9 +2452,11 @@
                                                                     Add Task
                                                                 </button>
                                                             </div>
-                                                            <div id="detail-cards-column-${col.id}"
-                                                                 data-column-id="${col.id}"
-                                                                 class="project-detail-cards-dropzone space-y-3 min-h-[160px] pb-6">
+                                                            <div class="project-detail-cards-scroll">
+                                                                <div id="detail-cards-column-${col.id}"
+                                                                     data-column-id="${col.id}" x-ignore
+                                                                     class="project-detail-cards-dropzone space-y-3 min-h-[160px] pb-3">
+                                                                </div>
                                                             </div>
                                                             <div x-show="quickAddColumnId === ${col.id}" x-cloak class="p-3 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-2xl shadow-sm">
                                                                 <form @submit.prevent="submitQuickTask(${col.id})" class="space-y-2">
@@ -2444,12 +2492,12 @@
                                                                     ${this.getIconSvg(col.icon, 'w-3 h-3 text-white shrink-0')}
                                                                     <span>${col.name}</span>
                                                                 </span>
-                                                                <span class="text-xs text-gray-400 font-semibold">0</span>
+                                                                <span class="list-column-counter text-xs text-gray-400 font-semibold" data-column-id="${col.id}">0</span>
                                                             </div>
                                                             <div x-show="accordionOpen" class="space-y-1 pt-1">
                                                                 <div id="list-tasks-column-${col.id}"
                                                                      data-column-id="${col.id}"
-                                                                     data-column-name="${col.name}"
+                                                                     data-column-name="${col.name}" x-ignore
                                                                      class="project-detail-list-dropzone space-y-1 min-h-[44px]">
                                                                 </div>
                                                                 <div x-show="quickAddColumnId === ${col.id}" x-cloak class="my-2 p-2.5 bg-blue-50/40 dark:bg-blue-950/20 rounded-xl border border-blue-200 dark:border-blue-800/50 shadow-2xs">
@@ -2480,7 +2528,7 @@
                                                                         Add task
                                                                     </button>
                                                                     <div x-show="quickAddColumnId === ${col.id}"></div>
-                                                                    <span class="text-[11px] font-semibold text-gray-400">Count 0</span>
+                                                                    <span class="list-column-footer-counter text-[11px] font-semibold text-gray-400" data-column-id="${col.id}">Count 0</span>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -2492,6 +2540,8 @@
                                     }
                                 }
 
+                                this.columnMeta[String(col.id)] = { loaded: 0, total: 0, has_more: false };
+                                this.listColumnMeta[String(col.id)] = { loaded: 0, total: 0, has_more: false };
                                 this.initSortables();
                             }
 
@@ -2555,7 +2605,9 @@
 
                         if (res.ok) {
                             // Move card DOM elements if move was chosen
-                            if (action === 'move' && moveToId) {
+                            const fromKey = String(bucketId);
+                            const toKey = moveToId ? String(moveToId) : null;
+                            if (action === 'move' && toKey) {
                                 const fromBoardDrop = document.getElementById(`detail-cards-column-${bucketId}`);
                                 const toBoardDrop = document.getElementById(`detail-cards-column-${moveToId}`);
                                 if (fromBoardDrop && toBoardDrop) {
@@ -2570,7 +2622,16 @@
                                         toListDrop.appendChild(fromListDrop.firstElementChild);
                                     }
                                 }
+                                [this.columnMeta, this.listColumnMeta].forEach(map => {
+                                    if (map[fromKey] && map[toKey]) {
+                                        map[toKey].total = (map[toKey].total || 0) + (map[fromKey].total || 0);
+                                        map[toKey].loaded = (map[toKey].loaded || 0) + (map[fromKey].loaded || 0);
+                                        map[toKey].has_more = map[toKey].loaded < map[toKey].total;
+                                    }
+                                });
                             }
+                            delete this.columnMeta[fromKey];
+                            delete this.listColumnMeta[fromKey];
 
                             // Remove column element from Board view
                             const colEl = document.querySelector(`.kanban-column[data-column-id="${bucketId}"]`);
@@ -2676,6 +2737,8 @@
 
                         if (res.ok) {
                             const data = await res.json();
+                            const cid = String(columnId);
+
                             // Append card to board column dropzone
                             const boardDropzone = document.getElementById(`detail-cards-column-${columnId}`);
                             if (boardDropzone && data.card_html) {
@@ -2687,68 +2750,35 @@
                                 }
                             }
 
-                            // Append row to list dropzone
+                            // Append row to list dropzone (if List view already loaded)
                             const listDropzone = document.getElementById(`list-tasks-column-${columnId}`);
-                            if (listDropzone && data.task) {
-                                const rowHtml = `
-                                                    <div class="list-task-row grid grid-cols-12 gap-2 py-2.5 px-3 hover:bg-gray-50/90 dark:hover:bg-gray-800/60 rounded-xl transition-all items-center group cursor-pointer border border-transparent hover:border-gray-100 dark:hover:border-gray-750"
-                                                         data-task-id="${data.task.id}"
-                                                         data-priority="${data.task.priority || 'medium'}"
-                                                         data-assignee-ids=""
-                                                         data-labels=""
-                                                         data-due=""
-                                                         data-is-done="0"
-                                                         data-sprint-id="${data.task.sprint_id || ''}"
-                                                         data-milestone-id="${data.task.milestone_id || ''}"
-                                                         onclick="window.openTask(${data.task.id})">
-                                                        <div class="col-span-4 flex items-center gap-2.5 min-w-0 pr-2">
-                                                            <span class="list-drag-handle cursor-grab active:cursor-grabbing text-gray-300 group-hover:text-gray-500 p-0.5 shrink-0" onclick="event.stopPropagation()">
-                                                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 5a2 2 0 11-4 0 2 2 0 014 0zM9 12a2 2 0 11-4 0 2 2 0 014 0zM9 19a2 2 0 11-4 0 2 2 0 014 0zM19 5a2 2 0 11-4 0 2 2 0 014 0zM19 12a2 2 0 11-4 0 2 2 0 014 0zM19 19a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                                            </span>
-                                                            <span data-complete-btn
-                                                                    class="w-4 h-4 rounded-full flex items-center justify-center transition-colors shrink-0 border-2 border-gray-300 text-transparent">
-                                                                <svg class="w-2.5 h-2.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                                            </span>
-                                                            <span class="text-xs font-bold text-gray-800 dark:text-gray-100 group-hover:text-blue-600 truncate">
-                                                                ${data.task.title}
-                                                            </span>
-                                                        </div>
-                                                        <div class="col-span-1 list-priority-container flex items-center gap-1.5 text-xs font-bold text-blue-600">
-                                                            <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                                                            <span class="truncate">Normal</span>
-                                                        </div>
-                                                        <div class="col-span-1 list-assignee-container flex items-center">
-                                                            <span class="text-xs text-gray-300">—</span>
-                                                        </div>
-                                                        <div class="col-span-2 list-labels-container flex items-center gap-1.5 flex-wrap">
-                                                            <span class="text-xs text-gray-300">—</span>
-                                                        </div>
-                                                        <div class="col-span-2 list-due-container flex items-center text-xs">
-                                                            <span class="text-[11px] text-gray-300 dark:text-gray-600">—</span>
-                                                        </div>
-                                                        <div class="col-span-1 list-checklist-container flex items-center">
-                                                            <span class="text-[11px] text-gray-300 dark:text-gray-600">—</span>
-                                                        </div>
-                                                        <div class="col-span-1 list-details-container flex items-center justify-end gap-2 text-xs">
-                                                            <span class="inline-flex items-center gap-1 text-[11px] text-gray-300 dark:text-gray-600">
-                                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                                                                <span>0</span>
-                                                            </span>
-                                                            <svg class="w-4 h-4 text-gray-300 group-hover:text-gray-500 dark:text-gray-600 dark:group-hover:text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                                        </div>
-                                                    </div>
-                                                `;
+                            if (this.listLoaded && listDropzone && data.list_row_html) {
                                 const tempRowDiv = document.createElement('div');
-                                tempRowDiv.innerHTML = rowHtml.trim();
+                                tempRowDiv.innerHTML = data.list_row_html.trim();
                                 if (tempRowDiv.firstElementChild) {
                                     listDropzone.appendChild(tempRowDiv.firstElementChild);
                                 }
                             }
 
+                            if (!this.columnMeta[cid]) {
+                                this.columnMeta[cid] = { loaded: 0, total: 0, has_more: false };
+                            }
+                            this.columnMeta[cid].total += 1;
+                            this.columnMeta[cid].loaded += 1;
+                            this.columnMeta[cid].has_more = this.columnMeta[cid].loaded < this.columnMeta[cid].total;
+
+                            if (!this.listColumnMeta[cid]) {
+                                this.listColumnMeta[cid] = { loaded: 0, total: 0, has_more: false };
+                            }
+                            this.listColumnMeta[cid].total += 1;
+                            if (this.listLoaded) {
+                                this.listColumnMeta[cid].loaded += 1;
+                            }
+                            this.listColumnMeta[cid].has_more = this.listColumnMeta[cid].loaded < this.listColumnMeta[cid].total;
+
                             this.quickAddColumnId = null;
                             this.quickTaskTitle = '';
                             this.updateCounters();
-                            this.applyFilters();
                         }
                     } catch (e) {
                         console.error(e);
@@ -2771,13 +2801,21 @@
         window.removeCardFromDOM = function (taskId) {
             if (!taskId) return;
             const card = document.querySelector(`.kanban-card[data-task-id="${taskId}"]`);
-            if (card) card.remove();
             const row = document.querySelector(`.list-task-row[data-task-id="${taskId}"]`);
+            const colId = card?.parentElement?.dataset?.columnId
+                || card?.closest('.kanban-column')?.dataset?.columnId
+                || row?.parentElement?.dataset?.columnId
+                || null;
+            if (card) card.remove();
             if (row) row.remove();
 
-            const alpineEl = document.querySelector('[x-data*="projectPageData"]');
-            if (alpineEl && alpineEl._x_dataStack && alpineEl._x_dataStack[0]) {
-                alpineEl._x_dataStack[0].updateCounters();
+            if (colId && typeof window.onBoardCardRemoved === 'function') {
+                window.onBoardCardRemoved(colId);
+            } else {
+                const alpineEl = document.querySelector('[x-data*="projectPageData"]');
+                if (alpineEl && alpineEl._x_dataStack && alpineEl._x_dataStack[0]) {
+                    alpineEl._x_dataStack[0].updateCounters();
+                }
             }
         };
 

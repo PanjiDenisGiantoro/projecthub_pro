@@ -1,7 +1,17 @@
 @php
-    $doneCount = $task->checklists->flatMap->items->where('is_done', true)->count();
-    $totalCount = $task->checklists->flatMap->items->count();
+    if ($task->checklist_total_count !== null) {
+        $totalCount = (int) $task->checklist_total_count;
+        $doneCount = (int) ($task->checklist_done_count ?? 0);
+    } elseif ($task->relationLoaded('checklists')) {
+        $doneCount = $task->checklists->flatMap->items->where('is_done', true)->count();
+        $totalCount = $task->checklists->flatMap->items->count();
+    } else {
+        $doneCount = 0;
+        $totalCount = 0;
+    }
     $pctChecklist = $totalCount > 0 ? round(($doneCount / $totalCount) * 100) : 0;
+    $commentsCount = (int) ($task->comments_count ?? 0);
+    $attachmentsCount = (int) ($task->attachments_count ?? 0);
     $isDone = $task->isMarkedDone();
     $overdue = !$isDone && $task->isOverdue();
     $days = $task->daysRemaining();
@@ -46,7 +56,7 @@
      data-sprint-id="{{ $task->sprint_id ?? '' }}"
      data-milestone-id="{{ $task->milestone_id ?? '' }}"
      data-sort-order="{{ $task->sort_order }}"
-     @click="openTask({{ $task->id }})">
+     onclick="openTask({{ $task->id }})">
 
     {{-- Cover Image Thumbnail / Badge --}}
     @if($task->cover_image_path)
@@ -132,16 +142,16 @@
             @endif
 
             {{-- Comments count --}}
-            <span class="inline-flex items-center gap-1 text-[11px] {{ $task->comments_count > 0 ? 'text-gray-500 dark:text-gray-400 font-medium' : 'text-gray-300 dark:text-gray-600' }}">
+            <span class="inline-flex items-center gap-1 text-[11px] {{ $commentsCount > 0 ? 'text-gray-500 dark:text-gray-400 font-medium' : 'text-gray-300 dark:text-gray-600' }}">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                {{ $task->comments_count }}
+                {{ $commentsCount }}
             </span>
 
             {{-- Attachments count --}}
-            @if($task->attachments_count > 0)
+            @if($attachmentsCount > 0)
             <span class="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400 font-medium">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-                {{ $task->attachments_count }}
+                {{ $attachmentsCount }}
             </span>
             @endif
         </div>
@@ -184,6 +194,7 @@
                         <img src="{{ Storage::url($m->avatar) }}"
                              alt="{{ $m->name }}"
                              title="{{ $m->name }}"
+                             loading="lazy"
                              class="w-6 h-6 rounded-full ring-2 ring-white dark:ring-gray-800 object-cover shadow-2xs">
                     @else
                         <div class="w-6 h-6 rounded-full ring-2 ring-white dark:ring-gray-800 text-white flex items-center justify-center text-[10px] font-bold shadow-2xs"

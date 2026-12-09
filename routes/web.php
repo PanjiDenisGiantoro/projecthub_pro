@@ -268,6 +268,7 @@ Route::middleware(['auth', 'check.active', 'verified'])->group(function () {
 
         // Tasks
         Route::get('/projects/{project}/tasks/all', [TaskWebController::class, 'index'])->name('tasks.index');
+        Route::get('/projects/{project}/tasks/board', [TaskWebController::class, 'boardTasks'])->name('tasks.board');
         Route::post('/projects/{project}/tasks', [TaskWebController::class, 'store'])->name('tasks.store');
         Route::get('/projects/{project}/tasks/{task}', [TaskWebController::class, 'show'])->name('tasks.show');
         Route::get('/projects/{project}/tasks/{task}/detail', [TaskWebController::class, 'detail'])->name('tasks.detail'); // JSON for modal

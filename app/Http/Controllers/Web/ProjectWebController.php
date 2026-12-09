@@ -11,6 +11,7 @@ use App\Models\TimeLog;
 use App\Models\User;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
+use App\Services\ProjectBoardService;
 use App\Support\PlanLimits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -250,20 +251,22 @@ class ProjectWebController extends Controller
         }
         $data = ['project' => $project, 'tab' => $tabKey];
 
-        // Load clients & managers untuk modal edit project
-        $companyId = $project->company_id;
-        $clientsQuery = User::role('client')->where('is_active', true);
-        $managersQuery = User::whereDoesntHave('roles', fn ($q) => $q->where('name', 'client'))->where('is_active', true);
-        if ($companyId) {
-            $clientsQuery->where('company_id', $companyId);
-            $managersQuery->where('company_id', $companyId);
+        // Clients & managers hanya dibutuhkan oleh modal Edit Project di tab Overview.
+        if ($tabKey === 'overview') {
+            $companyId = $project->company_id;
+            $clientsQuery = User::role('client')->where('is_active', true);
+            $managersQuery = User::whereDoesntHave('roles', fn ($q) => $q->where('name', 'client'))->where('is_active', true);
+            if ($companyId) {
+                $clientsQuery->where('company_id', $companyId);
+                $managersQuery->where('company_id', $companyId);
+            }
+            $data['clients'] = $clientsQuery->orderBy('name')->get(['id', 'name']);
+            $data['managers'] = $managersQuery->orderBy('name')->get(['id', 'name']);
         }
-        $data['clients'] = $clientsQuery->orderBy('name')->get(['id', 'name']);
-        $data['managers'] = $managersQuery->orderBy('name')->get(['id', 'name']);
 
-        $project->load(['client', 'manager']);
+        $project->load(['client:id,name', 'manager:id,name,avatar']);
 
-        if (in_array($tabKey, ['overview', 'tasks', 'sprints'], true)) {
+        if (in_array($tabKey, ['overview', 'sprints'], true)) {
             $project->load([
                 'milestones' => fn ($q) => $q->with(['assignee', 'tasks.assignee', 'sprints.lead', 'sprints.tasks.assignee', 'standaloneTasks.assignee'])->orderByDesc('created_at'),
                 'tasks' => fn ($q) => $q->with(['assignee', 'members', 'labels', 'checklists.items', 'attachments', 'milestone', 'boardColumn'])->withCount(['comments', 'attachments'])->orderBy('sort_order'),
@@ -279,11 +282,11 @@ class ProjectWebController extends Controller
             $data['recentFilesTotal'] = $project->files()->count();
         }
         $data['projectStatuses'] = $project->getProjectStatuses();
-        $data['projectLabels'] = $project->labels()->orderBy('name')->get();
+        $data['projectLabels'] = $project->labels()->orderBy('name')->get(['id', 'project_id', 'name', 'color']);
         $data['columns'] = $project->boardColumns()->orderBy('sort_order')->get();
 
         if (in_array($tabKey, ['tasks', 'milestones', 'sprints'], true)) {
-            $data['assignableUsers'] = $project->members()->with('user')->get()->pluck('user')->push($project->manager)->filter()->unique('id')->values();
+            $data['assignableUsers'] = $project->members()->with('user:id,name,avatar')->get()->pluck('user')->push($project->manager)->filter()->unique('id')->values();
         }
 
         if ($tabKey === 'milestones') {
@@ -354,9 +357,24 @@ class ProjectWebController extends Controller
                 break;
 
             case 'tasks':
-                $data['columns'] = $project->boardColumns()->orderBy('sort_order')->get();
-                $data['projectLabels'] = $project->labels()->orderBy('name')->get();
-                $data['sprints'] = $project->sprints()->with(['tasks.assignee'])->orderBy('start_date')->get();
+                // Dropdown & modal hanya butuh kolom ringan (id, title/name, code) — tidak memuat
+                // seluruh relasi tasks/checklists/attachments ke dalam halaman maupun JSON modal.
+                $milestones = $project->milestones()->orderByDesc('created_at')->get(['id', 'project_id', 'title', 'code']);
+                $sprints = $project->sprints()->orderBy('start_date')->get(['id', 'project_id', 'name', 'code']);
+                $project->setRelation('milestones', $milestones);
+                $project->setRelation('sprints', $sprints);
+                $data['milestones'] = $milestones;
+                $data['sprints'] = $sprints;
+
+                $boardService = app(ProjectBoardService::class);
+                $filters = $boardService->extractFilters($request);
+                $board = $boardService->loadBoard($project, $data['columns'], $filters);
+
+                $data['boardTasksByColumn'] = $board['tasksByColumn'];
+                $data['boardColumnMeta'] = $board['columnMeta'];
+                $data['boardColumnTotals'] = $board['columnTotals'];
+                $data['boardPerColumn'] = $board['perColumn'];
+                $data['boardInitialFilters'] = $filters;
                 break;
 
             case 'team':

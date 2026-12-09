@@ -9,6 +9,7 @@ use App\Models\Sprint;
 use App\Models\User;
 use App\Models\Task;
 use App\Services\GoogleCalendarService;
+use App\Services\ProjectBoardService;
 use Illuminate\Http\Request;
 
 class SprintWebController extends Controller
@@ -115,16 +116,14 @@ class SprintWebController extends Controller
     public function show(Project $project, Sprint $sprint)
     {
         $sprint->load([
-            'tasks' => fn ($q) => $q->with([
-                'assignee',
-                'members',
-                'labels',
-                'checklists.items',
-                'attachments',
-                'milestone',
-                'boardColumn',
-            ])->withCount(['comments', 'attachments'])->orderBy('sort_order')
+            'tasks' => fn ($q) => $q->select(ProjectBoardService::CARD_COLUMNS)->with([
+                'assignee:id,name,avatar',
+                'members:id,name,avatar',
+                'labels:id,name,color',
+                'boardColumn:id,is_done,slug',
+            ])->withCount(['comments', 'attachments'])->orderBy('sort_order')->orderBy('id'),
         ]);
+        app(ProjectBoardService::class)->attachChecklistCounts($sprint->tasks);
 
         $columns = $project->boardColumns()->orderBy('sort_order')->get();
 
