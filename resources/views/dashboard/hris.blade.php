@@ -16,16 +16,35 @@
                 &mdash; Human Resource Information System
             </p>
         </div>
-        @can('access users')
-        <a href="{{ route('users.index') }}"
-           class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-xl shrink-0 transition-all hover:-translate-y-0.5"
-           style="background:var(--hris-gradient);box-shadow:0 4px 14px rgba(124,58,237,0.35)">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-            </svg>
-            Employees
-        </a>
-        @endcan
+        <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+            {{-- Simple / Full View Mode Toggle --}}
+            <div class="inline-flex items-center p-1 rounded-xl bg-white border border-gray-200 shadow-xs text-xs font-semibold"
+                 role="group" aria-label="Workspace view mode">
+                <button type="button" @click="setUiMode('simple')"
+                        :class="uiMode === 'simple' ? 'bg-violet-600 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
+                        class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                        title="Show essential HRIS overview only">
+                    Simple
+                </button>
+                <button type="button" @click="setUiMode('full')"
+                        :class="uiMode === 'full' ? 'bg-violet-600 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
+                        class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                        title="Show all attendance, leave & reimbursement charts">
+                    Full
+                </button>
+            </div>
+
+            @can('access users')
+            <a href="{{ route('users.index') }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-xl shrink-0 transition-all hover:-translate-y-0.5"
+               style="background:var(--hris-gradient);box-shadow:0 4px 14px rgba(124,58,237,0.35)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                Employees
+            </a>
+            @endcan
+        </div>
     </div>
 
     {{-- Quick Actions --}}
@@ -153,8 +172,8 @@
         </a>
     </div>
 
-    {{-- ── Row: Tren Kehadiran + Status Kehadiran Bulan Ini ──────────────── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    {{-- ── Row: Tren Kehadiran + Status Kehadiran Bulan Ini (Full Mode) ──── --}}
+    <div x-show="uiMode === 'full'" x-cloak class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
         {{-- Tren Kehadiran 14 Hari --}}
         <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -218,8 +237,8 @@
 
     </div>
 
-    {{-- ── Row: Cuti & Izin · Lembur · Reimburse ──────────────────────────── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    {{-- ── Row: Cuti & Izin · Lembur · Reimburse (Full Mode) ─────────────── --}}
+    <div x-show="uiMode === 'full'" x-cloak class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
         {{-- Cuti & Izin --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -394,19 +413,30 @@
         </div>
     </div>
 
+    {{-- Simple Mode Hint Bar --}}
+    <div x-show="uiMode === 'simple'" x-cloak
+         class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-gray-50 border border-dashed border-gray-200 text-xs text-gray-500">
+        <span>You are viewing <strong class="text-gray-700">Simple Mode</strong> (essential HRIS shortcuts &amp; summary).</span>
+        <button type="button" @click="setUiMode('full')"
+                class="inline-flex items-center gap-1.5 font-semibold text-violet-600 hover:text-violet-700 cursor-pointer shrink-0">
+            Switch to Full Mode for attendance, leave &amp; overtime charts &rarr;
+        </button>
+    </div>
+
 </div>
 
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
+    const hrisCharts = [];
 
     // ── 1. Tren Kehadiran 14 Hari ───────────────────────────────────────────
     (function () {
         const ctx = document.getElementById('attendanceTrendChart');
         if (!ctx) return;
         const data = @json($attendance_trend);
-        new Chart(ctx.getContext('2d'), {
+        hrisCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'bar',
             data: {
                 labels: data.map(d => d.label),
@@ -432,14 +462,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' }, border: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8', precision: 0 } }
                 }
             }
-        });
+        }));
     })();
 
     // ── 2. Status Kehadiran Bulan Ini ───────────────────────────────────────
     (function () {
         const ctx = document.getElementById('attendanceStatusChart');
         if (!ctx) return;
-        new Chart(ctx.getContext('2d'), {
+        hrisCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'doughnut',
             data: {
                 labels: ['Present', 'Permit', 'Sick', 'Absent', 'Leave'],
@@ -464,14 +494,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', cornerRadius: 8, callbacks: { label: c => ` ${c.label}: ${c.parsed}` } }
                 }
             }
-        });
+        }));
     })();
 
     // ── 3. Cuti & Izin — Status Tahun Ini ───────────────────────────────────
     (function () {
         const ctx = document.getElementById('leaveStatusChart');
         if (!ctx) return;
-        new Chart(ctx.getContext('2d'), {
+        hrisCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'doughnut',
             data: {
                 labels: ['Pending', 'Approved', 'Rejected', 'Cancelled'],
@@ -495,7 +525,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', cornerRadius: 8, callbacks: { label: c => ` ${c.label}: ${c.parsed}` } }
                 }
             }
-        });
+        }));
     })();
 
     // ── 4. Lembur — Jam per Bulan ────────────────────────────────────────────
@@ -503,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const ctx = document.getElementById('overtimeChart');
         if (!ctx) return;
         const data = @json($overtime_monthly);
-        new Chart(ctx.getContext('2d'), {
+        hrisCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'bar',
             data: {
                 labels: data.map(d => d.month),
@@ -530,7 +560,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     y: { beginAtZero: true, grid: { color: '#f1f5f9' }, border: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } }
                 }
             }
-        });
+        }));
     })();
 
     // ── 5. Reimburse per Kategori ────────────────────────────────────────────
@@ -538,7 +568,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const ctx = document.getElementById('reimburseChart');
         if (!ctx) return;
         const data = @json($reimburse_by_category);
-        new Chart(ctx.getContext('2d'), {
+        hrisCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'bar',
             data: {
                 labels: data.map(d => d.label),
@@ -566,8 +596,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } }
                 }
             }
-        });
+        }));
     })();
+
+    window.addEventListener('flovig:ui-mode', function (e) {
+        if (e.detail === 'full') {
+            requestAnimationFrame(function () {
+                hrisCharts.forEach(function (c) { c.resize(); });
+            });
+        }
+    });
 });
 </script>
 @endpush

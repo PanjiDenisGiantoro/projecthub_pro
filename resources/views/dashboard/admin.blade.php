@@ -25,7 +25,24 @@
                     <span>{{ $stats['tasks']['in_progress'] }} tasks in progress across {{ $stats['projects']['active'] }} active projects</span>
                 </p>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+                {{-- Simple / Full View Mode Toggle --}}
+                <div class="inline-flex items-center p-1 rounded-xl bg-white/90 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs text-xs font-semibold"
+                     role="group" aria-label="Workspace view mode">
+                    <button type="button" @click="setUiMode('simple')"
+                            :class="uiMode === 'simple' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
+                            class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                            title="Show essential widgets only">
+                        Simple
+                    </button>
+                    <button type="button" @click="setUiMode('full')"
+                            :class="uiMode === 'full' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
+                            class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                            title="Show all charts, sprints, tickets & deadlines">
+                        Full
+                    </button>
+                </div>
+
                 @if(isset($companies) && $companies->isNotEmpty())
                 <form method="GET" action="{{ route('dashboard') }}">
                     <div class="relative">
@@ -354,8 +371,8 @@
 
     </div>
 
-    {{-- ── Row 2: Task Velocity Chart + Task Donut ────────────────────────── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    {{-- ── Row 2: Task Completion Trend + Tasks by Status (Full Mode) ────── --}}
+    <div x-show="uiMode === 'full'" x-cloak class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
         {{-- Task Velocity & Delivery Trend (14 Days) --}}
         <div class="lg:col-span-2 bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
@@ -463,11 +480,11 @@
 
     </div>
 
-    {{-- ── Row 3: Active Sprints Spotlight + Project Progress ────────────── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    {{-- ── Row 3 & 4: Unified Responsive Grid (Simple = Project Progress + Recent Activity 50/50; Full = 2:1 then 1:1:1) ── --}}
+    <div class="grid grid-cols-1 lg:grid-cols-6 gap-5">
 
-        {{-- Active Sprints Spotlight --}}
-        <div class="lg:col-span-2 bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
+        {{-- Active Sprints Spotlight (Full Mode) --}}
+        <div x-show="uiMode === 'full'" x-cloak class="lg:col-span-4 bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
             <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -546,8 +563,9 @@
             </div>
         </div>
 
-        {{-- Project Progress --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
+        {{-- Project Progress (Always visible) --}}
+        <div :class="uiMode === 'simple' ? 'lg:col-span-3' : 'lg:col-span-2'"
+             class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
             <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -600,13 +618,9 @@
             </div>
         </div>
 
-    </div>
-
-    {{-- ── Row 4: Team Activity + Recent Tickets + Upcoming Deadlines ─────── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-        {{-- Col 1: Team Activity Feed --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
+        {{-- Col 1: Recent Activity Feed (Always visible) --}}
+        <div :class="uiMode === 'simple' ? 'lg:col-span-3' : 'lg:col-span-2'"
+             class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
             <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100 dark:border-gray-800">
                 <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -652,8 +666,8 @@
             </div>
         </div>
 
-        {{-- Col 2: Recent Tickets & Support --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
+        {{-- Col 2: Recent Issues & Tickets (Full Mode) --}}
+        <div x-show="uiMode === 'full'" x-cloak class="lg:col-span-2 bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
             <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-gray-800">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
@@ -730,8 +744,8 @@
             </div>
         </div>
 
-        {{-- Col 3: Upcoming Deadlines & Milestones --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
+        {{-- Col 3: Upcoming Deadlines & Milestones (Full Mode) --}}
+        <div x-show="uiMode === 'full'" x-cloak class="lg:col-span-2 bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs overflow-hidden flex flex-col justify-between">
             <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100 dark:border-gray-800">
                 <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -782,12 +796,23 @@
 
     </div>
 
+    {{-- Simple Mode Hint Bar --}}
+    <div x-show="uiMode === 'simple'" x-cloak
+         class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-slate-50/80 dark:bg-gray-850/60 border border-dashed border-slate-200 dark:border-gray-700 text-xs text-slate-500 dark:text-slate-400">
+        <span>You are viewing <strong class="text-slate-700 dark:text-slate-200">Simple Mode</strong> (essential workspace overview).</span>
+        <button type="button" @click="setUiMode('full')"
+                class="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer shrink-0">
+            Switch to Full Mode for charts, sprints &amp; tickets &rarr;
+        </button>
+    </div>
+
 </div>
 
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
+    const dashboardCharts = [];
 
     // ── 1. Task Velocity & Throughput Line Chart ──────────────────────────
     (function () {
@@ -795,7 +820,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!ctx) return;
         const velocityData = @json($task_velocity);
 
-        new Chart(ctx.getContext('2d'), {
+        dashboardCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'line',
             data: {
                 labels: velocityData.map(d => d.date),
@@ -879,14 +904,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             }
-        });
+        }));
     })();
 
     // ── 2. Task Distribution Donut Chart ──────────────────────────────────
     (function () {
         const ctx = document.getElementById('taskDonutChart');
         if (!ctx) return;
-        new Chart(ctx.getContext('2d'), {
+        dashboardCharts.push(new Chart(ctx.getContext('2d'), {
             type: 'doughnut',
             data: {
                 labels: ['Done', 'In Progress', 'Review', 'To Do'],
@@ -917,8 +942,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             }
-        });
+        }));
     })();
+
+    window.addEventListener('flovig:ui-mode', function (e) {
+        if (e.detail === 'full') {
+            requestAnimationFrame(function () {
+                dashboardCharts.forEach(function (c) { c.resize(); });
+            });
+        }
+    });
 
 });
 </script>

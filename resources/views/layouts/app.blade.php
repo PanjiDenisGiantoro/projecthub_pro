@@ -79,7 +79,13 @@
 
 <body class="h-full font-sans antialiased" style="background-color:var(--fl-page)" x-data="{
           sidebarOpen: false,
-          sidebarCollapsed: {{ (request()->routeIs('projects.*') || request()->is('projects*') || request()->routeIs('chat.*') || request()->is('chat*')) ? 'true' : 'false' }}
+          sidebarCollapsed: {{ (request()->routeIs('projects.*') || request()->is('projects*') || request()->routeIs('chat.*') || request()->is('chat*')) ? 'true' : 'false' }},
+          uiMode: localStorage.getItem('flovig_ui_mode') || 'simple',
+          setUiMode(mode) {
+              this.uiMode = mode;
+              localStorage.setItem('flovig_ui_mode', mode);
+              window.dispatchEvent(new CustomEvent('flovig:ui-mode', { detail: mode }));
+          }
       }">
 
     {{-- Page Loading Overlay --}}
