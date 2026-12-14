@@ -14,13 +14,13 @@
             <div>
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-100/70 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
-                    Agile Workspace Overview
+                    Workspace Overview
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     Welcome back, {{ auth()->user()->name }}
                 </h1>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
-                    <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
+                    <span>{{ \Carbon\Carbon::now()->format('l, F j, Y') }}</span>
                     <span>&bull;</span>
                     <span>{{ $stats['tasks']['in_progress'] }} tasks in progress across {{ $stats['projects']['active'] }} active projects</span>
                 </p>
@@ -55,6 +55,186 @@
         </div>
     </div>
 
+    {{-- ── Quick Actions Strip ─────────────────────────────────────────────── --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        @if(auth()->user()->is_super_admin || auth()->user()->can('create project'))
+        <a href="{{ route('projects.create') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">New Project</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Start a new project board</p>
+            </div>
+        </a>
+        @elseif(auth()->user()->can('access projects'))
+        <a href="{{ route('projects.index') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">My Projects</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Open your project boards</p>
+            </div>
+        </a>
+        @endif
+
+        @canany(['access tickets', 'access sprints'])
+        <a href="{{ route('tasks.all') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">Work Activities</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Tasks, sprints &amp; tickets</p>
+            </div>
+        </a>
+        @endcanany
+
+        @can('access users')
+        <a href="{{ route('users.index') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">Team Members</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Invite or manage your team</p>
+            </div>
+        </a>
+        @elsecan('access tickets')
+        <a href="{{ route('tickets.all') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">Support Tickets</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Check open issues &amp; tickets</p>
+            </div>
+        </a>
+        @endcan
+
+        @can('access reports')
+        <a href="{{ route('reports.index') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-amber-400 dark:hover:border-amber-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate">Reports</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Export progress summaries</p>
+            </div>
+        </a>
+        @elsecan('access requests')
+        <a href="{{ route('requests.index') }}"
+           class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-amber-400 dark:hover:border-amber-500 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate">Client Requests</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Review incoming requests</p>
+            </div>
+        </a>
+        @endcan
+    </div>
+
+    {{-- ── Quick Start Checklist (Auto-shown for new/light workspaces) ──────── --}}
+    @php
+        $qsProjectsTotal = $stats['projects']['total'] ?? 0;
+        $qsTasksTotal    = $stats['tasks']['total'] ?? 0;
+        $qsTasksMoved    = ($stats['tasks']['in_progress'] ?? 0) + ($stats['tasks']['done'] ?? 0);
+        $qsShowDefault   = $qsProjectsTotal === 0 || $qsTasksTotal < 3;
+        $qsStep1Done     = $qsProjectsTotal > 0;
+        $qsStep2Done     = $qsTasksTotal > 0;
+        $qsStep3Done     = $qsTasksMoved > 0;
+        $qsDoneCount     = (int)$qsStep1Done + (int)$qsStep2Done + (int)$qsStep3Done;
+        $qsStep1Route    = (auth()->user()->is_super_admin || auth()->user()->can('create project')) ? route('projects.create') : route('projects.index');
+    @endphp
+    @if($qsShowDefault)
+    <div x-data="{ open: localStorage.getItem('flovig_quickstart_dismissed') !== '1' }"
+         x-show="open"
+         x-transition
+         class="bg-white dark:bg-gray-850 rounded-2xl border border-blue-200/80 dark:border-blue-800/60 shadow-xs p-5">
+        <div class="flex items-start justify-between gap-4 mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Quick Start Guide</h2>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+                            {{ $qsDoneCount }}/3 completed
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Follow these 3 simple steps to get your workspace up and running.</p>
+                </div>
+            </div>
+            <button type="button"
+                    @click="open = false; localStorage.setItem('flovig_quickstart_dismissed', '1')"
+                    class="text-xs font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors shrink-0">
+                Dismiss
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <a href="{{ $qsStep1Route }}"
+               class="flex items-center gap-3 p-3.5 rounded-xl border transition-all {{ $qsStep1Done ? 'border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-900/10' : 'border-slate-200/80 dark:border-gray-700/80 hover:border-blue-400 dark:hover:border-blue-500 bg-slate-50/50 dark:bg-gray-800/40' }}">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 {{ $qsStep1Done ? 'bg-emerald-500 text-white' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' }}">
+                    @if($qsStep1Done) &check; @else 1 @endif
+                </span>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold {{ $qsStep1Done ? 'text-emerald-700 dark:text-emerald-300 line-through' : 'text-slate-800 dark:text-slate-100' }}">Create your first project</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Set up a workspace board for your team</p>
+                </div>
+            </a>
+
+            <a href="{{ route('tasks.all') }}"
+               class="flex items-center gap-3 p-3.5 rounded-xl border transition-all {{ $qsStep2Done ? 'border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-900/10' : 'border-slate-200/80 dark:border-gray-700/80 hover:border-blue-400 dark:hover:border-blue-500 bg-slate-50/50 dark:bg-gray-800/40' }}">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 {{ $qsStep2Done ? 'bg-emerald-500 text-white' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' }}">
+                    @if($qsStep2Done) &check; @else 2 @endif
+                </span>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold {{ $qsStep2Done ? 'text-emerald-700 dark:text-emerald-300 line-through' : 'text-slate-800 dark:text-slate-100' }}">Add a task to track</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Break work into clear, assignable items</p>
+                </div>
+            </a>
+
+            <a href="{{ route('projects.index') }}"
+               class="flex items-center gap-3 p-3.5 rounded-xl border transition-all {{ $qsStep3Done ? 'border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-900/10' : 'border-slate-200/80 dark:border-gray-700/80 hover:border-blue-400 dark:hover:border-blue-500 bg-slate-50/50 dark:bg-gray-800/40' }}">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 {{ $qsStep3Done ? 'bg-emerald-500 text-white' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' }}">
+                    @if($qsStep3Done) &check; @else 3 @endif
+                </span>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold {{ $qsStep3Done ? 'text-emerald-700 dark:text-emerald-300 line-through' : 'text-slate-800 dark:text-slate-100' }}">Start or complete a task</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Move cards across your board to track progress</p>
+                </div>
+            </a>
+        </div>
+    </div>
+    @endif
+
     {{-- ── 4 KPI Cards (Projects, Sprints, Tasks, Quality) ────────────────── --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4.5">
 
@@ -71,7 +251,7 @@
                 </div>
                 <div class="flex items-baseline gap-2">
                     <p class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tabular-nums">{{ $stats['projects']['total'] }}</p>
-                    <span class="text-xs font-semibold text-slate-400">portfolios</span>
+                    <span class="text-xs font-semibold text-slate-400">projects</span>
                 </div>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-100 dark:border-gray-800/80 flex items-center justify-between text-xs font-medium">
@@ -84,8 +264,8 @@
             </div>
         </a>
 
-        {{-- Sprints Card → shortcut ke Work Activities (/tasks) --}}
-        <a href="{{ route('tasks.all') }}" title="Buka Work Activities" class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-200 p-5 flex flex-col justify-between">
+        {{-- Sprints Card → shortcut to Work Activities (/tasks) --}}
+        <a href="{{ route('tasks.all') }}" title="Open Work Activities" class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-200 p-5 flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Active Sprints</span>
@@ -188,8 +368,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Task Velocity &amp; Throughput</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">Daily completion &amp; new activity over the last 14 days</p>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Task Completion Trend</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Daily completed vs. newly created tasks over the last 14 days</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-4 text-xs font-semibold">
@@ -210,7 +390,7 @@
             {{-- Mini velocity summary bar --}}
             <div class="px-6 py-3.5 bg-slate-50/70 dark:bg-gray-800/40 border-t border-slate-100 dark:border-gray-800 grid grid-cols-3 gap-3 text-center">
                 <div>
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Delivered (14d)</span>
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Completed (14d)</span>
                     <p class="text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                         {{ collect($task_velocity)->sum('done') }} tasks
                     </p>
@@ -222,7 +402,7 @@
                     </p>
                 </div>
                 <div>
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Net Velocity</span>
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Net Progress</span>
                     @php
                         $net = collect($task_velocity)->sum('done') - collect($task_velocity)->sum('created');
                     @endphp
@@ -243,8 +423,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Task Distribution</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">{{ $stats['tasks']['total'] }} total active tasks</p>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Tasks by Status</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">{{ $stats['tasks']['total'] }} total tasks</p>
                 </div>
             </div>
 
@@ -297,7 +477,7 @@
                     </div>
                     <div>
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Active Sprints</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Sprints currently running in agile cycles</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Sprints currently in progress</p>
                     </div>
                 </div>
                 <a href="{{ route('projects.index') }}"
@@ -434,8 +614,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Team Activity</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Recent task &amp; ticket updates</p>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Recent Activity</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Latest task &amp; ticket updates</p>
                 </div>
             </div>
 
@@ -482,8 +662,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Recent Tickets</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Issues &amp; support queue</p>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Recent Issues &amp; Tickets</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Open support queue</p>
                     </div>
                 </div>
                 <a href="{{ route('tickets.all') }}"
