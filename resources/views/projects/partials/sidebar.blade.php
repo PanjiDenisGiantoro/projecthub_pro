@@ -36,7 +36,7 @@
 {{-- ============================================================
 1. CLEAN SIDEBAR NAVIGATION (Simple Mode vs Full Mode)
 ============================================================ --}}
-<aside class="w-full lg:w-56 shrink-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto flex flex-col bg-white dark:bg-gray-850 rounded-2xl p-3">
+<aside data-tour="project-mode" class="w-full lg:w-56 shrink-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto flex flex-col bg-white dark:bg-gray-850 rounded-2xl p-3">
 
     {{-- Mode Switcher Pill --}}
     <div class="mb-3 pb-3 border-b border-gray-100 dark:border-gray-800">

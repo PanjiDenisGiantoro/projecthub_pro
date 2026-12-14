@@ -18,7 +18,8 @@
         </div>
         <div class="flex items-center gap-2.5 flex-wrap shrink-0">
             {{-- Simple / Full View Mode Toggle --}}
-            <div class="inline-flex items-center p-1 rounded-xl bg-white border border-gray-200 shadow-xs text-xs font-semibold"
+            <div data-tour="view-mode"
+                 class="inline-flex items-center p-1 rounded-xl bg-white border border-gray-200 shadow-xs text-xs font-semibold"
                  role="group" aria-label="Workspace view mode">
                 <button type="button" @click="setUiMode('simple')"
                         :class="uiMode === 'simple' ? 'bg-violet-600 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
@@ -48,7 +49,9 @@
     </div>
 
     {{-- Quick Actions --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div data-tour="quick-actions"
+         data-tour-desc="Jump straight into daily HR tasks — mark attendance, request leave, submit reimbursements, or manage employees in one click."
+         class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <a href="{{ route('hris.absensi.index') }}"
            class="group bg-white rounded-2xl border border-gray-100 px-4 py-3.5 flex items-center gap-3.5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all">
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -118,7 +121,10 @@
     </div>
 
     {{-- Stat Cards --}}
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div data-tour="kpi-cards"
+         data-tour-title="HRIS Summary"
+         data-tour-desc="Monitor total employees, departments, today's attendance, and pending leave requests at a glance."
+         class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {{-- Total Karyawan --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-3">

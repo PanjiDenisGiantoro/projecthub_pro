@@ -256,7 +256,7 @@
                 <div class="flex-1 max-w-xl mx-auto px-4 hidden md:flex items-center justify-center">
                     {{-- Global Search Input Centered --}}
                     @can('access search')
-                    <form method="GET" action="{{ route('search.index') }}" class="w-full">
+                    <form method="GET" action="{{ route('search.index') }}" class="w-full" data-tour="global-search">
                         <div class="relative flex items-center w-full">
                             <input type="text" name="q" placeholder="Global Search (tasks, docs, members)..." value="{{ request('q') }}"
                                 class="w-full pl-9 pr-12 py-1.5 bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl text-xs text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-2xs">
@@ -403,6 +403,75 @@
                                     </div>
                                 </button>
                             </template>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 5b. Help & Guided Tour --}}
+                <div x-data="{ helpOpen: false }" class="relative flex items-center" data-tour="help-button">
+                    <button type="button" @click="helpOpen = !helpOpen"
+                        class="fl-bell-btn cursor-pointer relative p-2 rounded-xl transition-colors flex items-center justify-center"
+                        title="Help & Guided Tour" aria-label="Help & Guided Tour">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </button>
+
+                    <div x-show="helpOpen" x-cloak @click.away="helpOpen = false"
+                        x-transition:enter="transition ease-out duration-150"
+                        x-transition:enter-start="opacity-0 -translate-y-1"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        class="absolute right-0 top-full mt-2 w-72 rounded-2xl overflow-hidden z-50 shadow-2xl"
+                        style="background:var(--ph-drop-bg);border:1px solid var(--ph-drop-border);box-shadow:0 12px 48px rgba(0,0,0,0.22);">
+                        <div class="px-4 py-3 ph-drop-divider-b flex items-center justify-between">
+                            <div>
+                                <p class="text-[13px] font-bold" style="color:var(--ph-user-name)">Quick Guide</p>
+                                <p class="text-[11px]" style="color:var(--ph-drop-email)">Tips &amp; interactive walkthrough</p>
+                            </div>
+                        </div>
+
+                        <div class="p-2 space-y-1 ph-drop-divider-b">
+                            <button type="button" @click="helpOpen = false; window.startFlovigTour && window.startFlovigTour()"
+                                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-blue-50/70 dark:hover:bg-blue-950/30 transition-colors text-left cursor-pointer group">
+                                <span class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold group-hover:text-blue-600 dark:group-hover:text-blue-400" style="color:var(--ph-user-name)">Start Guided Tour</p>
+                                    <p class="text-[11px]" style="color:var(--ph-drop-email)">30-second interactive walkthrough</p>
+                                </div>
+                            </button>
+
+                            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-gray-800/50">
+                                <div>
+                                    <p class="text-xs font-semibold" style="color:var(--ph-user-name)">View Mode</p>
+                                    <p class="text-[10.5px]" style="color:var(--ph-drop-email)" x-text="uiMode === 'simple' ? 'Simple (essential view)' : 'Full (all charts &amp; tabs)'"></p>
+                                </div>
+                                <div class="inline-flex p-0.5 rounded-lg bg-slate-200/80 dark:bg-gray-700 text-[10.5px] font-semibold shrink-0">
+                                    <button type="button" @click="setUiMode('simple')"
+                                        :class="uiMode === 'simple' ? 'bg-white dark:bg-gray-900 text-blue-600 dark:text-blue-400 shadow-2xs' : 'text-slate-600 dark:text-slate-300'"
+                                        class="px-2 py-1 rounded-md transition-all cursor-pointer">Simple</button>
+                                    <button type="button" @click="setUiMode('full')"
+                                        :class="uiMode === 'full' ? 'bg-white dark:bg-gray-900 text-blue-600 dark:text-blue-400 shadow-2xs' : 'text-slate-600 dark:text-slate-300'"
+                                        class="px-2 py-1 rounded-md transition-all cursor-pointer">Full</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-3 space-y-2 text-[11px]" style="color:var(--ph-drop-email)">
+                            <p class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Quick Tips</p>
+                            <div class="flex items-start gap-2">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-gray-800 font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">⌘K</span>
+                                <span>Search projects, tasks &amp; people instantly.</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+                                <span>Use <strong>Work Activities</strong> to view all tasks, sprints, and tickets in one hub.</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1647,6 +1716,7 @@
             }, 2500);
         };
     </script>
+    @include('layouts.partials.guided-tour')
 </body>
 
 </html>

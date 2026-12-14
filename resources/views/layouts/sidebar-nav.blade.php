@@ -22,6 +22,7 @@
 @if($showTm)
 
     {{-- ── MAIN (Daily work — always open by default) ─────────────────────── --}}
+    <div data-tour="sidebar-main">
     <x-nav-section title="Main" class="pt-1 pb-1" :default-open="true"
         :active="request()->routeIs('dashboard', 'projects.*', 'tasks.all', 'sprints.all', 'recurring.all', 'tickets.*', 'requests.*')">
 
@@ -73,6 +74,7 @@
             </a>
         @endcan
     </x-nav-section>
+    </div>
 
     {{-- ── TEAM & REPORTS (Collapsed unless active) ───────────────────────── --}}
     @canany(['access users', 'access clients', 'access workload', 'access analytics', 'access reports'])
@@ -211,6 +213,7 @@
 @if($showHris)
 
     {{-- ── MAIN (Daily HRIS) ──────────────────────────────────────────────── --}}
+    <div data-tour="sidebar-main" data-tour-desc="Access your daily HRIS essentials here — Home, Employees, Attendance, Schedule, and Reports. Settings are neatly grouped below.">
     <x-nav-section title="Main" class="pt-1 pb-1" :default-open="true"
         :active="request()->routeIs('dashboard', 'reports.*', 'users.*', 'hris.absensi.index', 'hris.absensi.rekap', 'hris.absensi.calendar', 'hris.absensi.schedule', 'hris.absensi.holidays')">
 
@@ -286,6 +289,7 @@
             </a>
         @endcan
     </x-nav-section>
+    </div>
 
     {{-- ── REQUESTS (Leave, Overtime, Reimbursement) ──────────────────────── --}}
     @php

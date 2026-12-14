@@ -27,7 +27,8 @@
             </div>
             <div class="flex items-center gap-2.5 flex-wrap shrink-0">
                 {{-- Simple / Full View Mode Toggle --}}
-                <div class="inline-flex items-center p-1 rounded-xl bg-white/90 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs text-xs font-semibold"
+                <div data-tour="view-mode"
+                     class="inline-flex items-center p-1 rounded-xl bg-white/90 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs text-xs font-semibold"
                      role="group" aria-label="Workspace view mode">
                     <button type="button" @click="setUiMode('simple')"
                             :class="uiMode === 'simple' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
@@ -73,7 +74,7 @@
     </div>
 
     {{-- ── Quick Actions Strip ─────────────────────────────────────────────── --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div data-tour="quick-actions" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         @if(auth()->user()->is_super_admin || auth()->user()->can('create project'))
         <a href="{{ route('projects.create') }}"
            class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 px-4 py-3.5 flex items-center gap-3.5 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all">
@@ -253,7 +254,7 @@
     @endif
 
     {{-- ── 4 KPI Cards (Projects, Sprints, Tasks, Quality) ────────────────── --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4.5">
+    <div data-tour="kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4.5">
 
         {{-- Projects Card --}}
         <a href="{{ route('projects.index') }}" class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-200 p-5 flex flex-col justify-between">
