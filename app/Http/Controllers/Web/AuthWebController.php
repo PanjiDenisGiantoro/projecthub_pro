@@ -23,6 +23,10 @@ class AuthWebController extends Controller
         $request->validate([
             'email'    => 'required|email',
             'password' => 'required',
+        ], [
+            'email.required'    => 'Email wajib diisi.',
+            'email.email'       => 'Format email tidak valid, contoh: nama@perusahaan.com.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
         if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {

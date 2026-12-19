@@ -229,13 +229,15 @@
                     </div>
                 @endif
 
-                @if($errors->any())
+                {{-- Error email/password tampil di bawah input masing-masing; banner hanya untuk error lain. --}}
+                @php $otherError = collect($errors->getMessages())->except(['email', 'password'])->flatten()->first(); @endphp
+                @if($otherError)
                     <div class="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2.5 text-sm">
-                        {{ $errors->first() }}
+                        {{ $otherError }}
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login.post') }}"
+                <form method="POST" action="{{ route('login.post') }}" novalidate data-fv
                       x-data="{ showPassword: false }"
                       @submit="submitting = true">
                     @csrf
@@ -243,21 +245,19 @@
                     {{-- Email --}}
                     <div class="mb-4">
                         <label for="email" class="lgn-label">Email</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                               placeholder="nama@perusahaan.com"
-                               class="lgn-input @error('email') is-invalid @enderror">
-                        @error('email')
-                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                        @enderror
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                               placeholder="nama@perusahaan.com" data-fv-label="Email"
+                               class="lgn-input @error('email') fv-invalid @enderror">
+                        <p class="fv-error" data-fv-error="email">@error('email'){{ $message }}@enderror</p>
                     </div>
 
                     {{-- Password --}}
                     <div class="mb-4">
                         <label for="password" class="lgn-label">Password</label>
                         <div class="relative">
-                            <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required
-                                   placeholder="Masukkan password"
-                                   style="padding-right:38px" class="lgn-input @error('password') is-invalid @enderror">
+                            <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required autocomplete="current-password"
+                                   placeholder="Masukkan password" data-fv-label="Password"
+                                   style="padding-right:38px" class="lgn-input @error('password') fv-invalid @enderror">
                             <button type="button" @click="showPassword = !showPassword" tabindex="-1"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                 <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -269,9 +269,7 @@
                                 </svg>
                             </button>
                         </div>
-                        @error('password')
-                            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                        @enderror
+                        <p class="fv-error" data-fv-error="password">@error('password'){{ $message }}@enderror</p>
                     </div>
 
                     {{-- Remember me --}}
@@ -326,5 +324,6 @@
     </div>
 </div>
 
+@include('auth.partials.form-validator')
 </body>
 </html>

@@ -51,7 +51,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('register.post') }}" @submit="submitting = true">
+    <form method="POST" action="{{ route('register.post') }}" novalidate data-fv @submit="submitting = true">
         @csrf
         <input type="hidden" name="plan" x-model="plan">
         <input type="hidden" name="cycle" x-model="cycle">
@@ -217,33 +217,37 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                        <input type="text" id="name" name="name" value="{{ old('name', $prefillName) }}" required autofocus
-                               placeholder="Budi Santoso" class="{{ $inputCls }} @error('name') border-red-400 @enderror">
-                        @error('name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="name" name="name" value="{{ old('name', $prefillName) }}" required autofocus autocomplete="name"
+                               data-fv-label="Nama lengkap" data-fv-hint="Nama Anda sebagai admin perusahaan, tampil di profil & aktivitas tim."
+                               placeholder="Budi Santoso" class="{{ $inputCls }} @error('name') fv-invalid @enderror">
+                        <p class="fv-error" data-fv-error="name">@error('name'){{ $message }}@enderror</p>
                     </div>
 
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Kerja</label>
-                        <input type="email" id="email" name="email" value="{{ old('email', $prefillEmail) }}" required
-                               placeholder="budi@perusahaan.com" class="{{ $inputCls }} @error('email') border-red-400 @enderror">
-                        @error('email') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Kerja <span class="text-red-500">*</span></label>
+                        <input type="email" id="email" name="email" value="{{ old('email', $prefillEmail) }}" required autocomplete="email"
+                               data-fv-label="Email kerja" data-fv-hint="Dipakai untuk login, verifikasi akun, dan menerima tagihan."
+                               placeholder="budi@perusahaan.com" class="{{ $inputCls }} @error('email') fv-invalid @enderror">
+                        <p class="fv-error" data-fv-error="email">@error('email'){{ $message }}@enderror</p>
                     </div>
                 </div>
 
                 <div>
-                    <label for="company_name" class="block text-sm font-medium text-gray-700 mb-1">Nama Perusahaan</label>
-                    <input type="text" id="company_name" name="company_name" value="{{ old('company_name') }}" required
-                           placeholder="PT Maju Bersama" class="{{ $inputCls }} @error('company_name') border-red-400 @enderror">
-                    @error('company_name') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    <label for="company_name" class="block text-sm font-medium text-gray-700 mb-1">Nama Perusahaan <span class="text-red-500">*</span></label>
+                    <input type="text" id="company_name" name="company_name" value="{{ old('company_name') }}" required autocomplete="organization"
+                           data-fv-label="Nama perusahaan" data-fv-hint="Nama organisasi Anda di Flovig. Harus unik, belum pernah didaftarkan."
+                           placeholder="PT Maju Bersama" class="{{ $inputCls }} @error('company_name') fv-invalid @enderror">
+                    <p class="fv-error" data-fv-error="company_name">@error('company_name'){{ $message }}@enderror</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
                         <div class="relative">
-                            <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required minlength="8"
-                                   placeholder="Minimal 8 karakter" class="{{ $inputCls }} pr-11 @error('password') border-red-400 @enderror">
+                            <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required minlength="8" autocomplete="new-password"
+                                   data-fv-label="Password" data-fv-strong data-fv-hint="Minimal 8 karakter, kombinasi huruf besar, huruf kecil, angka, dan simbol."
+                                   placeholder="Minimal 8 karakter" class="{{ $inputCls }} pr-11 @error('password') fv-invalid @enderror">
                             <button type="button" @click="showPassword = !showPassword" tabindex="-1"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                 <svg x-show="!showPassword" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -255,14 +259,15 @@
                                 </svg>
                             </button>
                         </div>
+                        <p class="fv-error" data-fv-error="password">@error('password'){{ $message }}@enderror</p>
                         <x-password-strength name="password" />
-                        @error('password') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password</label>
+                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
                         <div class="relative">
-                            <input :type="showPasswordConfirmation ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required minlength="8"
+                            <input :type="showPasswordConfirmation ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required autocomplete="new-password"
+                                   data-fv-label="Konfirmasi password" data-fv-match="password" data-fv-hint="Ketik ulang password yang sama persis dengan kolom Password."
                                    placeholder="Ulangi password" class="{{ $inputCls }} pr-11">
                             <button type="button" @click="showPasswordConfirmation = !showPasswordConfirmation" tabindex="-1"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -275,15 +280,16 @@
                                 </svg>
                             </button>
                         </div>
+                        <p class="fv-error" data-fv-error="password_confirmation">@error('password_confirmation'){{ $message }}@enderror</p>
                     </div>
                 </div>
 
                 @if($modules->isNotEmpty())
                 <div class="pt-2">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Modul Aplikasi</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Modul Aplikasi <span class="text-red-500">*</span></label>
                     <p class="text-xs text-gray-500 mb-2">Pilih modul yang ingin Anda aktifkan. Bisa diubah lagi nanti.</p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" data-fv-group="modules[]" data-fv-label="Pilih minimal satu modul aplikasi.">
                         @foreach($modules as $module)
                         <label class="flex items-start gap-2.5 rounded-xl border border-gray-200 p-3 cursor-pointer hover:border-gray-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
                             <input type="checkbox" name="modules[]" value="{{ $module->slug }}" x-model="modules"
@@ -297,7 +303,7 @@
                         </label>
                         @endforeach
                     </div>
-                    @error('modules') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    <p class="fv-error" data-fv-error="modules[]">@error('modules'){{ $message }}@enderror</p>
                 </div>
                 @endif
             </section>
@@ -550,5 +556,6 @@ function registerForm() {
 }
 </script>
 
+@include('auth.partials.form-validator')
 </body>
 </html>
