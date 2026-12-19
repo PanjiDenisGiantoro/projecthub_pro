@@ -44,7 +44,7 @@ class CheckActiveAccess
 
         $notice = self::notice();
 
-        if ($request->expectsJson() || $request->ajax() || $request->is('api/*')) {
+        if ($this->wantsJson($request)) {
             return response()->json([
                 'ok'          => false,
                 'read_only'   => true,
@@ -63,10 +63,12 @@ class CheckActiveAccess
     public static function notice(): array
     {
         return [
-            'title'   => 'Masa aktif berakhir',
-            'message' => 'Masa aktif / free trial perusahaan Anda sudah habis, jadi sekarang hanya bisa melihat data. '
-                . 'Tambah, ubah, dan hapus data dinonaktifkan sampai langganan diperpanjang.',
-            'url'     => route('billing.renew'),
+            'title'        => 'Subscription expired',
+            'message'      => "Your company's subscription / free trial has expired, so you can only view data for now. "
+                . 'Creating, editing, and deleting are disabled until you renew.',
+            'url'          => route('billing.renew'),
+            'confirm_text' => 'Renew Now',
+            'cancel_text'  => 'Maybe later',
         ];
     }
 
@@ -76,6 +78,20 @@ class CheckActiveAccess
         $user ??= Auth::user();
 
         return $user && ! $user->is_super_admin && $user->isCompanyExpired();
+    }
+
+    /**
+     * Request dari fetch()/XHR dibalas JSON 403 (dibaca interceptor di layout → popup), termasuk
+     * fetch yang tidak mengirim header Accept/X-Requested-With: browser menandainya dengan
+     * Sec-Fetch-Mode selain "navigate". Tanpa ini fetch tsb. menerima redirect HTML (200) dan
+     * mengira penyimpanan berhasil.
+     */
+    private function wantsJson(Request $request): bool
+    {
+        $fetchMode = $request->header('Sec-Fetch-Mode');
+
+        return $request->expectsJson() || $request->ajax() || $request->is('api/*')
+            || ($fetchMode !== null && $fetchMode !== 'navigate');
     }
 
     private function isAllowed(Request $request): bool

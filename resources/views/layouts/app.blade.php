@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 @php $companyReadOnly = \App\Http\Middleware\CheckActiveAccess::isReadOnly(); @endphp
-<html lang="en" class="h-full">
+<html lang="en" class="h-full{{ $companyReadOnly ? ' is-read-only' : '' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -75,6 +75,12 @@
         };
     </script>
     @stack('head')
+    @if($companyReadOnly)
+    <style>
+        /* Mode hanya-lihat: aksi tambah/ubah/hapus diredupkan (klik tetap ditangkap → popup perpanjang). */
+        html.is-read-only .ro-disabled { opacity: .45 !important; cursor: not-allowed !important; filter: grayscale(.3); }
+    </style>
+    @endif
 </head>
 
 <body class="h-full font-sans antialiased" style="background-color:var(--fl-page)" x-data="{
@@ -695,11 +701,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                             </svg>
                             <span>
-                                <strong>Mode hanya-lihat.</strong> Masa aktif / free trial perusahaan Anda sudah habis.
-                                Data tetap bisa dilihat, tetapi tambah, ubah, dan hapus dinonaktifkan sampai langganan diperpanjang.
+                                <strong>View-only mode.</strong> Your company's subscription / free trial has expired.
+                                You can still view all data, but creating, editing, and deleting are disabled until you renew.
                             </span>
                         </div>
-                        <a href="{{ route('billing.renew') }}" class="shrink-0 text-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Perpanjang Sekarang</a>
+                        <a href="{{ route('billing.renew') }}" class="shrink-0 text-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Renew Now</a>
                     </div>
                 @elseif(auth()->check() && !auth()->user()->is_super_admin && auth()->user()->isCompanyExpiringSoon())
                     @php $daysLeft = auth()->user()->companyDaysRemaining(); @endphp
@@ -1420,8 +1426,8 @@
                 showCancelButton: true,
                 confirmButtonColor: '#2563eb',
                 cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Upgrade Paket',
-                cancelButtonText: 'Nanti saja',
+                confirmButtonText: notice.confirm_text || 'Upgrade Paket',
+                cancelButtonText: notice.cancel_text || 'Nanti saja',
                 reverseButtons: true,
             }).then(function (result) {
                 if (result.isConfirmed && notice.url) { window.location.href = notice.url; }
@@ -1429,19 +1435,77 @@
         };
 
         @if($companyReadOnly)
-        // Mode hanya-lihat (masa aktif habis): form tambah/ubah/hapus langsung ditahan di browser
-        // supaya isian tidak hilang; server tetap menolak lewat CheckActiveAccess.
+        // Mode hanya-lihat (masa aktif habis). Server tetap jadi penjaga utama (CheckActiveAccess);
+        // di browser: tombol/link tambah-ubah-hapus diredupkan dan klik/submit-nya langsung ditahan
+        // dengan popup perpanjang, supaya user tidak sempat mengisi form yang pasti ditolak.
+        // Elemen yang bukan aksi tulis tapi kena deteksi teks bisa dikecualikan dengan data-readonly-allow;
+        // aksi tulis yang tidak terdeteksi (mis. tombol ikon) bisa ditandai data-write-action.
         (function () {
             const notice = @json(\App\Http\Middleware\CheckActiveAccess::notice());
-            const allowed = /\/(billing|logout|switch-package|email\/verification-notification|push\/subscribe)(\/|$|\?)|\/read(\?|$)/;
-            document.addEventListener('submit', function (e) {
-                const form = e.target;
-                const method = ((form.querySelector('input[name="_method"]') || {}).value || form.getAttribute('method') || 'get').toLowerCase();
-                if (method === 'get' || allowed.test(form.action || '')) return;
+            const allowed = /\/(billing|logout|switch-package|email\/verification-notification|push\/subscribe|ai\/chat)(\/|$|\?)|\/read(\?|$)/;
+            const WRITE_TEXT = /^(\+\s*)?(new|add|create|edit|update|save|delete|remove|archive|unarchive|restore|duplicate|import|upload|assign|move|tambah|buat|ubah|simpan|hapus|arsipkan|unggah)\b/i;
+            const WRITE_HREF = /\/(create|edit)(\/|\?|#|$)/;
+            const EXEMPT = '[data-readonly-allow], [x-data^="aiAssistantWidget"], .swal2-container';
+
+            const block = function (e) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 window.showUpgradePrompt(notice);
+            };
+
+            const writeForm = function (form) {
+                if (!form || form.closest(EXEMPT)) return false;
+                const method = ((form.querySelector('input[name="_method"]') || {}).value || form.getAttribute('method') || 'get').toLowerCase();
+                return method !== 'get' && !allowed.test(form.action || '');
+            };
+
+            const isSubmitter = function (el) {
+                return el.matches('button[type="submit"], input[type="submit"]')
+                    || (el.tagName === 'BUTTON' && !el.hasAttribute('type') && el.form);
+            };
+
+            const isWriteTrigger = function (el) {
+                if (el.closest(EXEMPT)) return false;
+                if (el.matches('[data-write-action]')) return true;
+                if (isSubmitter(el)) return writeForm(el.form);
+                if (el.tagName === 'A' && WRITE_HREF.test(el.getAttribute('href') || '')) return true;
+                const text = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').replace(/\s+/g, ' ').trim();
+                return WRITE_TEXT.test(text);
+            };
+
+            // Submit form tulis (termasuk Enter di input).
+            document.addEventListener('submit', function (e) {
+                if (writeForm(e.target)) block(e);
             }, true);
+
+            // Klik tombol/link aksi tulis (buka modal create/edit, tombol hapus via fetch, dll.).
+            document.addEventListener('click', function (e) {
+                const el = e.target.closest('a[href], button, [role="button"], input[type="submit"]');
+                if (el && isWriteTrigger(el)) block(e);
+            }, true);
+
+            // Redupkan aksi tulis, termasuk yang baru dirender Alpine/modal belakangan.
+            const mark = function () {
+                document.querySelectorAll('a[href], button, [role="button"], input[type="submit"]').forEach(function (el) {
+                    if (el.dataset.roChecked) return;
+                    el.dataset.roChecked = '1';
+                    if (isWriteTrigger(el)) {
+                        el.classList.add('ro-disabled');
+                        el.setAttribute('aria-disabled', 'true');
+                        el.setAttribute('title', 'View-only: your subscription has expired');
+                    }
+                });
+            };
+            let queued = false;
+            const schedule = function () {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(function () { queued = false; mark(); });
+            };
+            document.addEventListener('DOMContentLoaded', function () {
+                mark();
+                new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+            });
         })();
         @endif
 
