@@ -48,7 +48,7 @@
 
                 @if($task->completion_notes)
                 <div class="mt-4 pt-4 border-t border-gray-100">
-                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Deskripsi Penyelesaian</p>
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Completion Notes</p>
                     <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line bg-green-50 border border-green-100 rounded-lg px-4 py-3">{{ $task->completion_notes }}</p>
                 </div>
                 @endif
@@ -73,7 +73,7 @@
                         </div>
                         @endif
                         @if($task->durationDays())
-                            <span class="text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full border">{{ $task->durationDays() }} hari total</span>
+                            <span class="text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full border">{{ $task->durationDays() }} days total</span>
                         @endif
                     </div>
 
@@ -96,13 +96,13 @@
                         <div class="text-xs text-gray-400 mt-1 text-right">
                             @if($days !== null)
                                 @if($overdue)
-                                    <span class="text-red-500 font-medium">{{ abs($days) }} hari terlambat</span>
+                                    <span class="text-red-500 font-medium">{{ abs($days) }} days overdue</span>
                                 @elseif($days === 0)
-                                    <span class="text-orange-500 font-medium">Deadline hari ini!</span>
+                                    <span class="text-orange-500 font-medium">Due today!</span>
                                 @elseif($days <= 3)
-                                    <span class="text-orange-500 font-medium">{{ $days }} hari lagi</span>
+                                    <span class="text-orange-500 font-medium">{{ $days }} days left</span>
                                 @else
-                                    <span>{{ $days }} hari lagi</span>
+                                    <span>{{ $days }} days left</span>
                                 @endif
                             @endif
                         </div>
@@ -131,7 +131,7 @@
                 @if($task->estimated_hours)
                 <div class="mb-4">
                     <div class="flex justify-between text-xs text-gray-400 mb-1">
-                        <span>Progress waktu</span>
+                        <span>Time progress</span>
                         <span class="{{ $timePct >= 100 ? 'text-red-500 font-medium' : 'text-gray-500' }}">{{ $timePct }}%</span>
                     </div>
                     <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
@@ -194,14 +194,14 @@
                         @endif
                     </div>
                     @empty
-                    <p class="text-sm text-gray-400 py-2">Belum ada log waktu.</p>
+                    <p class="text-sm text-gray-400 py-2">No time logs yet.</p>
                     @endforelse
                 </div>
             </div>
 
             {{-- Comments --}}
             <div class="bg-white rounded-xl border border-gray-200 p-6">
-                <h4 class="font-semibold text-gray-800 text-sm mb-4">Komentar & Diskusi</h4>
+                <h4 class="font-semibold text-gray-800 text-sm mb-4">Comments & Discussion</h4>
                 <div class="space-y-4 mb-5">
                     @forelse($task->comments->sortBy('created_at') as $comment)
                     <div class="flex gap-3">
@@ -237,19 +237,19 @@
                         </div>
                     </div>
                     @empty
-                    <p class="text-sm text-gray-400">Belum ada komentar.</p>
+                    <p class="text-sm text-gray-400">No comments yet.</p>
                     @endforelse
                 </div>
                 <form method="POST" action="{{ route('tasks.comment', [$project, $task]) }}" enctype="multipart/form-data" class="space-y-3"
                       x-data="{ submitting: false }" @submit="submitting = true">
                     @csrf
-                    <textarea name="body" rows="2" placeholder="Tulis komentar..." required
+                    <textarea name="body" rows="2" placeholder="Write a comment..." required
                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
                     <input type="file" name="attachments[]" multiple class="filepond-comment-input">
                     <button type="submit" :disabled="submitting"
                             class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                        <span x-show="!submitting">Kirim</span>
-                        <span x-show="submitting" x-cloak>Mengirim...</span>
+                        <span x-show="!submitting">Send</span>
+                        <span x-show="submitting" x-cloak>Sending...</span>
                     </button>
                 </form>
             </div>
@@ -262,7 +262,7 @@
             <div class="bg-white rounded-xl border border-gray-200 p-5 space-y-3 text-sm">
                 <h4 class="font-semibold text-gray-800 text-sm border-b border-gray-100 pb-2 mb-1">Informasi</h4>
                 <div class="flex justify-between">
-                    <span class="text-gray-500">Proyek</span>
+                    <span class="text-gray-500">Project</span>
                     <span class="font-medium text-gray-800 text-right">{{ $project->name }}</span>
                 </div>
                 <div class="flex justify-between">
@@ -274,7 +274,7 @@
                     <span class="font-medium text-gray-800">{{ $task->assignee->name ?? '—' }}</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-gray-500">Dibuat oleh</span>
+                    <span class="text-gray-500">Created by</span>
                     <span class="font-medium text-gray-800">{{ $task->creator->name ?? '—' }}</span>
                 </div>
                 <div class="flex justify-between">
@@ -289,8 +289,8 @@
                 </div>
                 @if($task->durationDays())
                 <div class="flex justify-between">
-                    <span class="text-gray-500">Durasi</span>
-                    <span class="font-medium text-gray-800">{{ $task->durationDays() }} hari</span>
+                    <span class="text-gray-500">Duration</span>
+                    <span class="font-medium text-gray-800">{{ $task->durationDays() }} days</span>
                 </div>
                 @endif
                 <div class="flex justify-between">
@@ -299,15 +299,15 @@
                 </div>
                 @if($days !== null)
                 <div class="flex justify-between items-center pt-1 border-t border-gray-100">
-                    <span class="text-gray-500">Sisa waktu</span>
+                    <span class="text-gray-500">Time left</span>
                     @if($overdue)
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-600">{{ abs($days) }} hari terlambat</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-600">{{ abs($days) }} days overdue</span>
                     @elseif($days === 0)
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-600">Hari ini</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-600">Today</span>
                     @elseif($days <= 3)
-                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-600">{{ $days }} hari lagi</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-600">{{ $days }} days left</span>
                     @else
-                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ $days }} hari lagi</span>
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{{ $days }} days left</span>
                     @endif
                 </div>
                 @endif
@@ -326,7 +326,7 @@
                     <form method="POST" action="{{ route('tasks.meeting.create', [$project, $task]) }}">
                         @csrf
                         <button type="submit" class="px-3 py-1.5 text-xs font-medium text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-50">
-                            Buat Meeting
+                            Create Meeting
                         </button>
                     </form>
                 @endif
@@ -345,7 +345,7 @@
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">Assigned to</label>
                         <select name="assigned_to" class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">— Tidak ada —</option>
+                            <option value="">— None —</option>
                             @foreach($developers as $dev)
                                 <option value="{{ $dev->id }}" {{ $task->assigned_to === $dev->id ? 'selected' : '' }}>{{ $dev->name }}</option>
                             @endforeach
@@ -363,14 +363,14 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">
-                            Deskripsi Penyelesaian <span class="text-red-500" x-show="status === 'done'">*</span>
+                            Completion Notes <span class="text-red-500" x-show="status === 'done'">*</span>
                         </label>
                         <textarea name="completion_notes" rows="4" :required="status === 'done'"
-                                  placeholder="Deskripsikan apa yang sudah dikerjakan, hambatan, atau catatan penting..."
+                                  placeholder="Describe what was done, any blockers, or important notes..."
                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">{{ old('completion_notes', $task->completion_notes) }}</textarea>
                     </div>
                     <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors">
-                        Simpan
+                        Save
                     </button>
                 </form>
             </div>
@@ -387,14 +387,14 @@
                        fetch('{{ route('tasks.logs', [$project, $task]) }}', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                            .then(r => r.text())
                            .then(html => { $refs.logList.innerHTML = html; loaded = true; })
-                           .catch(() => { $refs.logList.innerHTML = '<p class=&quot;px-4 py-6 text-center text-xs text-red-400&quot;>Gagal memuat riwayat.</p>'; })
+                           .catch(() => { $refs.logList.innerHTML = '<p class=&quot;px-4 py-6 text-center text-xs text-red-400&quot;>Failed to load history.</p>'; })
                            .finally(() => { loading = false; });
                    })">
                 <button type="button" @click="open = !open"
                         class="w-full flex items-center justify-between gap-2 px-4 py-3.5 text-left hover:bg-gray-50 transition-colors">
                     <span class="flex items-center gap-2">
                         <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span class="font-semibold text-gray-800 text-sm">Riwayat Perubahan</span>
+                        <span class="font-semibold text-gray-800 text-sm">Change History</span>
                         @if($logsCount)
                         <span class="badge bg-gray-100 text-gray-600">{{ $logsCount }}</span>
                         @endif
@@ -403,7 +403,7 @@
                 </button>
 
                 <div x-show="open" x-cloak x-transition class="border-t border-gray-100 max-h-[70vh] overflow-y-auto">
-                    <p x-show="loading" class="px-4 py-6 text-center text-xs text-gray-400">Memuat riwayat...</p>
+                    <p x-show="loading" class="px-4 py-6 text-center text-xs text-gray-400">Loading history...</p>
                     <div x-show="!loading" x-ref="logList" class="divide-y divide-gray-100"></div>
                 </div>
             </aside>
@@ -426,7 +426,7 @@ document.addEventListener('DOMContentLoaded', function () {
             maxFiles: 5,
             maxFileSize: '10MB',
             instantUpload: false,
-            labelIdle: 'Seret file ke sini atau <span class="filepond--label-action">Pilih File</span> <span style="color:#9ca3af">(opsional, maks 5 file, 10MB/file)</span>',
+            labelIdle: 'Drag files here or <span class="filepond--label-action">Browse</span> <span style="color:#9ca3af">(optional, max 5 files, 10MB/file)</span>',
         });
     });
 });

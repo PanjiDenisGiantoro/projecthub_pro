@@ -57,7 +57,7 @@
                 <div class="text-right">
                     <div class="flex items-baseline justify-end gap-1.5">
                         <span class="text-2xl font-black text-blue-600 dark:text-blue-400">{{ $taskPct }}%</span>
-                        <span class="text-xs text-gray-400 font-medium">selesai</span>
+                        <span class="text-xs text-gray-400 font-medium">done</span>
                     </div>
                     <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                         {{ $doneTasks }}/{{ $totalTasks }} task
@@ -79,7 +79,7 @@
                     <form method="POST" action="{{ route('sprints.meeting.create', [$project, $sprint]) }}">
                         @csrf
                         <button type="submit" class="px-3 py-2 text-xs font-semibold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl hover:bg-blue-100 transition">
-                            + Buat Meeting
+                            + Create Meeting
                         </button>
                     </form>
                     @endif
@@ -102,7 +102,7 @@
                 <input type="text"
                        x-model="searchQuery"
                        @input="filterCards()"
-                       placeholder="Cari task di board..."
+                       placeholder="Search tasks on the board..."
                        class="w-full text-xs pl-8 pr-3 py-2 bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-2xs">
                 <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
@@ -111,7 +111,7 @@
             <select x-model="selectedPriority"
                     @change="filterCards()"
                     class="text-xs bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 shadow-2xs">
-                <option value="">Semua Prioritas</option>
+                <option value="">All Priorities</option>
                 <option value="urgent">Urgent</option>
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
@@ -122,7 +122,7 @@
             <select x-model="selectedMember"
                     @change="filterCards()"
                     class="text-xs bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 shadow-2xs">
-                <option value="">Semua Anggota</option>
+                <option value="">All Members</option>
                 @foreach($assignableUsers as $u)
                 <option value="{{ $u->id }}">{{ $u->name }}</option>
                 @endforeach
@@ -143,7 +143,7 @@
                 @click="openAddColumnPrompt()"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-700 hover:border-blue-500 rounded-xl shadow-2xs transition shrink-0">
             <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Tambah Kolom
+            Add Column
         </button>
         @endif
     </div>
@@ -197,13 +197,13 @@
                                 @click="renameColumn({{ $col->id }}, '{{ addslashes($col->name) }}'); openMenu = false"
                                 class="w-full text-left px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center gap-2">
                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                            Ubah Nama Kolom
+                            Rename Column
                         </button>
                         <button type="button"
                                 @click="deleteColumn({{ $col->id }}, '{{ addslashes($col->name) }}'); openMenu = false"
                                 class="w-full text-left px-3 py-2 text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center gap-2">
                             <svg class="w-3.5 h-3.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                            Hapus Kolom
+                            Delete Column
                         </button>
                     </div>
                 </div>
@@ -228,7 +228,7 @@
                             @click="adding = true; $nextTick(() => $refs.inlineInput.focus())"
                             class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-800 transition flex items-center justify-center gap-1.5 border border-transparent hover:border-gray-200 dark:hover:border-gray-700">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Tambah Task
+                        Add Task
                     </button>
                 </template>
 
@@ -239,19 +239,19 @@
                                   @keydown.enter.prevent="submitInlineTask({{ $col->id }})"
                                   @keydown.escape="adding = false; taskTitle = ''"
                                   rows="2"
-                                  placeholder="Tulis judul task dan tekan Enter..."
+                                  placeholder="Type a task title and press Enter..."
                                   class="w-full text-xs p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
                         <div class="flex items-center justify-end gap-1.5">
                             <button type="button"
                                     @click="adding = false; taskTitle = ''"
                                     class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-700">
-                                Batal
+                                Cancel
                             </button>
                             <button type="button"
                                     @click="submitInlineTask({{ $col->id }})"
                                     :disabled="isSubmitting || !taskTitle.trim()"
                                     class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs disabled:opacity-50">
-                                Tambah
+                                Add
                             </button>
                         </div>
                     </div>
@@ -261,8 +261,8 @@
         </div>
         @empty
         <div class="col-span-full text-center text-sm text-gray-400 py-16 w-full">
-            Proyek ini belum memiliki kolom board.
-            <button type="button" @click="openAddColumnPrompt()" class="text-blue-600 font-semibold hover:underline ml-1">Buat kolom pertama</button>
+            This project has no board columns yet.
+            <button type="button" @click="openAddColumnPrompt()" class="text-blue-600 font-semibold hover:underline ml-1">Create the first column</button>
         </div>
         @endforelse
 
@@ -274,19 +274,19 @@
                         @click="addingCol = true; $nextTick(() => $refs.colInput.focus())"
                         class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold flex items-center justify-center gap-2 transition bg-gray-50/50 dark:bg-gray-900/50">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    + Tambah Kolom / Bucket
+                    + Add Column / Bucket
                 </button>
             </template>
 
             <template x-if="addingCol">
                 <div class="bg-white dark:bg-gray-850 p-4 rounded-2xl border border-blue-200 dark:border-blue-900 shadow-md space-y-3">
-                    <h4 class="text-xs font-bold text-gray-800 dark:text-gray-200">Kolom / Bucket Baru</h4>
+                    <h4 class="text-xs font-bold text-gray-800 dark:text-gray-200">New Column / Bucket</h4>
                     <input type="text"
                            x-ref="colInput"
                            x-model="colName"
                            @keydown.enter="createColumn(colName, colColor)"
                            @keydown.escape="addingCol = false; colName = ''"
-                           placeholder="Nama kolom (misal: Testing)..."
+                           placeholder="Column name (e.g. Testing)..."
                            class="w-full text-xs p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
 
                     <div class="flex items-center gap-1.5">
@@ -300,8 +300,8 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-1">
-                        <button type="button" @click="addingCol = false; colName = ''" class="px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700">Batal</button>
-                        <button type="button" @click="createColumn(colName, colColor)" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs">Tambah</button>
+                        <button type="button" @click="addingCol = false; colName = ''" class="px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700">Cancel</button>
+                        <button type="button" @click="createColumn(colName, colColor)" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs">Add</button>
                     </div>
                 </div>
             </template>
@@ -474,7 +474,7 @@ function sprintBoardData() {
                     window.location.reload();
                 } else {
                     const err = await res.json();
-                    Swal.fire({ icon: 'error', title: 'Gagal', text: err.message || 'Gagal menambahkan task.' });
+                    Swal.fire({ icon: 'error', title: 'Failed', text: err.message || 'Failed to add the task.' });
                 }
             } catch (err) {
                 console.error(err);
@@ -507,15 +507,15 @@ function sprintBoardData() {
 
         openAddColumnPrompt() {
             Swal.fire({
-                title: 'Tambah Kolom / Bucket Baru',
+                title: 'Add New Column / Bucket',
                 input: 'text',
-                inputPlaceholder: 'Nama Kolom (misal: QA / Testing)...',
+                inputPlaceholder: 'Column name (e.g. QA / Testing)...',
                 showCancelButton: true,
-                confirmButtonText: 'Tambah Kolom',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Add Column',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#2563eb',
                 inputValidator: (value) => {
-                    if (!value) return 'Nama kolom tidak boleh kosong!';
+                    if (!value) return 'Column name cannot be empty!';
                 }
             }).then(result => {
                 if (result.isConfirmed) {
@@ -526,15 +526,15 @@ function sprintBoardData() {
 
         renameColumn(columnId, currentName) {
             Swal.fire({
-                title: 'Ubah Nama Kolom',
+                title: 'Rename Column',
                 input: 'text',
                 inputValue: currentName,
                 showCancelButton: true,
-                confirmButtonText: 'Simpan',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Save',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#2563eb',
                 inputValidator: (value) => {
-                    if (!value) return 'Nama kolom tidak boleh kosong!';
+                    if (!value) return 'Column name cannot be empty!';
                 }
             }).then(async (result) => {
                 if (result.isConfirmed) {
@@ -559,12 +559,12 @@ function sprintBoardData() {
 
         deleteColumn(columnId, colName) {
             Swal.fire({
-                title: `Hapus Kolom "${colName}"?`,
-                text: 'Kolom harus kosong sebelum dihapus.',
+                title: `Delete column "${colName}"?`,
+                text: 'The column must be empty before it can be deleted.',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Ya, Hapus',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Yes, delete',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#ef4444'
             }).then(async (result) => {
                 if (result.isConfirmed) {

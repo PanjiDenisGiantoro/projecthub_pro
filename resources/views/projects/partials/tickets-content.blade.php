@@ -22,17 +22,17 @@
     ];
 
     $priorityMeta = [
-        'critical' => ['label' => 'Critical', 'dot' => 'bg-red-500', 'badge' => 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400', 'desc' => 'Bloker / kendala kritis'],
-        'high'     => ['label' => 'High',     'dot' => 'bg-orange-500', 'badge' => 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-400', 'desc' => 'Masalah utama sistem'],
-        'medium'   => ['label' => 'Medium',   'dot' => 'bg-blue-500', 'badge' => 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400', 'desc' => 'Standar operasional'],
-        'low'      => ['label' => 'Low',      'dot' => 'bg-slate-400', 'badge' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300', 'desc' => 'Minor / perbaikan kecil'],
+        'critical' => ['label' => 'Critical', 'dot' => 'bg-red-500', 'badge' => 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-400', 'desc' => 'Blocker / critical issue'],
+        'high'     => ['label' => 'High',     'dot' => 'bg-orange-500', 'badge' => 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-400', 'desc' => 'Major system issue'],
+        'medium'   => ['label' => 'Medium',   'dot' => 'bg-blue-500', 'badge' => 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400', 'desc' => 'Standard operations'],
+        'low'      => ['label' => 'Low',      'dot' => 'bg-slate-400', 'badge' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300', 'desc' => 'Minor / small fix'],
     ];
 
     // Tampilkan target selesai SLA di pilihan prioritas (form buat/edit tiket).
     $slaRules = $slaRules ?? app(\App\Services\SlaService::class)->rulesForProject($project->id);
     foreach ($priorityMeta as $pk => $pm) {
         if (isset($slaRules[$pk])) {
-            $priorityMeta[$pk]['desc'] = $pm['desc'] . ' · selesai ≤ ' . \App\Models\SlaPolicy::humanMinutes($slaRules[$pk]['resolution']);
+            $priorityMeta[$pk]['desc'] = $pm['desc'] . ' · resolve ≤ ' . \App\Models\SlaPolicy::humanMinutes($slaRules[$pk]['resolution']);
         }
     }
 
@@ -58,11 +58,11 @@
         'frontend'       => ['label' => 'Frontend / UI',           'icon' => 'window'],
         'backend'        => ['label' => 'Backend / Server',         'icon' => 'server'],
         'database'       => ['label' => 'Database / Storage',       'icon' => 'database'],
-        'api'            => ['label' => 'API / Integrasi',          'icon' => 'arrows-up-down'],
-        'infrastructure' => ['label' => 'Infrastruktur / Cloud',    'icon' => 'cloud'],
-        'integration'    => ['label' => 'Integrasi Pihak Ketiga',   'icon' => 'puzzle-piece'],
-        'configuration'  => ['label' => 'Konfigurasi Sistem',       'icon' => 'cog'],
-        'other'          => ['label' => 'Lainnya',                  'icon' => 'ellipsis-horizontal'],
+        'api'            => ['label' => 'API / Integration',          'icon' => 'arrows-up-down'],
+        'infrastructure' => ['label' => 'Infrastructure / Cloud',    'icon' => 'cloud'],
+        'integration'    => ['label' => 'Third-party Integration',   'icon' => 'puzzle-piece'],
+        'configuration'  => ['label' => 'System Configuration',       'icon' => 'cog'],
+        'other'          => ['label' => 'Other',                  'icon' => 'ellipsis-horizontal'],
     ];
 
     // Build serialized assignees list for Alpine (strictly member role, no client/admin)
@@ -500,7 +500,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">SELESAI</span>
+                <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">RESOLVED</span>
                 <span class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-none mt-1 block">{{ $stats['resolved'] }}</span>
             </div>
         </a>
@@ -539,7 +539,7 @@
                     </span>
                 </h2>
                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                    Daftar tiket kendala, bug, dan issue teknis yang dilaporkan pada proyek ini
+                    Issues, bugs, and technical problems reported for this project
                 </p>
             </div>
 
@@ -567,7 +567,7 @@
                     </svg>
                     <input type="text"
                            value="{{ request('search') }}"
-                           placeholder="Cari judul tiket..."
+                           placeholder="Search ticket title..."
                            @keydown.enter.prevent="setFilter('search', $el.value)"
                            class="w-full pl-9.5 pr-4 py-2 bg-white dark:bg-gray-800 hover:bg-gray-50/80 dark:hover:bg-gray-750 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition shadow-2xs">
                 </div>
@@ -613,7 +613,7 @@
                         <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        <span>Prioritas: <strong class="font-semibold text-gray-900 dark:text-white">{{ $selectedFilterPriorityLabel }}</strong></span>
+                        <span>Priority: <strong class="font-semibold text-gray-900 dark:text-white">{{ $selectedFilterPriorityLabel }}</strong></span>
                         <svg class="w-3 h-3 text-gray-400 shrink-0 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
@@ -687,13 +687,13 @@
             <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-800 text-left">
                 <thead class="bg-gray-50/70 dark:bg-gray-800/40 text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                     <tr>
-                        <th class="px-6 py-3.5">Tiket / Masalah</th>
+                        <th class="px-6 py-3.5">Ticket / Issue</th>
                         <th class="px-4 py-3.5">Milestone</th>
-                        <th class="px-4 py-3.5">Prioritas</th>
+                        <th class="px-4 py-3.5">Priority</th>
                         <th class="px-4 py-3.5">Status</th>
-                        <th class="px-4 py-3.5">Target Selesai (SLA)</th>
-                        <th class="px-4 py-3.5">Petugas (Assignee)</th>
-                        <th class="px-4 py-3.5">Dibuat</th>
+                        <th class="px-4 py-3.5">Resolution Target (SLA)</th>
+                        <th class="px-4 py-3.5">Assignee</th>
+                        <th class="px-4 py-3.5">Created</th>
                         <th class="px-6 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -806,7 +806,7 @@
                                     $slaMeta = \App\Models\BugTicket::SLA_STATES[$slaSt];
                                 @endphp
                                 @if($ticket->sla_due_at)
-                                    <div class="flex flex-col gap-1" title="Target selesai {{ $ticket->sla_due_at->format('d M Y H:i') }}">
+                                    <div class="flex flex-col gap-1" title="Resolve by {{ $ticket->sla_due_at->format('d M Y H:i') }}">
                                         <span class="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-1">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
                                             {{ $ticket->sla_due_at->format('d M, H:i') }}
@@ -882,7 +882,7 @@
                                     {{-- View Detail Button (Modal Pop-up) --}}
                                     <button type="button"
                                             @click.stop="openDetailModal({{ $ticket->id }})"
-                                            title="Lihat Detail Tiket"
+                                            title="View Ticket Details"
                                             class="inline-flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -899,16 +899,16 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0 1 18 0z" />
                                     </svg>
                                 </div>
-                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">Belum ada tiket yang dilaporkan</h3>
+                                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">No tickets reported yet</h3>
                                 <p class="text-xs text-gray-400 max-w-md mx-auto mb-4">
-                                    Semua modul dan fitur proyek ini berjalan lancar. Klik tombol di bawah untuk melaporkan masalah baru.
+                                    Everything in this project is running smoothly. Click the button below to report a new issue.
                                 </p>
                                 <button type="button" @click="showCreateTicketModal = true"
                                         class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition shadow-2xs cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                                     </svg>
-                                    <span>Buat Tiket Baru</span>
+                                    <span>Create New Ticket</span>
                                 </button>
                             </td>
                         </tr>
@@ -921,7 +921,7 @@
         @if($tickets instanceof \Illuminate\Pagination\LengthAwarePaginator && $tickets->hasPages())
             <div class="px-6 py-4 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-4 flex-wrap">
                 <span class="text-xs text-gray-500 dark:text-gray-400">
-                    Menampilkan {{ $tickets->firstItem() ?? 0 }} - {{ $tickets->lastItem() ?? 0 }} dari {{ $tickets->total() }} tiket
+                    Showing {{ $tickets->firstItem() ?? 0 }} - {{ $tickets->lastItem() ?? 0 }} of {{ $tickets->total() }} tickets
                 </span>
                 <div>
                     {{ $tickets->links() }}
@@ -953,7 +953,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-gray-900 dark:text-white">Create New Ticket</h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Laporkan bug, issue teknis, atau permintaan perbaikan</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Report a bug, technical issue, or fix request</p>
                     </div>
                 </div>
                 <button type="button" @click="showCreateTicketModal = false"
@@ -984,18 +984,18 @@
                 {{-- Judul Tiket --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">
-                        Judul Tiket <span class="text-rose-500">*</span>
+                        Ticket Title <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" name="title" required placeholder="Contoh: Tombol bayar checkout tidak merespons di iOS Safari"
+                    <input type="text" name="title" required placeholder="e.g. Checkout pay button not responding on iOS Safari"
                            class="w-full text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                 </div>
 
                 {{-- Deskripsi Masalah --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">
-                        Deskripsi Lengkap <span class="text-rose-500">*</span>
+                        Full Description <span class="text-rose-500">*</span>
                     </label>
-                    <textarea name="description" rows="3" required placeholder="Jelaskan langkah-langkah untuk mereproduksi masalah, apa yang diharapkan, dan apa yang sebenarnya terjadi..."
+                    <textarea name="description" rows="3" required placeholder="Describe the steps to reproduce the issue, what you expected, and what actually happened..."
                               class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition resize-none"></textarea>
                 </div>
 
@@ -1003,7 +1003,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {{-- Prioritas Select --}}
                     <div class="space-y-1.5 relative">
-                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Prioritas</label>
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Priority</label>
                         <button type="button"
                                 @click="priorityDropdownOpen = !priorityDropdownOpen; closeAllDropdowns(); priorityDropdownOpen = true"
                                 class="w-full text-left px-3.5 py-2.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center justify-between transition cursor-pointer">
@@ -1047,7 +1047,7 @@
 
                     {{-- Tipe Tiket Select --}}
                     <div class="space-y-1.5 relative">
-                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Tipe Masalah</label>
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Issue Type</label>
                         <button type="button"
                                 @click="typeDropdownOpen = !typeDropdownOpen; closeAllDropdowns(); typeDropdownOpen = true"
                                 class="w-full text-left px-3.5 py-2.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center justify-between transition cursor-pointer">
@@ -1087,7 +1087,7 @@
                                 class="w-full text-left px-3.5 py-2.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center justify-between transition cursor-pointer">
                             <span class="flex items-center gap-2 truncate">
                                 <span class="w-2 h-2 rounded-full" :class="selectedErrorCategory ? 'bg-purple-500' : 'bg-gray-300 dark:bg-gray-600'"></span>
-                                <span x-text="selectedErrorCategory ? (errorCategoryMap[selectedErrorCategory] || selectedErrorCategory) : '— Pilih Kategori —'"
+                                <span x-text="selectedErrorCategory ? (errorCategoryMap[selectedErrorCategory] || selectedErrorCategory) : '— Select Category —'"
                                       :class="selectedErrorCategory ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-400'"></span>
                             </span>
                             <svg class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0" :class="categoryDropdownOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1101,7 +1101,7 @@
                             <button type="button"
                                     @click="selectedErrorCategory = ''; categoryDropdownOpen = false"
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-500">
-                                <span>— Tanpa Kategori Error —</span>
+                                <span>— No Error Category —</span>
                                 <svg x-show="selectedErrorCategory === ''" class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -1130,7 +1130,7 @@
                                 <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 0 1 2-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 0 0-2 2Zm9-13.5V9" />
                                 </svg>
-                                <span x-text="selectedMilestoneId ? ((allMilestones.find(m => m.id === selectedMilestoneId) || {}).title || 'Milestone Terpilih') : '— Tanpa Milestone —'"
+                                <span x-text="selectedMilestoneId ? ((allMilestones.find(m => m.id === selectedMilestoneId) || {}).title || 'Selected Milestone') : '— No Milestone —'"
                                       :class="selectedMilestoneId ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-400'"></span>
                             </span>
                             <svg class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0" :class="milestoneDropdownOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1144,7 +1144,7 @@
                             <button type="button"
                                     @click="selectedMilestoneId = ''; milestoneDropdownOpen = false"
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-500">
-                                <span>— Tanpa Milestone —</span>
+                                <span>— No Milestone —</span>
                                 <svg x-show="selectedMilestoneId === ''" class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -1167,8 +1167,8 @@
                 {{-- Tugaskan ke Anggota Tim: Searchable Multi-Select (Members Only, No Admin/Client) --}}
                 <div class="space-y-1.5 relative">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
-                        <span>Tugaskan ke Anggota Tim (Hanya Member)</span>
-                        <span class="text-[11px] text-gray-400 font-normal">Bisa pilih lebih dari 1</span>
+                        <span>Assign to Team Members (Members only)</span>
+                        <span class="text-[11px] text-gray-400 font-normal">You can select more than one</span>
                     </label>
 
                     {{-- Trigger Button showing Chips or Placeholder --}}
@@ -1176,7 +1176,7 @@
                          class="w-full min-h-[42px] px-3 py-1.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs flex items-center justify-between gap-2 transition cursor-pointer">
                         <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0 py-0.5">
                             <template x-if="selectedAssigneeIds.length === 0">
-                                <span class="text-gray-400 text-xs sm:text-sm pl-1">— Pilih Petugas (Member Tim) —</span>
+                                <span class="text-gray-400 text-xs sm:text-sm pl-1">— Select Assignee (Team Member) —</span>
                             </template>
                             <template x-for="user in selectedCreateAssigneeObjects" :key="user.id">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-medium text-xs">
@@ -1207,7 +1207,7 @@
                             <svg class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
-                            <input type="text" x-model="createAssigneeSearch" placeholder="Cari nama atau email member..."
+                            <input type="text" x-model="createAssigneeSearch" placeholder="Search member name or email..."
                                    class="w-full pl-8.5 pr-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white placeholder-gray-400">
                         </div>
 
@@ -1240,17 +1240,17 @@
                             </template>
                             <template x-if="filteredCreateAssignees.length === 0">
                                 <div class="px-3 py-4 text-center text-xs text-gray-400">
-                                    Tidak ada member yang cocok
+                                    No matching members
                                 </div>
                             </template>
                         </div>
 
                         {{-- Popover Footer with selection count and done button --}}
                         <div class="pt-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-[11px] text-gray-400">
-                            <span x-text="selectedAssigneeIds.length + ' member dipilih'"></span>
+                            <span x-text="selectedAssigneeIds.length + ' selected'"></span>
                             <button type="button" @click="assigneeDropdownOpen = false"
                                     class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg transition">
-                                Selesai
+                                Done
                             </button>
                         </div>
                     </div>
@@ -1258,7 +1258,7 @@
 
                 {{-- Lampiran / Attachments --}}
                 <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Lampiran File / Screenshot (Maks. 5 file)</label>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">File / Screenshot Attachments (max. 5 files)</label>
                     <div class="p-3.5 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl bg-gray-50/40 dark:bg-gray-900/40 hover:bg-gray-50 dark:hover:bg-gray-900/70 transition">
                         <input type="file" name="attachments[]" multiple class="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                         <p class="text-[11px] text-gray-400 mt-1">Maks. 5 file (PNG, JPG, PDF, ZIP), masing-masing maksimal 10MB.</p>
@@ -1269,7 +1269,7 @@
                 <div class="pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-2.5 shrink-0">
                     <button type="button" @click="showCreateTicketModal = false"
                             class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer transition">
-                        Batal
+                        Cancel
                     </button>
                     <button type="submit" :disabled="createSubmitting"
                             class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition disabled:opacity-50 flex items-center gap-2 cursor-pointer">
@@ -1277,7 +1277,7 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                        <span x-text="createSubmitting ? 'Menyimpan...' : 'Buat Tiket'">Buat Tiket</span>
+                        <span x-text="createSubmitting ? 'Saving...' : 'Create Ticket'">Create Ticket</span>
                     </button>
                 </div>
             </form>
@@ -1311,7 +1311,7 @@
                             <span>Edit Ticket</span>
                             <span class="text-xs font-mono text-gray-400 font-normal" x-text="'#' + editTicket.id"></span>
                         </h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Perbarui detail kendala, prioritas, status, atau petugas</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Update the issue details, priority, status, or assignees</p>
                     </div>
                 </div>
                 <button type="button" @click="showEditTicketModal = false"
@@ -1344,18 +1344,18 @@
                 {{-- Judul Tiket --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">
-                        Judul Tiket <span class="text-rose-500">*</span>
+                        Ticket Title <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" name="title" x-model="editTicket.title" required placeholder="Judul tiket masalah..."
+                    <input type="text" name="title" x-model="editTicket.title" required placeholder="Ticket title..."
                            class="w-full text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                 </div>
 
                 {{-- Deskripsi Masalah --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">
-                        Deskripsi Lengkap <span class="text-rose-500">*</span>
+                        Full Description <span class="text-rose-500">*</span>
                     </label>
-                    <textarea name="description" x-model="editTicket.description" rows="3" required placeholder="Deskripsi kendala..."
+                    <textarea name="description" x-model="editTicket.description" rows="3" required placeholder="Describe the issue..."
                               class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition resize-none"></textarea>
                 </div>
 
@@ -1407,7 +1407,7 @@
 
                     {{-- Prioritas Select --}}
                     <div class="space-y-1.5 relative">
-                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Prioritas</label>
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Priority</label>
                         <button type="button"
                                 @click="editPriorityDropdownOpen = !editPriorityDropdownOpen; closeAllDropdowns(); editPriorityDropdownOpen = true"
                                 class="w-full text-left px-3.5 py-2.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center justify-between transition cursor-pointer">
@@ -1454,7 +1454,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {{-- Tipe Tiket Select --}}
                     <div class="space-y-1.5 relative">
-                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Tipe Masalah</label>
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Issue Type</label>
                         <button type="button"
                                 @click="editTypeDropdownOpen = !editTypeDropdownOpen; closeAllDropdowns(); editTypeDropdownOpen = true"
                                 class="w-full text-left px-3.5 py-2.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center justify-between transition cursor-pointer">
@@ -1489,7 +1489,7 @@
                                 class="w-full text-left px-3.5 py-2.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex items-center justify-between transition cursor-pointer">
                             <span class="flex items-center gap-2 truncate">
                                 <span class="w-2 h-2 rounded-full" :class="editTicket.error_category ? 'bg-purple-500' : 'bg-gray-300 dark:bg-gray-600'"></span>
-                                <span x-text="editTicket.error_category ? (errorCategoryMap[editTicket.error_category] || editTicket.error_category) : '— Pilih Kategori —'"
+                                <span x-text="editTicket.error_category ? (errorCategoryMap[editTicket.error_category] || editTicket.error_category) : '— Select Category —'"
                                       :class="editTicket.error_category ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-400'"></span>
                             </span>
                             <svg class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0" :class="editCategoryDropdownOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1503,7 +1503,7 @@
                             <button type="button"
                                     @click="editTicket.error_category = ''; editCategoryDropdownOpen = false"
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-500">
-                                <span>— Tanpa Kategori Error —</span>
+                                <span>— No Error Category —</span>
                                 <svg x-show="editTicket.error_category === ''" class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                 </svg>
@@ -1533,7 +1533,7 @@
                             <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 0 1 2-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 0 0-2 2Zm9-13.5V9" />
                             </svg>
-                            <span x-text="editTicket.milestone_id ? ((allMilestones.find(m => m.id === editTicket.milestone_id) || {}).title || 'Milestone Terpilih') : '— Tanpa Milestone —'"
+                            <span x-text="editTicket.milestone_id ? ((allMilestones.find(m => m.id === editTicket.milestone_id) || {}).title || 'Selected Milestone') : '— No Milestone —'"
                                   :class="editTicket.milestone_id ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-400'"></span>
                         </span>
                         <svg class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0" :class="editMilestoneDropdownOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1547,7 +1547,7 @@
                         <button type="button"
                                 @click="editTicket.milestone_id = ''; editMilestoneDropdownOpen = false"
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-500">
-                            <span>— Tanpa Milestone —</span>
+                            <span>— No Milestone —</span>
                             <svg x-show="editTicket.milestone_id === ''" class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                             </svg>
@@ -1569,8 +1569,8 @@
                 {{-- Tugaskan ke Anggota Tim: Searchable Multi-Select (Members Only, No Admin/Client) --}}
                 <div class="space-y-1.5 relative">
                     <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
-                        <span>Tugaskan ke Anggota Tim (Hanya Member)</span>
-                        <span class="text-[11px] text-gray-400 font-normal">Bisa pilih lebih dari 1</span>
+                        <span>Assign to Team Members (Members only)</span>
+                        <span class="text-[11px] text-gray-400 font-normal">You can select more than one</span>
                     </label>
 
                     {{-- Trigger Button showing Chips or Placeholder --}}
@@ -1578,7 +1578,7 @@
                          class="w-full min-h-[42px] px-3 py-1.5 bg-gray-50/60 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs flex items-center justify-between gap-2 transition cursor-pointer">
                         <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0 py-0.5">
                             <template x-if="editTicket.assignee_ids.length === 0">
-                                <span class="text-gray-400 text-xs sm:text-sm pl-1">— Pilih Petugas (Member Tim) —</span>
+                                <span class="text-gray-400 text-xs sm:text-sm pl-1">— Select Assignee (Team Member) —</span>
                             </template>
                             <template x-for="user in selectedEditAssigneeObjects" :key="user.id">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-medium text-xs">
@@ -1609,7 +1609,7 @@
                             <svg class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
-                            <input type="text" x-model="editAssigneeSearch" placeholder="Cari nama atau email member..."
+                            <input type="text" x-model="editAssigneeSearch" placeholder="Search member name or email..."
                                    class="w-full pl-8.5 pr-3 py-1.5 text-xs bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white placeholder-gray-400">
                         </div>
 
@@ -1642,17 +1642,17 @@
                             </template>
                             <template x-if="filteredEditAssignees.length === 0">
                                 <div class="px-3 py-4 text-center text-xs text-gray-400">
-                                    Tidak ada member yang cocok
+                                    No matching members
                                 </div>
                             </template>
                         </div>
 
                         {{-- Popover Footer with selection count and done button --}}
                         <div class="pt-2 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-[11px] text-gray-400">
-                            <span x-text="editTicket.assignee_ids.length + ' member dipilih'"></span>
+                            <span x-text="editTicket.assignee_ids.length + ' selected'"></span>
                             <button type="button" @click="editAssigneeDropdownOpen = false"
                                     class="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg transition">
-                                Selesai
+                                Done
                             </button>
                         </div>
                     </div>
@@ -1660,7 +1660,7 @@
 
                 {{-- Lampiran Tambahan (Optional) --}}
                 <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Tambah Lampiran Baru (Maks. 5 file)</label>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Add New Attachments (max. 5 files)</label>
                     <div class="p-3.5 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl bg-gray-50/40 dark:bg-gray-900/40 hover:bg-gray-50 dark:hover:bg-gray-900/70 transition">
                         <input type="file" name="attachments[]" multiple class="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                         <p class="text-[11px] text-gray-400 mt-1">PNG, JPG, PDF, ZIP, maksimal 10MB per file.</p>
@@ -1671,7 +1671,7 @@
                 <div class="pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-2.5 shrink-0">
                     <button type="button" @click="showEditTicketModal = false"
                             class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer transition">
-                        Batal
+                        Cancel
                     </button>
                     <button type="submit" :disabled="editSubmitting"
                             class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition disabled:opacity-50 flex items-center gap-2 cursor-pointer">
@@ -1679,7 +1679,7 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                        <span x-text="editSubmitting ? 'Menyimpan...' : 'Perbarui Tiket'">Perbarui Tiket</span>
+                        <span x-text="editSubmitting ? 'Saving...' : 'Update Ticket'">Update Ticket</span>
                     </button>
                 </div>
             </form>
@@ -1773,7 +1773,7 @@
                         <div class="flex items-center gap-3 text-xs text-gray-400 mt-2 flex-wrap">
                             <span class="flex items-center gap-1">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                                <span>Dilaporkan oleh: <strong class="text-gray-700 dark:text-gray-300 font-semibold" x-text="detailTicket?.reporter?.name || 'User'"></strong></span>
+                                <span>Reported by: <strong class="text-gray-700 dark:text-gray-300 font-semibold" x-text="detailTicket?.reporter?.name || 'User'"></strong></span>
                             </span>
                             <span>•</span>
                             <span class="flex items-center gap-1">
@@ -1806,7 +1806,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.767-.932 6.002 6.002 0 0 0 1.054-2.85A8.19 8.19 0 0 1 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
                             </svg>
-                            <span>Komentar & Diskusi</span>
+                            <span>Comments & Discussion</span>
                             <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
                                   :class="activeDetailTab === 'comments' ? 'bg-blue-200/80 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'"
                                   x-text="detailTicket?.comments ? detailTicket.comments.length : 0">
@@ -1819,7 +1819,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span>Riwayat Aktivitas</span>
+                            <span>Activity History</span>
                             <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
                                   :class="activeDetailTab === 'history' ? 'bg-blue-200/80 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'"
                                   x-text="detailTicket?.histories ? detailTicket.histories.length : 0">
@@ -1831,9 +1831,9 @@
                     <div x-show="activeDetailTab === 'details'" class="space-y-5">
                         {{-- Deskripsi Masalah Card --}}
                         <div class="bg-gray-50/70 dark:bg-gray-900/60 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
-                            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5">Deskripsi Masalah</h4>
+                            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5">Issue Description</h4>
                             <div class="text-xs sm:text-sm text-gray-700 dark:text-gray-200 leading-relaxed whitespace-pre-line"
-                                 x-text="detailTicket?.description || 'Tidak ada deskripsi.'"></div>
+                                 x-text="detailTicket?.description || 'No description.'"></div>
                         </div>
 
                         {{-- Kategori Error & Solusi --}}
@@ -1856,7 +1856,7 @@
                                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Kategori Error</label>
                                         <select name="error_category"
                                                 class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-                                            <option value="">— Pilih Kategori Error —</option>
+                                            <option value="">— Select Error Category —</option>
                                             @foreach($errorCategories as $ecKey => $ecData)
                                                 <option value="{{ $ecKey }}" :selected="detailTicket?.error_category === '{{ $ecKey }}'">
                                                     {{ $ecData['label'] }}
@@ -1867,15 +1867,15 @@
 
                                     {{-- Solusi textarea --}}
                                     <div>
-                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Solusi / Catatan Perbaikan Teknis</label>
-                                        <textarea name="solution" rows="3" placeholder="Jelaskan akar penyebab masalah dan solusi/patch yang telah diterapkan..."
+                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Solution / Technical Fix Notes</label>
+                                        <textarea name="solution" rows="3" placeholder="Explain the root cause and the solution/patch that was applied..."
                                                   class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
                                                   :value="detailTicket?.solution"></textarea>
                                     </div>
 
                                     {{-- Tambah Lampiran Baru --}}
                                     <div>
-                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Tambah File Lampiran</label>
+                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Add Attachments</label>
                                         <input type="file" name="attachments[]" multiple
                                                class="w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                                     </div>
@@ -1883,7 +1883,7 @@
                                     <div class="flex justify-end pt-1">
                                         <button type="submit"
                                                 class="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold rounded-xl transition cursor-pointer">
-                                            Simpan Solusi & Lampiran
+                                            Save Solution & Attachments
                                         </button>
                                     </div>
                                 </form>
@@ -1896,7 +1896,7 @@
                                     <div>
                                         <span class="text-gray-400 block text-xs mb-0.5">Solusi:</span>
                                         <div class="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl text-gray-700 dark:text-gray-300 whitespace-pre-line"
-                                             x-text="detailTicket?.solution || 'Belum ada catatan solusi.'"></div>
+                                             x-text="detailTicket?.solution || 'No solution notes yet.'"></div>
                                     </div>
                                 </div>
                             @endif
@@ -1905,7 +1905,7 @@
                         {{-- Lampiran List --}}
                         <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700/60">
                             <h4 class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-3 flex items-center justify-between">
-                                <span>Lampiran File</span>
+                                <span>Attachments</span>
                                 <span class="text-xs text-gray-400 font-normal" x-text="(detailTicket?.attachments ? detailTicket.attachments.length : 0) + ' file'"></span>
                             </h4>
 
@@ -1926,20 +1926,20 @@
                                                     <a :href="att.url" target="_blank"
                                                        class="text-xs font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 block truncate"
                                                        x-text="att.file_name"></a>
-                                                    <span class="text-[10px] text-gray-400 block" x-text="att.file_size + ' • oleh ' + att.uploader_name"></span>
+                                                    <span class="text-[10px] text-gray-400 block" x-text="att.file_size + ' • by ' + att.uploader_name"></span>
                                                 </div>
                                             </div>
                                             <div class="flex items-center gap-1 shrink-0">
                                                 <a :href="att.url" target="_blank" download
-                                                   class="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition" title="Unduh">
+                                                   class="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition" title="Download">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
                                                 </a>
                                                 @if(auth()->user()->hasRole(['admin', 'member']))
                                                     <form method="POST" :action="att.delete_url"
-                                                          @submit="return confirm('Hapus lampiran ini?')">
+                                                          @submit="return confirm('Delete this attachment?')">
                                                         @csrf @method('DELETE')
                                                         <input type="hidden" name="redirect_to" :value="window.location.href">
-                                                        <button type="submit" class="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer" title="Hapus">
+                                                        <button type="submit" class="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer" title="Delete">
                                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
                                                         </button>
                                                     </form>
@@ -1952,7 +1952,7 @@
 
                             <template x-if="!detailTicket || !detailTicket.attachments || detailTicket.attachments.length === 0">
                                 <div class="py-6 text-center text-xs text-gray-400">
-                                    Belum ada lampiran file untuk tiket ini.
+                                    No attachments for this ticket yet.
                                 </div>
                             </template>
                         </div>
@@ -1992,7 +1992,7 @@
                                     <div class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center mx-auto mb-2">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a.75.75 0 0 1-.767-.932 6.002 6.002 0 0 0 1.054-2.85A8.19 8.19 0 0 1 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" /></svg>
                                     </div>
-                                    <p class="text-xs text-gray-400">Belum ada komentar atau diskusi untuk tiket ini.</p>
+                                    <p class="text-xs text-gray-400">No comments or discussion for this ticket yet.</p>
                                 </div>
                             </template>
                         </div>
@@ -2002,15 +2002,15 @@
                             @csrf
                             <input type="hidden" name="redirect_to" :value="window.location.href">
                             <div class="space-y-1.5">
-                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Tambah Komentar</label>
-                                <textarea name="body" rows="3" required placeholder="Tulis komentar, update status kerja, atau masukan..."
+                                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">Add Comment</label>
+                                <textarea name="body" rows="3" required placeholder="Write a comment, work status update, or feedback..."
                                           class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/60 text-gray-900 dark:text-white placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition resize-none"></textarea>
                             </div>
                             <div class="flex justify-end">
                                 <button type="submit"
                                         class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
-                                    <span>Kirim Komentar</span>
+                                    <span>Post Comment</span>
                                 </button>
                             </div>
                         </form>
@@ -2026,12 +2026,12 @@
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <strong class="text-gray-900 dark:text-white" x-text="h.actor_name"></strong>
-                                                <span class="text-gray-400">mengubah</span>
+                                                <span class="text-gray-400">changed</span>
                                                 <span class="font-mono bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-[11px] text-gray-700 dark:text-gray-300 font-semibold" x-text="h.field_changed"></span>
                                                 <template x-if="h.old_value">
-                                                    <span class="text-gray-400">dari <span class="line-through text-gray-500" x-text="h.old_value"></span></span>
+                                                    <span class="text-gray-400">from <span class="line-through text-gray-500" x-text="h.old_value"></span></span>
                                                 </template>
-                                                <span class="text-gray-400">menjadi</span>
+                                                <span class="text-gray-400">to</span>
                                                 <strong class="text-blue-600 dark:text-blue-400" x-text="h.new_value"></strong>
                                             </div>
                                             <template x-if="h.description">
@@ -2046,7 +2046,7 @@
 
                         <template x-if="!detailTicket || !detailTicket.histories || detailTicket.histories.length === 0">
                             <div class="py-10 text-center text-xs text-gray-400">
-                                Belum ada riwayat aktivitas yang tercatat untuk tiket ini.
+                                No activity recorded for this ticket yet.
                             </div>
                         </template>
                     </div>
@@ -2073,7 +2073,7 @@
                                 </select>
                                 <button type="submit"
                                         class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs">
-                                    Simpan Status
+                                    Save Status
                                 </button>
                             </form>
                         </div>
@@ -2086,7 +2086,7 @@
                                 <h4 class="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">SLA Target</h4>
                                 <span class="text-xs font-bold"
                                       :class="detailTicket.sla_breached ? 'text-rose-600' : 'text-gray-700 dark:text-gray-300'"
-                                      x-text="detailTicket.sla_breached ? 'Terlewat' : ('Sisa: ' + detailTicket.sla_remaining_text)">
+                                      x-text="detailTicket.sla_breached ? 'Breached' : ('Remaining: ' + detailTicket.sla_remaining_text)">
                                 </span>
                             </div>
                             <div class="w-full bg-gray-200 dark:bg-gray-750 rounded-full h-2 overflow-hidden">
@@ -2099,8 +2099,8 @@
                                      :style="'width: ' + detailTicket.sla_percent + '%'"></div>
                             </div>
                             <div class="flex items-center justify-between text-[11px] text-gray-400">
-                                <span>Terpakai: <strong class="text-gray-600 dark:text-gray-300 font-semibold" x-text="detailTicket.sla_percent + '%'"></strong></span>
-                                <span x-text="'Target selesai: ' + detailTicket.sla_due_at"></span>
+                                <span>Elapsed: <strong class="text-gray-600 dark:text-gray-300 font-semibold" x-text="detailTicket.sla_percent + '%'"></strong></span>
+                                <span x-text="'Resolve by: ' + detailTicket.sla_due_at"></span>
                             </div>
                         </div>
                     </template>
@@ -2123,7 +2123,7 @@
                                     <button type="submit"
                                             class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-                                        <span>Buat Google Meet</span>
+                                        <span>Create Google Meet</span>
                                     </button>
                                 </form>
                             </template>
@@ -2132,7 +2132,7 @@
 
                     {{-- Petugas / Assignees Card --}}
                     <div class="bg-gray-50/70 dark:bg-gray-900/60 rounded-2xl p-4.5 border border-gray-100 dark:border-gray-800 space-y-3">
-                        <h4 class="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Petugas (Assignee)</h4>
+                        <h4 class="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Assignees</h4>
                         <template x-if="detailTicket && detailTicket.assignees && detailTicket.assignees.length > 0">
                             <div class="space-y-2">
                                 <template x-for="u in detailTicket.assignees" :key="u.id">
@@ -2153,7 +2153,7 @@
                             </div>
                         </template>
                         <template x-if="!detailTicket || !detailTicket.assignees || detailTicket.assignees.length === 0">
-                            <p class="text-xs text-gray-400 italic">Belum ditugaskan (Unassigned)</p>
+                            <p class="text-xs text-gray-400 italic">Unassigned</p>
                         </template>
                     </div>
 
@@ -2180,7 +2180,7 @@
                     {{-- Metadata info --}}
                     <div class="bg-gray-50/70 dark:bg-gray-900/60 rounded-2xl p-4.5 border border-gray-100 dark:border-gray-800 space-y-2 text-xs">
                         <div class="flex items-center justify-between">
-                            <span class="text-gray-400">Proyek:</span>
+                            <span class="text-gray-400">Project:</span>
                             <span class="font-semibold text-gray-800 dark:text-gray-200 truncate max-w-[150px]">{{ $project->name }}</span>
                         </div>
                         <div class="flex items-center justify-between">
@@ -2188,7 +2188,7 @@
                             <span class="font-semibold text-gray-800 dark:text-gray-200" x-text="detailTicket?.milestone_title || '—'"></span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-gray-400">Dibuat:</span>
+                            <span class="text-gray-400">Created:</span>
                             <span class="text-gray-700 dark:text-gray-300" x-text="detailTicket?.created_at"></span>
                         </div>
                         <template x-if="detailTicket && detailTicket.resolved_at">
@@ -2209,11 +2209,11 @@
                     @if(auth()->user()->hasRole('client'))
                         <template x-if="detailTicket && detailTicket.status === 'closed'">
                             <div class="bg-rose-50/60 dark:bg-rose-950/40 rounded-2xl p-4 border border-rose-200/60 dark:border-rose-900/60 space-y-2">
-                                <h4 class="text-xs font-bold text-rose-700 dark:text-rose-400">Buka Kembali Tiket?</h4>
+                                <h4 class="text-xs font-bold text-rose-700 dark:text-rose-400">Reopen Ticket?</h4>
                                 <form method="POST" :action="detailTicket.urls.reopen" class="space-y-2">
                                     @csrf @method('PUT')
                                     <input type="hidden" name="redirect_to" :value="window.location.href">
-                                    <textarea name="reason" rows="2" placeholder="Alasan reopen tiket..." required
+                                    <textarea name="reason" rows="2" placeholder="Reason for reopening..." required
                                               class="w-full text-xs px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-white dark:bg-gray-850 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/20"></textarea>
                                     <button type="submit"
                                             class="w-full py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition cursor-pointer">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Aktivitas Kerja — Task')
-@section('page-title', 'Aktivitas Kerja')
+@section('title', 'Work Activity — Tasks')
+@section('page-title', 'Work Activity')
 
 @section('content')
 @php
@@ -26,33 +26,33 @@
 @endphp
 <div class="py-4" x-data="{ view: 'list', showAddTask: false, addTaskProject: '' }">
     @include('partials.work-activity-tabs', ['headerStats' => [
-        ['label' => 'Total Tugas', 'value' => $totalTasks, 'dot' => 'bg-blue-500'],
-        ['label' => 'Selesai Minggu Ini', 'value' => $completedThisWeek, 'dot' => 'bg-green-500'],
+        ['label' => 'Total Tasks', 'value' => $totalTasks, 'dot' => 'bg-blue-500'],
+        ['label' => 'Completed This Week', 'value' => $completedThisWeek, 'dot' => 'bg-green-500'],
     ]])
 
     {{-- Toolbar --}}
     <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <form method="GET" class="flex gap-2 flex-1 flex-wrap">
             <select name="status" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Semua Status</option>
+                <option value="">All Statuses</option>
                 @foreach($columns as $s => $sl)
                     <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ $sl }}</option>
                 @endforeach
             </select>
             <select name="priority" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Semua Prioritas</option>
+                <option value="">All Priorities</option>
                 @foreach(['low','medium','high','urgent'] as $p)
                     <option value="{{ $p }}" {{ request('priority') === $p ? 'selected' : '' }}>{{ ucfirst($p) }}</option>
                 @endforeach
             </select>
             <select name="assignee" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Semua Assignee</option>
+                <option value="">All Assignees</option>
                 @foreach($assignees as $a)
                     <option value="{{ $a->id }}" {{ (string) request('assignee') === (string) $a->id ? 'selected' : '' }}>{{ $a->name }}</option>
                 @endforeach
             </select>
             <select name="project" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Filter Proyek</option>
+                <option value="">All Projects</option>
                 @foreach($projects as $p)
                     <option value="{{ $p->slug }}" {{ (string) request('project') === (string) $p->slug || (string) request('project') === (string) $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
                 @endforeach
@@ -82,7 +82,7 @@
             <button @click="showAddTask = true; addTaskProject = '{{ $projects->first()->id }}'"
                     class="flex items-center gap-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-lg transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Tambah Task
+                Add Task
             </button>
             @endif
         </div>
@@ -93,15 +93,15 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
                 <tr>
-                    <th class="px-4 py-3 text-left">Judul</th>
-                    <th class="px-4 py-3 text-left">Proyek</th>
+                    <th class="px-4 py-3 text-left">Title</th>
+                    <th class="px-4 py-3 text-left">Project</th>
                     <th class="px-4 py-3 text-left">Milestone</th>
                     <th class="px-4 py-3 text-left">Sprint</th>
                     <th class="px-4 py-3 text-left">Tipe</th>
-                    <th class="px-4 py-3 text-left">Prioritas</th>
+                    <th class="px-4 py-3 text-left">Priority</th>
                     <th class="px-4 py-3 text-left">Status</th>
                     <th class="px-4 py-3 text-left">Assignee</th>
-                    <th class="px-4 py-3 text-left">Dibuat Oleh</th>
+                    <th class="px-4 py-3 text-left">Created By</th>
                     <th class="px-4 py-3 text-left">Due</th>
                     <th class="px-4 py-3"></th>
                 </tr>
@@ -167,7 +167,7 @@
                 </tr>
                 @empty
                 <tr><td colspan="11" class="px-4 py-8 text-center text-gray-400">
-                    {{ request('status') || request('priority') || request('assignee') || request('project') || request('created_by') ? 'Tidak ada task sesuai filter.' : 'Belum ada task.' }}
+                    {{ request('status') || request('priority') || request('assignee') || request('project') || request('created_by') ? 'No tasks match the filters.' : 'No tasks yet.' }}
                 </td></tr>
                 @endforelse
             </tbody>
@@ -193,7 +193,7 @@
     <div x-show="view==='kanban'" x-cloak>
         @if($kanbanTruncated)
         <p class="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-            Menampilkan {{ $kanbanTasks->count() }} task terbaru sesuai filter. Persempit dengan filter status/prioritas untuk melihat task lain.
+            Showing the {{ $kanbanTasks->count() }} most recent tasks matching the filters. Narrow down by status/priority to see other tasks.
         </p>
         @endif
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="kanban-board">
@@ -254,7 +254,7 @@
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                             {{ $task->due_date->format('d M Y') }}
                             @if($days !== null)
-                                · @if($overdue) {{ abs($days) }}h lalu @elseif($days === 0) Hari ini @else {{ $days }}h lagi @endif
+                                · @if($overdue) {{ abs($days) }}d ago @elseif($days === 0) Today @else in {{ $days }}d @endif
                             @endif
                         </div>
                         @endif
@@ -270,7 +270,7 @@
                         @endif
                     </div>
                     @empty
-                    <div class="py-6 text-center text-xs text-gray-400 kanban-empty">Tidak ada task</div>
+                    <div class="py-6 text-center text-xs text-gray-400 kanban-empty">No tasks</div>
                     @endforelse
                 </div>
             </div>
@@ -287,29 +287,29 @@
             @if($nearestSprint)
                 <div class="flex items-center justify-between mb-2">
                     <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Progres {{ $nearestSprint->name }}</p>
-                    <span class="text-xs font-semibold text-blue-600">{{ $nearestSprint->progress_percent }}% Selesai</span>
+                    <span class="text-xs font-semibold text-blue-600">{{ $nearestSprint->progress_percent }}% Complete</span>
                 </div>
                 <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden mb-2.5">
                     <div class="h-2 rounded-full bg-blue-500" style="width: {{ $nearestSprint->progress_percent }}%"></div>
                 </div>
                 <div class="flex items-center justify-between text-xs text-gray-500">
-                    <span>{{ $nearestSprint->tasks_done }} dari {{ $nearestSprint->tasks_total }} task selesai</span>
+                    <span>{{ $nearestSprint->tasks_done }} of {{ $nearestSprint->tasks_total }} tasks done</span>
                     @if($nearestSprint->days_left !== null)
-                        <span>{{ $nearestSprint->days_left > 0 ? 'Sisa '.$nearestSprint->days_left.' hari' : ($nearestSprint->days_left === 0 ? 'Berakhir hari ini' : 'Lewat tenggat') }}</span>
+                        <span>{{ $nearestSprint->days_left > 0 ? $nearestSprint->days_left.' days left' : ($nearestSprint->days_left === 0 ? 'Ends today' : 'Past due') }}</span>
                     @endif
                 </div>
             @else
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Sprint Aktif</p>
-                <p class="text-sm text-gray-400">Tidak ada sprint aktif saat ini.</p>
+                <p class="text-sm text-gray-400">No active sprint right now.</p>
             @endif
         </div>
 
         {{-- Team workload --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Total Beban Tim</p>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Total Team Workload</p>
                 <p class="text-2xl font-semibold text-gray-800">{{ $activePicCount }} <span class="text-sm font-medium text-gray-400">PIC Aktif</span></p>
-                <p class="text-xs text-gray-500 mt-1">Rata-rata {{ $avgTasksPerPic }} tugas / orang</p>
+                <p class="text-xs text-gray-500 mt-1">Average {{ $avgTasksPerPic }} tasks / person</p>
             </div>
             <div class="w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -319,7 +319,7 @@
         {{-- Next milestone --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
             <div class="min-w-0">
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Milestone Berikutnya</p>
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Next Milestone</p>
                 @if($nextMilestone)
                     <p class="text-sm font-semibold text-gray-800 truncate">{{ $nextMilestone->title }}</p>
                     <p class="text-xs text-gray-500 mt-1 flex items-center gap-1.5">
@@ -327,7 +327,7 @@
                         Target: {{ $nextMilestone->due_date->format('d M Y') }}
                     </p>
                 @else
-                    <p class="text-sm text-gray-400">Tidak ada milestone mendatang.</p>
+                    <p class="text-sm text-gray-400">No upcoming milestones.</p>
                 @endif
             </div>
             <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
@@ -346,14 +346,14 @@
             <form method="POST" :action="@js($taskStoreUrls)[addTaskProject]" class="p-5">
                 @csrf
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-semibold text-gray-800">Tambah Task Baru</h3>
+                    <h3 class="text-base font-semibold text-gray-800">Add New Task</h3>
                     <button type="button" @click="showAddTask=false" class="text-gray-400 hover:text-gray-600">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
                 <div class="space-y-3">
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Proyek</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Project</label>
                         <select x-model="addTaskProject" class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
                             @foreach($projects as $p)
                                 <option value="{{ $p->id }}">{{ $p->name }}</option>
@@ -361,17 +361,17 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Judul Task</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Task Title</label>
                         <input type="text" name="title" required maxlength="255"
                                class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                               placeholder="Misal: Perbaikan tombol submit">
+                               placeholder="e.g. Fix the submit button">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div x-data="{ open: false, picked: [] }" class="relative">
-                            <label class="block text-xs font-medium text-gray-500 mb-1">Assignee <span class="text-gray-400 font-normal">(bisa lebih dari 1)</span></label>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Assignee <span class="text-gray-400 font-normal">(can be more than one)</span></label>
                             <button type="button" @click="open = !open"
                                     class="w-full text-left text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 truncate">
-                                <span x-show="picked.length === 0" class="text-gray-400">Belum ditugaskan</span>
+                                <span x-show="picked.length === 0" class="text-gray-400">Unassigned</span>
                                 <span x-show="picked.length > 0" x-text="picked.map(p => p.name).join(', ')"></span>
                             </button>
                             <div x-show="open" @click.outside="open = false" x-cloak
@@ -386,7 +386,7 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-500 mb-1">Prioritas</label>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Priority</label>
                             <select name="priority" class="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="low">Low</option>
                                 <option value="medium" selected>Medium</option>
@@ -402,8 +402,8 @@
                     </div>
                 </div>
                 <div class="flex items-center justify-end gap-2 mt-5">
-                    <button type="button" @click="showAddTask=false" class="text-sm font-medium text-gray-500 hover:text-gray-700 px-3 py-2">Batal</button>
-                    <button type="submit" class="text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg">Simpan Task</button>
+                    <button type="button" @click="showAddTask=false" class="text-sm font-medium text-gray-500 hover:text-gray-700 px-3 py-2">Cancel</button>
+                    <button type="submit" class="text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg">Save Task</button>
                 </div>
             </form>
         </div>
@@ -447,14 +447,14 @@
 
         if (newStatus === 'done') {
             Swal.fire({
-                title: 'Tandai selesai?',
+                title: 'Mark as done?',
                 input: 'textarea',
-                inputLabel: 'Deskripsi penyelesaian',
-                inputPlaceholder: 'Deskripsikan apa yang sudah dikerjakan, hambatan, atau catatan penting...',
-                inputValidator: (value) => !value ? 'Deskripsi penyelesaian wajib diisi.' : undefined,
+                inputLabel: 'Completion notes',
+                inputPlaceholder: 'Describe what was done, any blockers, or important notes...',
+                inputValidator: (value) => !value ? 'Completion notes are required.' : undefined,
                 showCancelButton: true,
-                confirmButtonText: 'Simpan',
-                cancelButtonText: 'Batal',
+                confirmButtonText: 'Save',
+                cancelButtonText: 'Cancel',
                 confirmButtonColor: '#2563eb',
             }).then((result) => {
                 if (result.isConfirmed) {
@@ -476,7 +476,7 @@
 
         const oldCol = document.querySelector(`.kanban-col[data-status="${oldStatus}"]`);
         if (oldCol && oldCol.querySelectorAll('.kanban-card').length === 0) {
-            oldCol.innerHTML = '<div class="py-6 text-center text-xs text-gray-400 kanban-empty">Tidak ada task</div>';
+            oldCol.innerHTML = '<div class="py-6 text-center text-xs text-gray-400 kanban-empty">No tasks</div>';
         }
 
         document.querySelectorAll('.kanban-col').forEach(c => {
@@ -494,8 +494,8 @@
             body: JSON.stringify(body)
         })
         .then(r => { if (!r.ok) throw new Error(); return r; })
-        .then(() => showToast('✓ Status diperbarui ke ' + newStatusLabel))
-        .catch(() => showToast('✕ Gagal update status', true));
+        .then(() => showToast('✓ Status updated to ' + newStatusLabel))
+        .catch(() => showToast('✕ Failed to update status', true));
     }
 
     function showToast(msg, err = false) {

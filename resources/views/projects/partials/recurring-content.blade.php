@@ -5,55 +5,55 @@
         <button @click="showRecurringForm = !showRecurringForm"
                 class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span x-text="showRecurringForm ? 'Batal' : 'Tambah'"></span>
+            <span x-text="showRecurringForm ? 'Cancel' : 'Add'"></span>
         </button>
         @endif
     </div>
 
     @if(!auth()->user()->hasRole('client'))
     <div x-show="showRecurringForm" x-cloak class="bg-white rounded-2xl p-5 mb-5">
-        <h4 class="text-sm font-semibold text-gray-700 mb-4">Definisi Baru</h4>
+        <h4 class="text-sm font-semibold text-gray-700 mb-4">New Definition</h4>
         <form method="POST" action="{{ route('recurring.store', $project) }}" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             @csrf
             <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-gray-600 mb-1">Judul Task *</label>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Task Title *</label>
                 <input type="text" name="title" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-gray-600 mb-1">Deskripsi</label>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Description</label>
                 <textarea name="description" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1">Frekuensi *</label>
                 <select name="frequency" required x-model="recurringFreq"
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="daily">Harian</option>
-                    <option value="weekly">Mingguan</option>
-                    <option value="biweekly">2 Minggu sekali</option>
-                    <option value="monthly">Bulanan</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="biweekly">Every 2 weeks</option>
+                    <option value="monthly">Monthly</option>
                 </select>
             </div>
             <div x-show="recurringFreq==='weekly' || recurringFreq==='biweekly'" x-cloak>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Hari (untuk Mingguan/2 Minggu sekali)</label>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Day (for Weekly / Every 2 weeks)</label>
                 <select name="day_of_week" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="1" selected>Senin</option>
-                    <option value="2">Selasa</option>
-                    <option value="3">Rabu</option>
-                    <option value="4">Kamis</option>
-                    <option value="5">Jumat</option>
-                    <option value="6">Sabtu</option>
-                    <option value="0">Minggu</option>
+                    <option value="1" selected>Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                    <option value="0">Sunday</option>
                 </select>
             </div>
             <div x-show="recurringFreq==='monthly'" x-cloak>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Tanggal (untuk Bulanan)</label>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Date (for Monthly)</label>
                 <input type="number" name="day_of_month" value="1" min="1" max="28" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <p class="text-[11px] text-gray-400 mt-1">Maks tanggal 28 supaya berlaku di semua bulan.</p>
+                <p class="text-[11px] text-gray-400 mt-1">Max. day 28 so it applies to every month.</p>
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1">Milestone (opsional)</label>
                 <select name="milestone_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">— Tidak ada —</option>
+                    <option value="">— None —</option>
                     @foreach($recurringMilestones as $m)
                     <option value="{{ $m->id }}">{{ $m->title }}</option>
                     @endforeach
@@ -62,14 +62,14 @@
             <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1">Assignee</label>
                 <select name="assigned_to" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">— Tidak ada —</option>
+                    <option value="">— None —</option>
                     @foreach($recurringUsers as $u)
                     <option value="{{ $u->id }}">{{ $u->name }}</option>
                     @endforeach
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Prioritas *</label>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Priority *</label>
                 <select name="priority" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="low">Low</option>
                     <option value="medium" selected>Medium</option>
@@ -78,7 +78,7 @@
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Due Offset (hari)</label>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Due Offset (days)</label>
                 <input type="number" name="due_offset_days" value="1" min="0" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <div>
@@ -86,7 +86,7 @@
                 <input type="number" name="estimated_hours" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <div class="sm:col-span-2">
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg">Simpan</button>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg">Save</button>
             </div>
         </form>
     </div>
@@ -96,19 +96,19 @@
         @if($recurringDefinitions->isEmpty())
         <div class="text-center py-12 text-gray-400">
             <p class="text-3xl mb-2">🔄</p>
-            <p class="font-medium text-gray-500">Belum ada recurring task.</p>
+            <p class="font-medium text-gray-500">No recurring tasks yet.</p>
         </div>
         @else
         <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
-                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Judul</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Title</th>
                     <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Frekuensi</th>
                     <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Assignee</th>
                     <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Terakhir Dibuat</th>
-                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Task Dibuat</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Last Generated</th>
+                    <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Tasks Created</th>
                     @if(!auth()->user()->hasRole('client'))
                     <th class="px-4 py-3"></th>
                     @endif
@@ -122,7 +122,7 @@
                     <td class="px-4 py-3 text-gray-600">{{ $def->assignee?->name ?? '—' }}</td>
                     <td class="px-4 py-3">
                         <span class="text-xs px-2 py-0.5 rounded-full {{ $def->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
-                            {{ $def->is_active ? 'Aktif' : 'Nonaktif' }}
+                            {{ $def->is_active ? 'Active' : 'Inactive' }}
                         </span>
                     </td>
                     <td class="px-4 py-3 text-gray-500 text-xs">{{ $def->last_generated_at?->format('d/m/Y') ?? '—' }}</td>
@@ -131,18 +131,18 @@
                     <td class="px-4 py-3 text-right">
                         <div class="flex gap-3 justify-end items-center">
                             @if($def->last_generated_at?->isToday())
-                            <span class="text-xs text-gray-400" title="Task untuk hari ini sudah dibuat">Sudah digenerate hari ini</span>
+                            <span class="text-xs text-gray-400" title="Today's task has already been created">Already generated today</span>
                             @else
                             <form method="POST" action="{{ route('recurring.generateNow', [$project, $def]) }}"
-                                  data-confirm-submit="Buat task dari definisi &quot;{{ $def->title }}&quot; sekarang?" data-confirm-btn="Ya, Generate">
+                                  data-confirm-submit="Create a task from &quot;{{ $def->title }}&quot; now?" data-confirm-btn="Yes, generate">
                                 @csrf
-                                <button type="submit" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Generate Sekarang</button>
+                                <button type="submit" class="text-xs text-blue-600 hover:text-blue-800 font-medium">Generate Now</button>
                             </form>
                             @endif
                             <form method="POST" action="{{ route('recurring.destroy', [$project, $def]) }}"
                                   data-confirm-delete="{{ $def->title }}">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="text-xs text-red-500 hover:text-red-700">Hapus</button>
+                                <button type="submit" class="text-xs text-red-500 hover:text-red-700">Delete</button>
                             </form>
                         </div>
                     </td>

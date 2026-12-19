@@ -29,7 +29,7 @@
                 </svg>
                 Direct Module Shortcuts
             </h2>
-            <span class="text-[11px] text-gray-400">Klik kartu untuk langsung menuju ke halaman modul</span>
+            <span class="text-[11px] text-gray-400">Click a card to jump straight to that module</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -55,7 +55,7 @@
                     </p>
                 </div>
                 <div class="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[10px] font-semibold text-blue-600 dark:text-blue-400">
-                    <span>Buka Sprint</span>
+                    <span>Open Sprints</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
             </button>
@@ -78,11 +78,11 @@
                         Milestones
                     </h3>
                     <p class="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
-                        Roadmap & Rilis
+                        Roadmap & Releases
                     </p>
                 </div>
                 <div class="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                    <span>Lihat Roadmap</span>
+                    <span>View Roadmap</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
             </button>
@@ -102,14 +102,14 @@
                 </div>
                 <div>
                     <h3 class="text-xs font-bold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                        Tim Proyek
+                        Project Team
                     </h3>
                     <p class="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
-                        Kelola Anggota
+                        Manage Members
                     </p>
                 </div>
                 <div class="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[10px] font-semibold text-purple-600 dark:text-purple-400">
-                    <span>Lihat Tim</span>
+                    <span>View Team</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
             </button>
@@ -132,11 +132,11 @@
                         Timesheet
                     </h3>
                     <p class="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
-                        Jadwal & Log Waktu
+                        Schedule & Time Logs
                     </p>
                 </div>
                 <div class="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                    <span>Buka Timeline</span>
+                    <span>Open Timeline</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
             </button>
@@ -159,11 +159,11 @@
                         Tiket / Isu
                     </h3>
                     <p class="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
-                        Laporan Bug & SLA
+                        Bug Reports & SLA
                     </p>
                 </div>
                 <div class="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[10px] font-semibold text-rose-600 dark:text-rose-400">
-                    <span>Lihat Tiket</span>
+                    <span>View Tickets</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
             </button>
@@ -186,11 +186,11 @@
                         Dokumen
                     </h3>
                     <p class="text-[11px] text-gray-400 dark:text-gray-500 truncate mt-0.5">
-                        Berkas & Spesifikasi
+                        Files & Specs
                     </p>
                 </div>
                 <div class="mt-2.5 pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
-                    <span>Buka File</span>
+                    <span>Open Files</span>
                     <span class="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
             </button>
@@ -217,7 +217,7 @@
                     </div>
                     <button type="button" @click="tab = 'tasks'"
                         class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
-                        <span>Buka Kanban</span>
+                        <span>Open Kanban</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -301,7 +301,7 @@
                     </div>
                     <button type="button" @click="tab = 'sprints'"
                         class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
-                        <span>Semua Sprint</span>
+                        <span>All Sprints</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -325,7 +325,7 @@
                                     <h4 class="text-base font-black text-gray-900 dark:text-white">{{ $activeSprint->name }}</h4>
                                 </div>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                    {{ $activeSprint->goal ?: 'Fokus penyelesaian fitur utama pada sprint berjalan.' }}
+                                    {{ $activeSprint->goal ?: 'Focus on completing the main features in the current sprint.' }}
                                 </p>
                             </div>
 
@@ -358,23 +358,23 @@
                                     </div>
                                     <span class="text-xs text-gray-600 dark:text-gray-300">Lead: <strong>{{ $activeSprint->lead->name }}</strong></span>
                                 @else
-                                    <span class="text-xs text-gray-400">Belum ada sprint lead</span>
+                                    <span class="text-xs text-gray-400">No sprint lead yet</span>
                                 @endif
                             </div>
 
                             <button type="button" @click="tab = 'sprints'"
                                 class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-2xs inline-flex items-center gap-1.5 cursor-pointer">
-                                <span>Kelola Sprint Ini</span>
+                                <span>Manage This Sprint</span>
                                 <span>→</span>
                             </button>
                         </div>
                     </div>
                 @else
                     <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/40 border border-dashed border-gray-200 dark:border-gray-700 text-center space-y-2">
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Belum ada sprint yang sedang aktif saat ini.</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">No sprint is active right now.</p>
                         <button type="button" @click="tab = 'sprints'"
                             class="px-3.5 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition shadow-2xs">
-                            + Rencanakan Sprint Baru
+                            + Plan New Sprint
                         </button>
                     </div>
                 @endif
@@ -390,11 +390,11 @@
                             </svg>
                             Milestones Delivery Pipeline
                         </h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Target rilis dan capaian milestone project</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Release targets and project milestone progress</p>
                     </div>
                     <button type="button" @click="tab = 'milestones'"
                         class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
-                        <span>Roadmap Lengkap</span>
+                        <span>Full Roadmap</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -433,7 +433,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-xs text-gray-400 text-center py-3">Belum ada milestone dibuat.</p>
+                        <p class="text-xs text-gray-400 text-center py-3">No milestones created yet.</p>
                     @endforelse
                 </div>
             </div>
@@ -461,7 +461,7 @@
                 <div class="space-y-2.5 text-xs">
                     {{-- Client --}}
                     <div class="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-800">
-                        <span class="text-gray-400 font-medium">Klien / Customer:</span>
+                        <span class="text-gray-400 font-medium">Client / Customer:</span>
                         <span class="font-bold text-gray-800 dark:text-gray-200">{{ $project->client?->name ?? 'Internal Project' }}</span>
                     </div>
 
@@ -491,7 +491,7 @@
 
                     {{-- Total Sprints & Milestones --}}
                     <div class="flex items-center justify-between py-1.5">
-                        <span class="text-gray-400 font-medium">Siklus Kerja:</span>
+                        <span class="text-gray-400 font-medium">Work Cycle:</span>
                         <span class="font-bold text-gray-800 dark:text-gray-200">
                             {{ $project->sprints->count() }} Sprints · {{ $project->milestones->count() }} Milestones
                         </span>
@@ -509,11 +509,11 @@
                             </svg>
                             Team Members ({{ $project->members->count() }})
                         </h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Anggota yang berkontribusi dalam project ini</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Members contributing to this project</p>
                     </div>
                     <button type="button" @click="tab = 'team'"
                         class="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
-                        <span>Kelola Tim</span>
+                        <span>Manage Team</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -544,14 +544,14 @@
                             </div>
                         @endif
                     @empty
-                        <p class="text-xs text-gray-400 text-center py-2">Belum ada anggota tim ditambahkan.</p>
+                        <p class="text-xs text-gray-400 text-center py-2">No team members added yet.</p>
                     @endforelse
                 </div>
 
                 @if($project->members->count() > 5)
                     <div class="pt-2 text-center border-t border-gray-100 dark:border-gray-800">
                         <button type="button" @click="tab = 'team'" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">
-                            + Lihat {{ $project->members->count() - 5 }} anggota lainnya
+                            + View {{ $project->members->count() - 5 }} more members
                         </button>
                     </div>
                 @endif
@@ -567,11 +567,11 @@
                             </svg>
                             Recent Tickets & Issues
                         </h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Tiket terbuka yang membutuhkan perhatian</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Open tickets that need attention</p>
                     </div>
                     <button type="button" @click="tab = 'tickets'"
                         class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer">
-                        <span>Semua Tiket</span>
+                        <span>All Tickets</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -594,7 +594,7 @@
                             </span>
                         </div>
                     @empty
-                        <p class="text-xs text-gray-400 text-center py-2">Tidak ada tiket aktif yang dilaporkan.</p>
+                        <p class="text-xs text-gray-400 text-center py-2">No active tickets reported.</p>
                     @endforelse
                 </div>
             </div>

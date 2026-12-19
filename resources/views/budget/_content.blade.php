@@ -18,13 +18,13 @@
             <p class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
                 Rp {{ number_format($summary['budget'], 0, ',', '.') }}
             </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Pagu batas anggaran proyek</p>
+            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Project budget ceiling</p>
         </div>
 
         {{-- Total Pengeluaran --}}
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Pengeluaran</span>
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Expenses</span>
                 <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
@@ -34,13 +34,13 @@
             <p class="text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">
                 Rp {{ number_format($summary['expenses'], 0, ',', '.') }}
             </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Total biaya yang terpakai</p>
+            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Total costs spent</p>
         </div>
 
         {{-- Total Pemasukan --}}
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Pemasukan</span>
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Income</span>
                 <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -50,13 +50,13 @@
             <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
                 Rp {{ number_format($summary['income'], 0, ',', '.') }}
             </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Termin / kas yang diterima</p>
+            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Payments / cash received</p>
         </div>
 
         {{-- Sisa Anggaran --}}
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Sisa Saldo</span>
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Remaining Balance</span>
                 <div class="w-9 h-9 rounded-xl {{ $summary['balance'] < 0 ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400' : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400' }} flex items-center justify-center shrink-0">
                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -67,7 +67,7 @@
                 Rp {{ number_format($summary['balance'], 0, ',', '.') }}
             </p>
             <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
-                {{ $summary['balance'] < 0 ? 'Melebihi total batas budget' : 'Tersedia untuk alokasi' }}
+                {{ $summary['balance'] < 0 ? 'Over the total budget limit' : 'Available to allocate' }}
             </p>
         </div>
     </div>
@@ -79,9 +79,9 @@
     <div class="bg-white dark:bg-gray-850 rounded-2xl p-5">
         <div class="flex items-center justify-between text-xs mb-3">
             <div class="flex items-center gap-2">
-                <span class="font-bold text-gray-800 dark:text-gray-200">Penggunaan Anggaran</span>
+                <span class="font-bold text-gray-800 dark:text-gray-200">Budget Usage</span>
                 <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold {{ $summary['percent'] >= 90 ? 'bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400' : ($summary['percent'] >= 70 ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400') }}">
-                    {{ $summary['percent'] >= 100 ? 'Overbudget' : ($summary['percent'] >= 80 ? 'Hampir Habis' : 'Dalam Batas Aman') }}
+                    {{ $summary['percent'] >= 100 ? 'Overbudget' : ($summary['percent'] >= 80 ? 'Almost Used Up' : 'Within Safe Limit') }}
                 </span>
             </div>
             <span class="font-extrabold text-sm {{ $summary['percent'] >= 90 ? 'text-red-600 dark:text-red-400' : ($summary['percent'] >= 70 ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400') }}">
@@ -103,8 +103,8 @@
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-bold text-gray-900 dark:text-white">Pengeluaran per Kategori</h3>
-                    <span class="text-[11px] text-gray-400 dark:text-gray-500 font-medium">{{ $byCategory->count() }} Kategori</span>
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white">Expenses by Category</h3>
+                    <span class="text-[11px] text-gray-400 dark:text-gray-500 font-medium">{{ $byCategory->count() }} Categories</span>
                 </div>
                 @if($byCategory->isEmpty())
                 <div class="flex flex-col items-center justify-center py-12 text-center text-gray-400 dark:text-gray-500">
@@ -112,14 +112,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
                     </svg>
-                    <p class="text-xs">Belum ada data pengeluaran.</p>
+                    <p class="text-xs">No expense data yet.</p>
                 </div>
                 @else
                 <div class="relative py-2">
                     <canvas id="categoryChart" height="220" class="cursor-pointer mx-auto"></canvas>
                 </div>
                 <p class="text-[11px] text-gray-400 dark:text-gray-500 text-center mt-3">
-                    Klik irisan chart untuk memfilter riwayat transaksi di bawah.
+                    Click a chart slice to filter the transaction history below.
                 </p>
                 @endif
             </div>
@@ -131,8 +131,8 @@
             <div class="bg-white dark:bg-gray-850 rounded-2xl p-6">
                 <div class="flex items-center justify-between mb-5">
                     <div>
-                        <h3 class="text-sm font-bold text-gray-900 dark:text-white">Catat Transaksi Anggaran</h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Tambah pengeluaran atau termin pemasukan untuk proyek ini.</p>
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white">Record Budget Transaction</h3>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Add an expense or an income payment for this project.</p>
                     </div>
                 </div>
 
@@ -150,7 +150,7 @@
                                     class="w-full flex items-center justify-between px-3.5 py-2.5 bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl text-xs font-semibold hover:border-gray-300 dark:hover:border-gray-600 transition cursor-pointer">
                                 <span class="flex items-center gap-2 truncate">
                                     <span class="w-2.5 h-2.5 rounded-full" :class="type === 'expense' ? 'bg-rose-500' : 'bg-emerald-500'"></span>
-                                    <span class="text-gray-800 dark:text-gray-100" x-text="type === 'expense' ? 'Pengeluaran (Expense)' : 'Pemasukan (Income / Termin)'"></span>
+                                    <span class="text-gray-800 dark:text-gray-100" x-text="type === 'expense' ? 'Expense' : 'Income / Payment'"></span>
                                 </span>
                                 <svg class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -167,7 +167,7 @@
                                         :class="type === 'expense' ? 'bg-rose-50/70 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold' : 'text-gray-700 dark:text-gray-300'">
                                     <span class="flex items-center gap-2">
                                         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                        <span>Pengeluaran (Expense)</span>
+                                        <span>Expense</span>
                                     </span>
                                     <svg x-show="type === 'expense'" class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 </button>
@@ -176,7 +176,7 @@
                                         :class="type === 'income' ? 'bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold' : 'text-gray-700 dark:text-gray-300'">
                                     <span class="flex items-center gap-2">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        <span>Pemasukan (Income / Termin)</span>
+                                        <span>Income / Payment</span>
                                     </span>
                                     <svg x-show="type === 'income'" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                 </button>
@@ -185,21 +185,21 @@
 
                         {{-- Tanggal --}}
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Tanggal <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Date <span class="text-rose-500">*</span></label>
                             <input type="date" name="entry_date" value="{{ date('Y-m-d') }}" required
                                    class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
                         </div>
 
                         {{-- Kategori --}}
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
-                            <input type="text" name="category" placeholder="e.g. Server, Software, Konsultan, Desain..." required
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Category <span class="text-rose-500">*</span></label>
+                            <input type="text" name="category" placeholder="e.g. Server, Software, Consultant, Design..." required
                                    class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
                         </div>
 
                         {{-- Jumlah --}}
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Jumlah (Rp) <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Amount (Rp) <span class="text-rose-500">*</span></label>
                             <input type="number" name="amount" step="0.01" min="0" placeholder="0" required
                                    class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono">
                         </div>
@@ -207,14 +207,14 @@
 
                     {{-- Deskripsi --}}
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Deskripsi Transaksi <span class="text-rose-500">*</span></label>
-                        <input type="text" name="description" placeholder="Penjelasan rincian transaksi..." required
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Transaction Description <span class="text-rose-500">*</span></label>
+                        <input type="text" name="description" placeholder="Describe the transaction details..." required
                                class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 items-end">
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Referensi / No. Invoice / PO</label>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Reference / Invoice No. / PO</label>
                             <input type="text" name="reference" placeholder="e.g. INV-2026-001"
                                    class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
                         </div>
@@ -224,7 +224,7 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                                 </svg>
-                                <span>Simpan Transaksi</span>
+                                <span>Save Transaction</span>
                             </button>
                         </div>
                     </div>
@@ -240,12 +240,12 @@
     <div class="bg-white dark:bg-gray-850 rounded-2xl overflow-hidden">
         <div class="px-6 py-4.5 flex items-center justify-between flex-wrap gap-3">
             <div class="flex items-center gap-2.5">
-                <h3 class="text-sm font-bold text-gray-900 dark:text-white">Riwayat Transaksi Anggaran</h3>
-                <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">({{ $entries->total() }} entri)</span>
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white">Budget Transaction History</h3>
+                <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">({{ $entries->total() }} entries)</span>
                 @if(request('category'))
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300">
                     Filter: {{ request('category') }}
-                    <a href="{{ route('projects.tab', [$project, 'budget']) }}" class="hover:text-blue-900 dark:hover:text-blue-100 ml-1 text-xs" title="Hapus filter">✕</a>
+                    <a href="{{ route('projects.tab', [$project, 'budget']) }}" class="hover:text-blue-900 dark:hover:text-blue-100 ml-1 text-xs" title="Clear filter">✕</a>
                 </span>
                 @endif
             </div>
@@ -259,22 +259,22 @@
                 </svg>
             </div>
             <p class="font-semibold text-sm text-gray-600 dark:text-gray-300">
-                {{ request('category') ? 'Tidak ada transaksi di kategori "' . request('category') . '"' : 'Belum ada transaksi anggaran' }}
+                {{ request('category') ? 'No transactions in category "' . request('category') . '"' : 'No budget transactions yet' }}
             </p>
-            <p class="text-xs text-gray-400 mt-1">Catat pengeluaran atau pemasukan untuk memantau keuangan proyek.</p>
+            <p class="text-xs text-gray-400 mt-1">Record expenses or income to track the project's finances.</p>
         </div>
         @else
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
                 <thead class="text-gray-400 dark:text-gray-500 font-semibold uppercase text-[11px] tracking-wider border-b border-gray-100 dark:border-gray-800">
                     <tr>
-                        <th class="px-6 py-3.5">Tanggal</th>
-                        <th class="px-6 py-3.5">Deskripsi</th>
-                        <th class="px-6 py-3.5">Kategori</th>
-                        <th class="px-6 py-3.5 text-right">Jumlah</th>
-                        <th class="px-6 py-3.5">Oleh</th>
+                        <th class="px-6 py-3.5">Date</th>
+                        <th class="px-6 py-3.5">Description</th>
+                        <th class="px-6 py-3.5">Category</th>
+                        <th class="px-6 py-3.5 text-right">Amount</th>
+                        <th class="px-6 py-3.5">By</th>
                         @if(!auth()->user()->hasRole('client'))
-                        <th class="px-6 py-3.5 text-right">Aksi</th>
+                        <th class="px-6 py-3.5 text-right">Actions</th>
                         @endif
                     </tr>
                 </thead>
@@ -313,7 +313,7 @@
                                 @csrf @method('DELETE')
                                 <button type="submit"
                                         class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
-                                        title="Hapus transaksi">
+                                        title="Delete transaction">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                     </svg>

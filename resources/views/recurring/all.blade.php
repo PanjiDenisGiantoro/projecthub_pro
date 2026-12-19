@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Aktivitas Kerja — Recurring')
-@section('page-title', 'Aktivitas Kerja')
+@section('title', 'Work Activity — Recurring')
+@section('page-title', 'Work Activity')
 
 @section('content')
 <div class="py-4">
@@ -10,9 +10,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <form method="GET" class="flex gap-2 flex-1 flex-wrap">
             <select name="status" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Semua Status</option>
-                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+                <option value="">All Statuses</option>
+                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
+                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
             </select>
             @include('partials.created-by-filter')
             @if(request('status') || request('created_by'))
@@ -26,15 +26,15 @@
         <table class="w-full text-sm">
             <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
                 <tr>
-                    <th class="px-4 py-3 text-left">Judul</th>
-                    <th class="px-4 py-3 text-left">Proyek</th>
+                    <th class="px-4 py-3 text-left">Title</th>
+                    <th class="px-4 py-3 text-left">Project</th>
                     <th class="px-4 py-3 text-left">Milestone</th>
-                    <th class="px-4 py-3 text-left">Frekuensi</th>
+                    <th class="px-4 py-3 text-left">Frequency</th>
                     <th class="px-4 py-3 text-left">Assignee</th>
                     <th class="px-4 py-3 text-left">Status</th>
-                    <th class="px-4 py-3 text-left">Terakhir Dibuat</th>
-                    <th class="px-4 py-3 text-center">Task Dibuat</th>
-                    <th class="px-4 py-3 text-left">Dibuat Oleh</th>
+                    <th class="px-4 py-3 text-left">Last Generated</th>
+                    <th class="px-4 py-3 text-center">Tasks Created</th>
+                    <th class="px-4 py-3 text-left">Created By</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -48,7 +48,7 @@
                     <td class="px-4 py-3 text-gray-600">{{ $def->assignee->name ?? '—' }}</td>
                     <td class="px-4 py-3">
                         <span class="text-xs px-2 py-0.5 rounded-full {{ $def->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
-                            {{ $def->is_active ? 'Aktif' : 'Nonaktif' }}
+                            {{ $def->is_active ? 'Active' : 'Inactive' }}
                         </span>
                     </td>
                     <td class="px-4 py-3 text-gray-500 text-xs">{{ $def->last_generated_at?->format('d/m/Y') ?? '—' }}</td>
@@ -56,12 +56,12 @@
                     @include('partials.created-by-cell', ['user' => $def->creator, 'at' => $def->created_at])
                     <td class="px-4 py-3">
                         @if($def->project)
-                        <a href="{{ route('recurring.index', $def->project) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Kelola</a>
+                        <a href="{{ route('recurring.index', $def->project) }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Manage</a>
                         @endif
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">{{ request('status') || request('created_by') ? 'Tidak ada recurring task sesuai filter.' : 'Belum ada recurring task.' }}</td></tr>
+                <tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">{{ request('status') || request('created_by') ? 'No recurring tasks match the filters.' : 'No recurring tasks yet.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

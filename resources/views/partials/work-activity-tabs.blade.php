@@ -27,11 +27,11 @@
     <p class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">
         <span>{{ $waCompanyName }}</span>
         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        <span>Manajemen Pekerjaan</span>
+        <span>Work Management</span>
     </p>
 
     <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
-        <h1 class="text-xl font-semibold text-gray-800">Aktivitas Kerja</h1>
+        <h1 class="text-xl font-semibold text-gray-800">Work Activity</h1>
 
         @isset($headerStats)
             <div class="flex items-center gap-2 flex-wrap">

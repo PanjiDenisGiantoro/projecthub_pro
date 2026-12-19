@@ -181,7 +181,7 @@
         {{-- Total Resources --}}
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-4 flex flex-col justify-between transition-all hover:bg-gray-50/80 dark:hover:bg-gray-800">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Berkas</span>
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Files</span>
                 <span class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                 </span>
@@ -196,14 +196,14 @@
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-4 flex flex-col justify-between transition-all hover:bg-gray-50/80 dark:hover:bg-gray-800 cursor-pointer"
              @click="sourceFilter = 'task'; activeFolder = 'All'">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Lampiran Task</span>
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Task Attachments</span>
                 <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                 </span>
             </div>
             <div class="mt-3">
                 <p class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 leading-none">{{ $taskItemsCount }}</p>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">Dari board & task</p>
+                <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">From boards & tasks</p>
             </div>
         </div>
 
@@ -218,7 +218,7 @@
             </div>
             <div class="mt-3">
                 <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-none">{{ $standaloneCount }}</p>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">Mandiri proyek</p>
+                <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">Project standalone</p>
             </div>
         </div>
 
@@ -240,14 +240,14 @@
         {{-- Total Storage --}}
         <div class="col-span-2 sm:col-span-1 bg-white dark:bg-gray-850 rounded-2xl p-4 flex flex-col justify-between transition-all hover:bg-gray-50/80 dark:hover:bg-gray-800">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Kapasitas Storage</span>
+                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Storage Capacity</span>
                 <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
                 </span>
             </div>
             <div class="mt-3">
                 <p class="text-2xl font-bold text-amber-600 dark:text-amber-400 leading-none">{{ $humanTotalStorage }}</p>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">Total ukuran berkas</p>
+                <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">Total file size</p>
             </div>
         </div>
     </div>
@@ -262,7 +262,7 @@
                 {{-- Search Box --}}
                 <div class="relative flex-1 max-w-md">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-                    <input type="search" x-model="search" placeholder="Cari nama berkas, link, atau task..."
+                    <input type="search" x-model="search" placeholder="Search file name, link, or task..."
                            class="w-full pl-9 pr-8 py-2 bg-gray-50/60 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/80 rounded-xl text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
                     <button type="button" x-show="search" @click="search = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -305,7 +305,7 @@
                     <button type="button" @click="showLinkModal = true"
                             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200/80 dark:bg-gray-800 dark:hover:bg-gray-750 transition-colors">
                         <svg class="w-4 h-4 text-violet-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                        <span>Tambah Link</span>
+                        <span>Add Link</span>
                     </button>
 
                     {{-- Upload File Button --}}
@@ -327,21 +327,21 @@
                 <button type="button" @click="sourceFilter = 'all'; activeFolder = 'All'"
                         :class="sourceFilter === 'all' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'"
                         class="px-2.5 py-1 rounded-lg text-xs transition-colors whitespace-nowrap">
-                    Semua ({{ $totalItemsCount }})
+                    All ({{ $totalItemsCount }})
                 </button>
 
                 <button type="button" @click="sourceFilter = 'task'; activeFolder = 'All'"
                         :class="sourceFilter === 'task' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-medium' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'"
                         class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs transition-colors whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                    <span>Lampiran Task ({{ $taskItemsCount }})</span>
+                    <span>Task Attachments ({{ $taskItemsCount }})</span>
                 </button>
 
                 <button type="button" @click="sourceFilter = 'standalone'; activeFolder = 'All'"
                         :class="sourceFilter === 'standalone' ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 font-medium' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'"
                         class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs transition-colors whitespace-nowrap">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>File Proyek Standalone ({{ $standaloneCount }})</span>
+                    <span>Standalone Project Files ({{ $standaloneCount }})</span>
                 </button>
             </div>
 
@@ -352,7 +352,7 @@
                 <button type="button" @click="typeFilter = 'all'"
                         :class="typeFilter === 'all' ? 'bg-gray-200/80 dark:bg-gray-700 text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'"
                         class="px-2.5 py-1 rounded-lg text-xs transition-colors">
-                    Semua
+                    All
                 </button>
                 <button type="button" @click="typeFilter = 'file'"
                         :class="typeFilter === 'file' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'"
@@ -384,7 +384,7 @@
                             class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors">
                         <span class="flex items-center gap-2 truncate">
                             <svg class="w-4 h-4 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                            <span class="truncate">Semua Koleksi</span>
+                            <span class="truncate">All Collections</span>
                         </span>
                         <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">{{ $totalItemsCount }}</span>
                     </button>
@@ -395,7 +395,7 @@
                             class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors">
                         <span class="flex items-center gap-2 truncate">
                             <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                            <span class="truncate">Lampiran Task</span>
+                            <span class="truncate">Task Attachments</span>
                         </span>
                         <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400">{{ $taskItemsCount }}</span>
                     </button>
@@ -407,10 +407,10 @@
                 <div class="flex items-center justify-between px-2 mb-2">
                     <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Folder Mandiri</p>
                     @if($canManageFiles)
-                        <button type="button" @click="showFolderModal = true" title="Buat folder baru"
+                        <button type="button" @click="showFolderModal = true" title="Create new folder"
                                 class="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-0.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                            <span>Baru</span>
+                            <span>New</span>
                         </button>
                     @endif
                 </div>
@@ -453,13 +453,13 @@
                     <span class="font-bold text-gray-900 dark:text-white" x-text="visibleCount + ' item'"></span>
                     <template x-if="sourceFilter !== 'all'">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium">
-                            <span x-text="sourceFilter === 'task' ? 'Lampiran Task' : 'Standalone'"></span>
+                            <span x-text="sourceFilter === 'task' ? 'Task Attachments' : 'Standalone'"></span>
                             <button type="button" @click="sourceFilter = 'all'" class="hover:text-red-500">&times;</button>
                         </span>
                     </template>
                     <template x-if="typeFilter !== 'all'">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium">
-                            <span x-text="typeFilter === 'link' ? 'Tautan' : 'Berkas'"></span>
+                            <span x-text="typeFilter === 'link' ? 'Links' : 'Files'"></span>
                             <button type="button" @click="typeFilter = 'all'" class="hover:text-red-500">&times;</button>
                         </span>
                     </template>
@@ -479,7 +479,7 @@
 
                 <template x-if="search || sourceFilter !== 'all' || typeFilter !== 'all' || activeFolder !== 'All' || taskFilter !== 'all'">
                     <button type="button" @click="resetFilters()" class="text-blue-600 dark:text-blue-400 hover:underline font-semibold">
-                        Reset Semua Filter
+                        Reset All Filters
                     </button>
                 </template>
             </div>
@@ -580,7 +580,7 @@
                                     <div class="mb-2">
                                         <button type="button"
                                                 @click.prevent.stop="openTaskModal({{ $item['task']['id'] }})"
-                                                title="Klik untuk membuka detail task #{{ $item['task']['id'] }}"
+                                                title="Click to open task details #{{ $item['task']['id'] }}"
                                                 class="w-full text-left inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 transition-colors border border-indigo-100 dark:border-indigo-800/50 group/task">
                                             <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ ($item['task']['status'] ?? '') === 'done' ? 'bg-emerald-500' : 'bg-indigo-500' }}"></span>
                                             <span class="font-bold shrink-0">#{{ $item['task']['id'] }}</span>
@@ -630,7 +630,7 @@
                             <div class="flex items-center gap-1">
                                 {{-- Copy link --}}
                                 <button type="button" @click="copyLink(@js($item['url']), @js($item['id']))"
-                                        title="Salin tautan"
+                                        title="Copy link"
                                         class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-700 transition-colors relative">
                                     <template x-if="copiedId === @js($item['id'])">
                                         <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -641,7 +641,7 @@
                                 </button>
 
                                 {{-- Open link / view file --}}
-                                <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" title="Buka di tab baru"
+                                <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" title="Open in new tab"
                                    class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-700 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                 </a>
@@ -649,7 +649,7 @@
                                 {{-- Open task detail modal if attached to task --}}
                                 @if($hasTask)
                                     <button type="button" @click.prevent.stop="openTaskModal({{ $item['task']['id'] }})"
-                                            title="Buka Modal Task #{{ $item['task']['id'] }}"
+                                            title="Open Task #{{ $item['task']['id'] }}"
                                             class="p-1.5 rounded-lg text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </button>
@@ -658,7 +658,7 @@
                                 {{-- Move Folder (Standalone Only) --}}
                                 @if(!empty($item['move_url']) && $canManageFiles)
                                     <button type="button" @click="moveItem = { action: @js($item['move_url']), name: @js($item['name']) }; moveFolder = @js($item['folder'])"
-                                            title="Pindahkan folder"
+                                            title="Move to folder"
                                             class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-white dark:hover:bg-gray-700 transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3l3 3-3 3M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
                                     </button>
@@ -667,9 +667,9 @@
                                 {{-- Delete --}}
                                 @if(!empty($item['can_delete']) && !empty($item['delete_url']))
                                     <form method="POST" action="{{ $item['delete_url'] }}"
-                                          onsubmit="return confirm('Hapus {{ $item['type'] === 'link' ? 'tautan' : 'berkas' }} &quot;{{ addslashes($item['name']) }}&quot;?')">
+                                          onsubmit="return confirm('Delete {{ $item['type'] === 'link' ? 'link' : 'file' }} &quot;{{ addslashes($item['name']) }}&quot;?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" title="Hapus"
+                                        <button type="submit" title="Delete"
                                                 class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
@@ -689,11 +689,11 @@
                     <table class="w-full text-left text-sm">
                         <thead class="bg-gray-50 dark:bg-gray-800/60 border-b border-gray-100 dark:border-gray-750 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                             <tr>
-                                <th class="px-4 py-3">Nama Berkas / Tautan</th>
+                                <th class="px-4 py-3">File / Link Name</th>
                                 <th class="px-4 py-3">Sumber & Task</th>
-                                <th class="px-4 py-3">Tipe / Ukuran</th>
-                                <th class="px-4 py-3">Pengunggah</th>
-                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Type / Size</th>
+                                <th class="px-4 py-3">Uploaded By</th>
+                                <th class="px-4 py-3">Date</th>
                                 <th class="px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -796,7 +796,7 @@
                                         <div class="flex items-center justify-end gap-1">
                                             {{-- Copy Link --}}
                                             <button type="button" @click="copyLink(@js($item['url']), @js($item['id']))"
-                                                    title="Salin tautan"
+                                                    title="Copy link"
                                                     class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-700">
                                                 <template x-if="copiedId === @js($item['id'])">
                                                     <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -807,7 +807,7 @@
                                             </button>
 
                                             {{-- Open Link --}}
-                                            <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" title="Buka"
+                                            <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" title="Open"
                                                class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-700">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                                             </a>
@@ -815,7 +815,7 @@
                                             {{-- Open Task Modal --}}
                                             @if($hasTask)
                                                 <button type="button" @click.prevent.stop="openTaskModal({{ $item['task']['id'] }})"
-                                                        title="Buka Task #{{ $item['task']['id'] }}"
+                                                        title="Open Task #{{ $item['task']['id'] }}"
                                                         class="p-1.5 rounded-lg text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                                 </button>
@@ -824,9 +824,9 @@
                                             {{-- Delete --}}
                                             @if(!empty($item['can_delete']) && !empty($item['delete_url']))
                                                 <form method="POST" action="{{ $item['delete_url'] }}"
-                                                      onsubmit="return confirm('Hapus {{ $item['name'] }}?')">
+                                                      onsubmit="return confirm('Delete {{ $item['name'] }}?')">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" title="Hapus"
+                                                    <button type="submit" title="Delete"
                                                             class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
                                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                                     </button>
@@ -847,9 +847,9 @@
                 <span class="w-16 h-16 mx-auto rounded-2xl bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-3">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                 </span>
-                <p class="text-base font-semibold text-gray-900 dark:text-white">Tidak ada berkas atau tautan yang cocok</p>
+                <p class="text-base font-semibold text-gray-900 dark:text-white">No matching files or links</p>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-sm mx-auto">
-                    Coba sesuaikan kata kunci pencarian, filter tipe, atau sumber file proyek Anda.
+                    Try adjusting your search keywords, type filter, or file source.
                 </p>
                 <div class="mt-4 flex items-center justify-center gap-2">
                     <button type="button" @click="resetFilters()"
@@ -859,7 +859,7 @@
                     @if($canManageFiles)
                         <button type="button" @click="showUploadModal = true"
                                 class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors">
-                            Upload File Baru
+                            Upload New File
                         </button>
                     @endif
                 </div>
@@ -890,8 +890,8 @@
             
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-bold text-gray-900 dark:text-white">Upload File ke Proyek</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Pilih berkas standalone atau tautkan ke task tertentu</p>
+                    <h3 class="text-base font-bold text-gray-900 dark:text-white">Upload Files to Project</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Upload standalone files or attach them to a specific task</p>
                 </div>
                 <button type="button" @click="showUploadModal = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -903,12 +903,12 @@
                 <button type="button" @click="uploadDestination = 'standalone'"
                         :class="uploadDestination === 'standalone' ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-2xs font-semibold' : 'text-gray-600 dark:text-gray-400 font-medium'"
                         class="flex-1 py-1.5 rounded-lg text-xs transition-all">
-                    File Proyek (Standalone)
+                    Project File (Standalone)
                 </button>
                 <button type="button" @click="uploadDestination = 'task'"
                         :class="uploadDestination === 'task' ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-semibold' : 'text-gray-600 dark:text-gray-400 font-medium'"
                         class="flex-1 py-1.5 rounded-lg text-xs transition-all">
-                    Lampiran Task Tertentu
+                    Specific Task Attachment
                 </button>
             </div>
 
@@ -921,8 +921,8 @@
                     <span class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
                     </span>
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Tarik & lepas berkas ke sini, atau <span class="text-blue-600 dark:text-blue-400">pilih dari komputer</span></span>
-                    <span class="text-xs text-gray-400">Bisa memilih banyak file sekaligus (Maks. 50 MB / file)</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Drag & drop files here, or <span class="text-blue-600 dark:text-blue-400">browse your computer</span></span>
+                    <span class="text-xs text-gray-400">You can select multiple files at once (max. 50 MB / file)</span>
                     <input type="file" name="files[]" multiple required x-ref="fileInput" @change="sync($event.target.files)" class="sr-only">
                 </label>
 
@@ -941,18 +941,18 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Folder Tujuan</label>
-                        <input type="text" name="folder" x-model="uploadFolder" placeholder="General atau Docs/Kontrak" list="pf-folder-list-modal"
+                        <input type="text" name="folder" x-model="uploadFolder" placeholder="General or Docs/Contracts" list="pf-folder-list-modal"
                                class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Deskripsi Berkas</label>
-                        <input type="text" name="description" placeholder="Opsional catatan"
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">File Description</label>
+                        <input type="text" name="description" placeholder="Optional notes"
                                class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-750">
-                    <button type="button" @click="showUploadModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Batal</button>
+                    <button type="button" @click="showUploadModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Cancel</button>
                     <button type="submit" :disabled="!picked.length"
                             class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                         Upload Standalone <span x-show="picked.length" x-text="'(' + picked.length + ')'"></span>
@@ -968,7 +968,7 @@
                 <input type="hidden" name="type" value="file">
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pilih Task Sasaran</label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Select Target Task</label>
                     <select x-model="selectedUploadTask" required
                             class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
                         @foreach($projectTasks as $pt)
@@ -978,14 +978,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pilih Berkas Lampiran Task</label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Select Task Attachment Files</label>
                     <input type="file" name="file" required
                            class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950/60 dark:file:text-indigo-300 hover:file:bg-indigo-100">
-                    <p class="text-[11px] text-gray-400 mt-1">Berkas akan langsung tercatat di task dan dapat dibuka lewat modal task.</p>
+                    <p class="text-[11px] text-gray-400 mt-1">Files are attached to the task right away and can be opened from the task modal.</p>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-750">
-                    <button type="button" @click="showUploadModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Batal</button>
+                    <button type="button" @click="showUploadModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Cancel</button>
                     <button type="submit"
                             class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition-colors">
                         Upload ke Task
@@ -1009,8 +1009,8 @@
         <div class="relative bg-white dark:bg-gray-850 rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4 border border-gray-100 dark:border-gray-750 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Tautan / Link Eksternal</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Tautkan Figma, GitHub repository, Google Docs, atau website proyek</p>
+                    <h3 class="text-base font-bold text-gray-900 dark:text-white">Add External Link</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Link a Figma file, GitHub repository, Google Doc, or project website</p>
                 </div>
                 <button type="button" @click="showLinkModal = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1022,12 +1022,12 @@
                 <button type="button" @click="linkDestination = 'standalone'"
                         :class="linkDestination === 'standalone' ? 'bg-white dark:bg-gray-700 text-violet-600 dark:text-violet-400 shadow-2xs font-semibold' : 'text-gray-600 dark:text-gray-400 font-medium'"
                         class="flex-1 py-1.5 rounded-lg text-xs transition-all">
-                    Link Proyek (Standalone)
+                    Project Link (Standalone)
                 </button>
                 <button type="button" @click="linkDestination = 'task'"
                         :class="linkDestination === 'task' ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-2xs font-semibold' : 'text-gray-600 dark:text-gray-400 font-medium'"
                         class="flex-1 py-1.5 rounded-lg text-xs transition-all">
-                    Lampiran Task Tertentu
+                    Specific Task Attachment
                 </button>
             </div>
 
@@ -1035,13 +1035,13 @@
             <form x-show="linkDestination === 'standalone'" method="POST" action="{{ route('project.files.link.store', $project) }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Judul / Nama Tautan <span class="text-red-500">*</span></label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Link Title / Name <span class="text-red-500">*</span></label>
                     <input type="text" name="title" required placeholder="Mis. Desain UI Figma, Repo GitHub Flovig, Dokumentasi API"
                            class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">URL / Alamat Tautan <span class="text-red-500">*</span></label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Link URL <span class="text-red-500">*</span></label>
                     <input type="url" name="url" required placeholder="https://..."
                            class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                 </div>
@@ -1053,17 +1053,17 @@
                                class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Deskripsi Singkat</label>
-                        <input type="text" name="description" placeholder="Opsional keterangan"
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Short Description</label>
+                        <input type="text" name="description" placeholder="Optional description"
                                class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                     </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-750">
-                    <button type="button" @click="showLinkModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Batal</button>
+                    <button type="button" @click="showLinkModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Cancel</button>
                     <button type="submit"
                             class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition-colors">
-                        Simpan Link Standalone
+                        Save Standalone Link
                     </button>
                 </div>
             </form>
@@ -1075,7 +1075,7 @@
                 <input type="hidden" name="type" value="link">
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pilih Task Sasaran</label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Select Target Task</label>
                     <select x-model="selectedLinkTask" required
                             class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
                         @foreach($projectTasks as $pt)
@@ -1085,19 +1085,19 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Judul Tautan / Display Name</label>
-                    <input type="text" name="display_name" placeholder="Mis. Wireframe Figma Task Ini"
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Link Title / Display Name</label>
+                    <input type="text" name="display_name" placeholder="e.g. Figma wireframe for this task"
                            class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">URL / Alamat Tautan <span class="text-red-500">*</span></label>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Link URL <span class="text-red-500">*</span></label>
                     <input type="url" name="url" required placeholder="https://..."
                            class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-gray-750">
-                    <button type="button" @click="showLinkModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Batal</button>
+                    <button type="button" @click="showLinkModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Cancel</button>
                     <button type="submit"
                             class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2 rounded-xl transition-colors">
                         Tautkan ke Task
@@ -1119,19 +1119,19 @@
               class="relative bg-white dark:bg-gray-850 rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4 border border-gray-100 dark:border-gray-750">
             @csrf
             <div>
-                <h3 class="text-base font-bold text-gray-900 dark:text-white">Buat Folder Proyek Baru</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Folder untuk merapikan berkas-berkas mandiri</p>
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">Create New Project Folder</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">A folder to organize standalone files</p>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Nama Folder</label>
+                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Folder Name</label>
                 <input type="text" name="name" x-model="newFolderName" required placeholder="Mis. Desain, Kontrak, dsb"
                        class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" @click="showFolderModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Batal</button>
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Buat Folder</button>
+                <button type="button" @click="showFolderModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Cancel</button>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Create Folder</button>
             </div>
         </form>
     </div>
@@ -1148,19 +1148,19 @@
               class="relative bg-white dark:bg-gray-850 rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4 border border-gray-100 dark:border-gray-750">
             @csrf @method('PATCH')
             <div>
-                <h3 class="text-base font-bold text-gray-900 dark:text-white">Pindahkan Berkas</h3>
+                <h3 class="text-base font-bold text-gray-900 dark:text-white">Move File</h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400 truncate" x-text="moveItem ? moveItem.name : ''"></p>
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Folder Tujuan</label>
-                <input type="text" name="folder" x-model="moveFolder" required list="pf-folder-list-modal" placeholder="General atau Docs/Kontrak"
+                <input type="text" name="folder" x-model="moveFolder" required list="pf-folder-list-modal" placeholder="General or Docs/Contracts"
                        class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" @click="moveItem = null" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Batal</button>
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Pindahkan</button>
+                <button type="button" @click="moveItem = null" class="px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800">Cancel</button>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Move</button>
             </div>
         </form>
     </div>

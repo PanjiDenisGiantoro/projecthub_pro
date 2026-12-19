@@ -150,7 +150,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">TOTAL ANGGOTA</span>
+                <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">TOTAL MEMBERS</span>
                 <span class="text-2xl font-bold text-gray-900 dark:text-white leading-none mt-1 block">{{ $members->count() }}</span>
             </div>
         </div>
@@ -178,7 +178,7 @@
             <div class="min-w-0 flex-1">
                 <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">PROJECT LEAD</span>
                 <span class="text-sm font-bold text-gray-900 dark:text-white leading-tight mt-1 block truncate" title="{{ $manager ? $manager->name : 'Unassigned' }}">
-                    {{ $manager ? $manager->name : 'Belum Ditentukan' }}
+                    {{ $manager ? $manager->name : 'Not Assigned Yet' }}
                 </span>
                 <span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium block truncate">Project Manager</span>
             </div>
@@ -192,9 +192,9 @@
                 </svg>
             </div>
             <div class="min-w-0 flex-1">
-                <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">KLIEN / STAKEHOLDER</span>
+                <span class="text-[11px] font-bold tracking-wider text-gray-400 uppercase block truncate">CLIENT / STAKEHOLDER</span>
                 <span class="text-sm font-bold text-gray-900 dark:text-white leading-tight mt-1 block truncate" title="{{ $client ? $client->name : 'Internal Team' }}">
-                    {{ $client ? $client->name : 'Proyek Internal' }}
+                    {{ $client ? $client->name : 'Internal Project' }}
                 </span>
                 <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block truncate">Client Stakeholder</span>
             </div>
@@ -214,12 +214,12 @@
                     </span>
                     <span>Team Members</span>
                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400"
-                          x-text="filteredMembers.length + ' Anggota'">
-                        {{ $members->count() }} Anggota
+                          x-text="filteredMembers.length + ' Members'">
+                        {{ $members->count() }} Members
                     </span>
                 </h2>
                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                    Daftar developer, manajer, dan pemangku kepentingan yang terlibat dalam proyek ini
+                    Developers, managers, and stakeholders involved in this project
                 </p>
             </div>
 
@@ -268,7 +268,7 @@
                     </svg>
                     <input type="text"
                            x-model="searchQuery"
-                           placeholder="Cari nama atau email anggota..."
+                           placeholder="Search member name or email..."
                            class="w-full pl-9.5 pr-4 py-2 bg-white dark:bg-gray-800 hover:bg-gray-50/80 dark:hover:bg-gray-750 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition shadow-2xs">
                 </div>
 
@@ -279,8 +279,8 @@
                         <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
-                        <span>Peran: <strong class="font-semibold text-gray-900 dark:text-white"
-                                            x-text="roleFilter === 'manager' ? 'Project Manager' : (roleFilter === 'member' ? 'Developer' : (roleFilter === 'client' ? 'Client' : (roleFilter === 'admin' ? 'Admin' : 'Semua Peran')))">Semua Peran</strong></span>
+                        <span>Role: <strong class="font-semibold text-gray-900 dark:text-white"
+                                            x-text="roleFilter === 'manager' ? 'Project Manager' : (roleFilter === 'member' ? 'Developer' : (roleFilter === 'client' ? 'Client' : (roleFilter === 'admin' ? 'Admin' : 'All Roles')))">All Roles</strong></span>
                         <svg class="w-3 h-3 text-gray-400 shrink-0 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
@@ -290,7 +290,7 @@
                         <button type="button" @click="roleFilter = ''; open = false"
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/60 transition cursor-pointer"
                                 :class="roleFilter === '' ? 'text-blue-600 dark:text-blue-400 font-bold bg-blue-50/70 dark:bg-blue-950/50' : 'text-gray-700 dark:text-gray-200'">
-                            <span>Semua Peran</span>
+                            <span>All Roles</span>
                             <svg x-show="roleFilter === ''" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m4.5 12.75 6 6 9-13.5" />
                             </svg>
@@ -369,11 +369,11 @@
                                 @if(!auth()->user()->hasRole('client'))
                                     <div class="shrink-0" x-show="!member.is_manager">
                                         <form method="POST" :action="member.remove_url"
-                                              :data-confirm-delete="member.name + ' dari tim proyek'"
-                                              data-confirm-label="Keluarkan Anggota">
+                                              :data-confirm-delete="member.name + ' from the project team'"
+                                              data-confirm-label="Remove Member">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" title="Keluarkan dari tim"
+                                            <button type="submit" title="Remove from team"
                                                     class="w-7 h-7 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition flex items-center justify-center opacity-60 group-hover:opacity-100 cursor-pointer">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
@@ -415,7 +415,7 @@
                             {{-- Task Progress Bar --}}
                             <div>
                                 <div class="flex items-center justify-between text-[11px] mb-1.5">
-                                    <span class="text-gray-500 dark:text-gray-400 font-medium">Tugas Selesai</span>
+                                    <span class="text-gray-500 dark:text-gray-400 font-medium">Tasks Done</span>
                                     <span class="font-bold text-gray-900 dark:text-white">
                                         <span x-text="member.done_tasks"></span> / <span x-text="member.total_tasks"></span>
                                         <span class="text-gray-400 font-normal" x-text="'(' + member.task_pct + '%)'"></span>
@@ -448,9 +448,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
                     </svg>
                 </div>
-                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">Tidak ada anggota yang cocok</h3>
+                <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-1">No matching members</h3>
                 <p class="text-xs text-gray-400 max-w-sm mx-auto mb-4">
-                    Coba ubah kata kunci pencarian atau reset filter peran di atas.
+                    Try a different search keyword or reset the role filter above.
                 </p>
                 <button type="button" @click="searchQuery = ''; roleFilter = ''"
                         class="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-semibold rounded-xl transition cursor-pointer">
@@ -464,11 +464,11 @@
             <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-800 text-left">
                 <thead class="bg-gray-50/70 dark:bg-gray-800/40 text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                     <tr>
-                        <th class="px-6 py-3.5">Anggota Tim</th>
-                        <th class="px-4 py-3.5">Peran / Jabatan</th>
-                        <th class="px-4 py-3.5">Progres Tugas</th>
-                        <th class="px-4 py-3.5">Tiket Ditugaskan</th>
-                        <th class="px-4 py-3.5">Tanggal Bergabung</th>
+                        <th class="px-6 py-3.5">Team Member</th>
+                        <th class="px-4 py-3.5">Role / Position</th>
+                        <th class="px-4 py-3.5">Task Progress</th>
+                        <th class="px-4 py-3.5">Assigned Tickets</th>
+                        <th class="px-4 py-3.5">Joined</th>
                         <th class="px-6 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -509,7 +509,7 @@
                             <td class="px-4 py-3.5 whitespace-nowrap">
                                 <div class="w-36">
                                     <div class="flex items-center justify-between text-[11px] mb-1">
-                                        <span class="text-gray-500 font-medium" x-text="member.done_tasks + ' / ' + member.total_tasks + ' Selesai'"></span>
+                                        <span class="text-gray-500 font-medium" x-text="member.done_tasks + ' / ' + member.total_tasks + ' Done'"></span>
                                         <span class="font-bold text-gray-900 dark:text-white" x-text="member.task_pct + '%'"></span>
                                     </div>
                                     <div class="w-full h-1.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
@@ -534,11 +534,11 @@
                                 @if(!auth()->user()->hasRole('client'))
                                     <template x-if="!member.is_manager">
                                         <form method="POST" :action="member.remove_url"
-                                              :data-confirm-delete="member.name + ' dari tim proyek'"
-                                              data-confirm-label="Keluarkan Anggota">
+                                              :data-confirm-delete="member.name + ' from the project team'"
+                                              data-confirm-label="Remove Member">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" title="Keluarkan dari tim"
+                                            <button type="submit" title="Remove from team"
                                                     class="inline-flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
@@ -576,8 +576,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-base font-bold text-gray-900 dark:text-white">Tambah Anggota ke Tim</h3>
-                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Pilih pengguna dari perusahaan untuk ditugaskan ke proyek ini</p>
+                            <h3 class="text-base font-bold text-gray-900 dark:text-white">Add Members to Team</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Select users from your company to assign to this project</p>
                         </div>
                     </div>
                     <button type="button" @click="showAddMemberModal = false"
@@ -602,21 +602,21 @@
                     {{-- Selected Chips --}}
                     <div>
                         <div class="flex items-center justify-between text-xs font-bold text-gray-700 dark:text-gray-300 mb-2">
-                            <span>Anggota Terpilih (<span x-text="selectedUserIds.length"></span>)</span>
+                            <span>Selected Members (<span x-text="selectedUserIds.length"></span>)</span>
                             <div class="flex items-center gap-2">
                                 <button type="button" @click="selectAllAvailable()" class="text-blue-600 hover:text-blue-700 text-[11px] font-semibold transition">
-                                    Pilih Semua
+                                    Select All
                                 </button>
                                 <span class="text-gray-300 dark:text-gray-700">|</span>
                                 <button type="button" @click="clearSelectedAvailable()" class="text-rose-600 hover:text-rose-700 text-[11px] font-semibold transition">
-                                    Batal Semua
+                                    Clear All
                                 </button>
                             </div>
                         </div>
 
                         <div class="min-h-[46px] p-2 rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex flex-wrap gap-1.5 items-center">
                             <template x-if="selectedUserIds.length === 0">
-                                <span class="text-xs text-gray-400 italic px-2">Belum ada anggota yang dipilih dari daftar di bawah.</span>
+                                <span class="text-xs text-gray-400 italic px-2">No members selected from the list below yet.</span>
                             </template>
                             <template x-for="u in selectedUserObjects" :key="u.id">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-medium text-xs">
@@ -641,7 +641,7 @@
                         <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                         </svg>
-                        <input type="text" x-model="addSearchQuery" placeholder="Cari nama, email, atau jabatan..."
+                        <input type="text" x-model="addSearchQuery" placeholder="Search name, email, or position..."
                                class="w-full pl-9.5 pr-4 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                     </div>
 
@@ -678,19 +678,19 @@
 
                         <template x-if="filteredAvailableUsers.length === 0">
                             <div class="px-4 py-8 text-center text-xs text-gray-400">
-                                <p class="font-medium">Tidak ada anggota perusahaan lain yang tersedia</p>
-                                <p class="text-[11px] mt-0.5">Semua pengguna aktif sudah bergabung dalam proyek ini.</p>
+                                <p class="font-medium">No other company members available</p>
+                                <p class="text-[11px] mt-0.5">All active users have already joined this project.</p>
                             </div>
                         </template>
                     </div>
 
                     {{-- Modal Footer Actions --}}
                     <div class="pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-3 shrink-0">
-                        <span class="text-xs text-gray-400" x-text="selectedUserIds.length + ' anggota terpilih'"></span>
+                        <span class="text-xs text-gray-400" x-text="selectedUserIds.length + ' members selected'"></span>
                         <div class="flex items-center gap-2">
                             <button type="button" @click="showAddMemberModal = false"
                                     class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer transition">
-                                Batal
+                                Cancel
                             </button>
                             <button type="submit" :disabled="selectedUserIds.length === 0 || submitting"
                                     class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition disabled:opacity-50 flex items-center gap-2 cursor-pointer">
@@ -698,7 +698,7 @@
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                <span x-text="submitting ? 'Menambahkan...' : 'Tambahkan ke Tim'">Tambahkan ke Tim</span>
+                                <span x-text="submitting ? 'Adding...' : 'Add to Team'">Add to Team</span>
                             </button>
                         </div>
                     </div>

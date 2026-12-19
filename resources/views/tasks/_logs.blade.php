@@ -1,17 +1,17 @@
 @php
     $fieldLabels = [
-        'title'             => 'Judul',
-        'description'       => 'Deskripsi',
-        'completion_notes'  => 'Deskripsi Penyelesaian',
+        'title'             => 'Title',
+        'description'       => 'Description',
+        'completion_notes'  => 'Completion Notes',
         'status'            => 'Status',
-        'priority'          => 'Prioritas',
+        'priority'          => 'Priority',
         'assigned_to'       => 'Assignee',
         'milestone_id'      => 'Milestone',
-        'board_column_id'   => 'Kolom Board',
+        'board_column_id'   => 'Board Column',
         'sprint_id'         => 'Sprint',
-        'start_date'        => 'Tanggal Mulai',
-        'due_date'          => 'Tenggat',
-        'estimated_hours'   => 'Estimasi Jam',
+        'start_date'        => 'Start Date',
+        'due_date'          => 'Due Date',
+        'estimated_hours'   => 'Estimated Hours',
         'story_points'      => 'Story Points',
     ];
     $statusLabels   = ['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'done' => 'Done'];
@@ -43,8 +43,8 @@
         if (in_array($field, ['start_date', 'due_date'], true)) {
             try { return \Carbon\Carbon::parse($val)->format('d M Y'); } catch (\Throwable) { return (string) $val; }
         }
-        if ($field === 'estimated_hours') return $val . ' jam';
-        if (is_bool($val)) return $val ? 'Ya' : 'Tidak';
+        if ($field === 'estimated_hours') return $val . ' hrs';
+        if (is_bool($val)) return $val ? 'Yes' : 'No';
         if (is_string($val) && mb_strlen($val) > 80) return mb_substr($val, 0, 80) . '…';
         return (string) $val;
     };
@@ -73,5 +73,5 @@
         </div>
     </div>
 @empty
-    <p class="px-4 py-6 text-center text-xs text-gray-400">Belum ada perubahan pada task ini.</p>
+    <p class="px-4 py-6 text-center text-xs text-gray-400">No changes to this task yet.</p>
 @endforelse

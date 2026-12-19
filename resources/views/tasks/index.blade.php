@@ -16,7 +16,7 @@
     <div class="py-4" x-data="{ showForm: false, view: 'list' }">
 
         <nav class="text-sm text-gray-500 mb-4 flex items-center gap-2">
-            <a href="{{ route('projects.index') }}" class="hover:text-blue-600">Proyek</a>
+            <a href="{{ route('projects.index') }}" class="hover:text-blue-600">Projects</a>
             <svg class="w-3.5 h-3.5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -32,7 +32,7 @@
             <form method="GET" class="flex gap-2 flex-1 flex-wrap">
                 <select name="status" onchange="this.form.submit()"
                     class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                    <option value="">Semua Status</option>
+                    <option value="">All Statuses</option>
                     @foreach(['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'done' => 'Done'] as $s => $sl)
                         <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ $sl }}</option>
                     @endforeach
@@ -70,7 +70,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    <span x-text="showForm ? 'Batal' : 'Tambah Task'"></span>
+                    <span x-text="showForm ? 'Cancel' : 'Add Task'"></span>
                 </button>
             @endif
         </div>
@@ -78,17 +78,17 @@
         {{-- Add Task Form --}}
         @if(!auth()->user()->hasRole('client'))
             <div x-show="showForm" x-cloak class="bg-white rounded-xl border border-blue-200 p-5 mb-5">
-                <h4 class="text-sm font-semibold text-gray-700 mb-4">Task Baru</h4>
+                <h4 class="text-sm font-semibold text-gray-700 mb-4">New Task</h4>
                 <form method="POST" action="{{ route('tasks.store', $project) }}" class="space-y-4">
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div class="sm:col-span-2 lg:col-span-2">
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Judul *</label>
-                            <input type="text" name="title" required placeholder="Judul task..."
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Title *</label>
+                            <input type="text" name="title" required placeholder="Task title..."
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Prioritas</label>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Priority</label>
                             <select name="priority"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 @foreach(['low' => 'Low', 'medium' => 'Medium', 'high' => 'High', 'urgent' => 'Urgent'] as $p => $pl)
@@ -100,7 +100,7 @@
                             <label class="block text-xs font-medium text-gray-600 mb-1">Assignee</label>
                             <select name="assigned_to"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">— Tidak ditugaskan —</option>
+                                <option value="">— Unassigned —</option>
                                 @foreach($developers as $dev)
                                     <option value="{{ $dev->id }}">{{ $dev->name }}</option>
                                 @endforeach
@@ -110,7 +110,7 @@
                             <label class="block text-xs font-medium text-gray-600 mb-1">Milestone</label>
                             <select name="milestone_id"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">— Tanpa milestone —</option>
+                                <option value="">— No milestone —</option>
                                 @foreach($milestones as $m)
                                     <option value="{{ $m->id }}">{{ $m->title }}</option>
                                 @endforeach
@@ -133,12 +133,12 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-600 mb-1">Deskripsi</label>
-                        <textarea name="description" rows="2" placeholder="Deskripsi task..."
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Description</label>
+                        <textarea name="description" rows="2" placeholder="Task description..."
                             class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
                     </div>
                     <button type="submit"
-                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors">Simpan
+                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors">Save
                         Task</button>
                 </form>
             </div>
@@ -192,7 +192,7 @@
                                         </svg>
                                         {{ $task->start_date?->format('d M') ?? '?' }} →
                                         {{ $task->due_date?->format('d M Y') ?? '?' }}
-                                        @if($task->durationDays()) · {{ $task->durationDays() }} hari @endif
+                                        @if($task->durationDays()) · {{ $task->durationDays() }} days @endif
                                     </span>
                                 @endif
                             </div>
@@ -208,20 +208,17 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
-                                        {{ abs($days) }}h lalu
+                                        {{ abs($days) }}d overdue
                                     </span>
                                 @elseif($days === 0)
                                     <span
-                                        class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-600">Hari
-                                        ini</span>
+                                        class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-600">Today</span>
                                 @elseif($days <= 3)
                                     <span
-                                        class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-600">{{ $days }}h
-                                        lagi</span>
+                                        class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-600">{{ $days }}d left</span>
                                 @else
                                     <span
-                                        class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">{{ $days }}h
-                                        lagi</span>
+                                        class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">{{ $days }}d left</span>
                                 @endif
                             @endif
 
@@ -270,7 +267,7 @@
                 </div>
             @empty
                 <div class="bg-white rounded-xl border border-gray-200 px-4 py-10 text-center text-gray-400">
-                    Belum ada task di proyek ini.
+                    No tasks in this project yet.
                 </div>
             @endforelse
 
@@ -354,7 +351,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M12 4v16m8-8H4" />
                                         </svg>
-                                        Tambah Task
+                                        Add Task
                                     </button>
                                 </template>
 
@@ -364,17 +361,17 @@
                                         <textarea x-ref="inlineInput" x-model="taskTitle"
                                             @keydown.enter.prevent="submitInlineTask({{ $col->id }})"
                                             @keydown.escape="adding = false; taskTitle = ''" rows="2"
-                                            placeholder="Tulis judul task dan tekan Enter..."
+                                            placeholder="Type a task title and press Enter..."
                                             class="w-full text-xs p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
                                         <div class="flex items-center justify-end gap-1.5">
                                             <button type="button" @click="adding = false; taskTitle = ''"
                                                 class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-700">
-                                                Batal
+                                                Cancel
                                             </button>
                                             <button type="button" @click="submitInlineTask({{ $col->id }})"
                                                 :disabled="isSubmitting || !taskTitle.trim()"
                                                 class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs disabled:opacity-50">
-                                                Tambah
+                                                Add
                                             </button>
                                         </div>
                                     </div>
@@ -384,7 +381,7 @@
                     </div>
                 @empty
                     <div class="col-span-full text-center text-sm text-gray-400 py-16 w-full">
-                        Proyek ini belum memiliki kolom board.
+                        This project has no board columns yet.
                     </div>
                 @endforelse
             </div>
@@ -411,14 +408,14 @@
                     const previousValue = select.dataset.prev || Array.from(select.options).find(o => o.defaultSelected)?.value || 'todo';
 
                     Swal.fire({
-                        title: 'Tandai selesai?',
+                        title: 'Mark as done?',
                         input: 'textarea',
-                        inputLabel: 'Deskripsi penyelesaian',
-                        inputPlaceholder: 'Deskripsikan apa yang sudah dikerjakan, hambatan, atau catatan penting...',
-                        inputValidator: (value) => !value ? 'Deskripsi penyelesaian wajib diisi.' : undefined,
+                        inputLabel: 'Completion notes',
+                        inputPlaceholder: 'Describe what was done, any blockers, or important notes...',
+                        inputValidator: (value) => !value ? 'Completion notes are required.' : undefined,
                         showCancelButton: true,
-                        confirmButtonText: 'Simpan',
-                        cancelButtonText: 'Batal',
+                        confirmButtonText: 'Save',
+                        cancelButtonText: 'Cancel',
                         confirmButtonColor: '#2563eb',
                     }).then((result) => {
                         if (result.isConfirmed) {

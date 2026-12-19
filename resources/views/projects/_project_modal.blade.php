@@ -49,7 +49,7 @@
                                 <h3 class="text-base font-bold text-gray-900 dark:text-white leading-tight"
                                     x-text="mode === 'create' ? 'Create New Project' : 'Edit Project'"></h3>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"
-                                    x-text="mode === 'create' ? 'Tambahkan proyek baru dan tentukan tim pelaksananya' : 'Perbarui data dan preferensi proyek'">
+                                    x-text="mode === 'create' ? 'Add a new project and choose the team that will deliver it' : 'Update the project details and preferences'">
                                 </p>
                             </div>
                         </div>
@@ -96,17 +96,17 @@
                                     Project Name <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text" name="name" x-model="formData.name" required maxlength="255"
-                                    placeholder="Misal: Redesign Website & Mobile App"
+                                    placeholder="e.g. Website & Mobile App Redesign"
                                     class="w-full text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                             </div>
 
                             {{-- Description --}}
                             <div>
                                 <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                                    Deskripsi Proyek
+                                    Project Description
                                 </label>
                                 <textarea name="description" x-model="formData.description" rows="3"
-                                    placeholder="Tuliskan gambaran ringkas tentang tujuan dan ruang lingkup proyek..."
+                                    placeholder="Write a short overview of the project's goals and scope..."
                                     class="w-full text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none transition"></textarea>
                             </div>
 
@@ -135,13 +135,13 @@
                                         <div x-show="open" @click.outside="open = false; search = ''" x-cloak
                                              class="absolute left-0 top-full mt-1.5 w-full bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-gray-100 dark:border-slate-700 py-1.5 z-50 max-h-56 overflow-y-auto space-y-0.5">
                                             <div class="p-1.5 border-b border-gray-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800">
-                                                <input type="text" x-model="search" placeholder="Cari client..."
+                                                <input type="text" x-model="search" placeholder="Search client..."
                                                        class="w-full px-2.5 py-1 text-xs border border-gray-200 dark:border-slate-700 dark:bg-slate-900 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500">
                                             </div>
                                             <button type="button" @click="formData.client_id = ''; open = false"
                                                     class="w-full text-left px-3 py-1.5 text-xs flex items-center justify-between rounded-lg transition hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                                                     :class="!formData.client_id ? 'bg-blue-50/70 text-blue-600 font-bold' : 'text-slate-600 dark:text-slate-300'">
-                                                <span>-- Tanpa Klien (Internal) --</span>
+                                                <span>-- No Client (Internal) --</span>
                                                 <svg x-show="!formData.client_id" class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                             </button>
                                             <template x-for="c in clientsList.filter(item => !search || item.name.toLowerCase().includes(search.toLowerCase()))" :key="c.id">
@@ -186,13 +186,13 @@
                                         <div x-show="open" @click.outside="open = false; search = ''" x-cloak
                                              class="absolute left-0 top-full mt-1.5 w-full bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-gray-100 dark:border-slate-700 py-1.5 z-50 max-h-56 overflow-y-auto space-y-0.5">
                                             <div class="p-1.5 border-b border-gray-100 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-800">
-                                                <input type="text" x-model="search" placeholder="Cari project lead..."
+                                                <input type="text" x-model="search" placeholder="Search project lead..."
                                                        class="w-full px-2.5 py-1 text-xs border border-gray-200 dark:border-slate-700 dark:bg-slate-900 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500">
                                             </div>
                                             <button type="button" @click="formData.manager_id = ''; open = false"
                                                     class="w-full text-left px-3 py-1.5 text-xs flex items-center justify-between rounded-lg transition hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                                                     :class="!formData.manager_id ? 'bg-blue-50/70 text-blue-600 font-bold' : 'text-slate-600 dark:text-slate-300'">
-                                                <span>-- Pilih Project Lead --</span>
+                                                <span>-- Select Project Lead --</span>
                                                 <svg x-show="!formData.manager_id" class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                             </button>
                                             <template x-for="m in managersList.filter(item => !search || item.name.toLowerCase().includes(search.toLowerCase()))" :key="m.id">
@@ -217,15 +217,15 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label
-                                        class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Tanggal
-                                        Mulai</label>
+                                        class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Start
+                                        Date</label>
                                     <input type="date" name="start_date" x-model="formData.start_date"
                                         class="w-full text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
                                 <div>
                                     <label
-                                        class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Tanggal
-                                        Selesai (Deadline)</label>
+                                        class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">End Date
+                                        (Deadline)</label>
                                     <input type="date" name="end_date" x-model="formData.end_date"
                                         class="w-full text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
@@ -285,7 +285,7 @@
                             <div class="pt-1">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                                        Foto / Logo Proyek
+                                        Project Photo / Logo
                                     </label>
                                     <span class="text-[11px] text-gray-400">Maks. 4 file &middot; JPG, PNG, WEBP</span>
                                 </div>
@@ -298,14 +298,14 @@
                                             :class="img.removed ? 'border-red-400 opacity-40 grayscale' : 'border-gray-200 dark:border-slate-700'">
                                             <img :src="img.url" class="w-full h-full object-cover">
                                             <button type="button" @click="img.removed = !img.removed"
-                                                :title="img.removed ? 'Batal Hapus' : 'Hapus Foto'"
+                                                :title="img.removed ? 'Undo Delete' : 'Delete Photo'"
                                                 class="absolute top-1 right-1 w-6 h-6 rounded-full text-white text-xs flex items-center justify-center transition shadow-sm"
                                                 :class="img.removed ? 'bg-blue-600' : 'bg-red-600/90 hover:bg-red-600'">
                                                 <span x-show="!img.removed">&times;</span>
                                                 <span x-show="img.removed" x-cloak>&#8635;</span>
                                             </button>
                                             <span x-show="img.removed" x-cloak
-                                                class="absolute bottom-1 left-1 right-1 text-[9px] bg-red-600 text-white text-center font-bold rounded py-0.5">Dihapus</span>
+                                                class="absolute bottom-1 left-1 right-1 text-[9px] bg-red-600 text-white text-center font-bold rounded py-0.5">Deleted</span>
                                         </div>
                                     </template>
 
@@ -314,12 +314,12 @@
                                         <div
                                             class="relative w-20 h-20 rounded-xl overflow-hidden border border-blue-300 ring-2 ring-blue-500/20 group">
                                             <img :src="preview" class="w-full h-full object-cover">
-                                            <button type="button" @click="removeNewFile(idx)" title="Hapus"
+                                            <button type="button" @click="removeNewFile(idx)" title="Delete"
                                                 class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 hover:bg-black text-white text-xs flex items-center justify-center transition">
                                                 &times;
                                             </button>
                                             <span
-                                                class="absolute bottom-1 left-1 right-1 text-[9px] bg-blue-600 text-white text-center font-bold rounded py-0.5">Baru</span>
+                                                class="absolute bottom-1 left-1 right-1 text-[9px] bg-blue-600 text-white text-center font-bold rounded py-0.5">New</span>
                                         </div>
                                     </template>
 
@@ -331,7 +331,7 @@
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                                         </svg>
-                                        <span class="text-[11px] font-medium">Unggah</span>
+                                        <span class="text-[11px] font-medium">Upload</span>
                                     </button>
                                 </div>
 
@@ -349,7 +349,7 @@
                             class="px-6 py-4 bg-gray-50/80 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3 shrink-0">
                             <button type="button" @click="closeModal()"
                                 class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-slate-700 rounded-xl transition cursor-pointer">
-                                Batal
+                                Cancel
                             </button>
                             <button type="submit" :disabled="submitting"
                                 class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-sm hover:shadow disabled:opacity-50 cursor-pointer">
@@ -360,7 +360,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
                                 </svg>
                                 <span
-                                    x-text="mode === 'create' ? (submitting ? 'Menyimpan...' : 'Simpan Proyek') : (submitting ? 'Memperbarui...' : 'Simpan Perubahan')"></span>
+                                    x-text="mode === 'create' ? (submitting ? 'Saving...' : 'Save Project') : (submitting ? 'Updating...' : 'Save Changes')"></span>
                             </button>
                         </div>
                     </form>
@@ -393,23 +393,23 @@
             clientsList: @json($clients ?? []),
             managersList: @json($managers ?? []),
             statusOptions: [
-                { value: 'draft', label: 'Draft', dot: 'bg-slate-400', desc: 'Perencanaan awal' },
-                { value: 'active', label: 'Active', dot: 'bg-emerald-500', desc: 'Sedang berjalan' },
-                { value: 'on_hold', label: 'On Hold', dot: 'bg-purple-500', desc: 'Tertunda sementara' },
-                { value: 'completed', label: 'Completed', dot: 'bg-blue-600', desc: 'Telah selesai' },
-                { value: 'cancelled', label: 'Cancelled', dot: 'bg-rose-500', desc: 'Dibatalkan' },
+                { value: 'draft', label: 'Draft', dot: 'bg-slate-400', desc: 'Early planning' },
+                { value: 'active', label: 'Active', dot: 'bg-emerald-500', desc: 'In progress' },
+                { value: 'on_hold', label: 'On Hold', dot: 'bg-purple-500', desc: 'Temporarily paused' },
+                { value: 'completed', label: 'Completed', dot: 'bg-blue-600', desc: 'Finished' },
+                { value: 'cancelled', label: 'Cancelled', dot: 'bg-rose-500', desc: 'Cancelled' },
             ],
 
             getClientName() {
-                if (!this.formData.client_id) return 'Pilih Klien';
+                if (!this.formData.client_id) return 'Select Client';
                 const found = this.clientsList.find(c => String(c.id) === String(this.formData.client_id));
-                return found ? found.name : 'Pilih Klien';
+                return found ? found.name : 'Select Client';
             },
 
             getManagerName() {
-                if (!this.formData.manager_id) return 'Pilih Project Lead';
+                if (!this.formData.manager_id) return 'Select Project Lead';
                 const found = this.managersList.find(m => String(m.id) === String(this.formData.manager_id));
-                return found ? found.name : 'Pilih Project Lead';
+                return found ? found.name : 'Select Project Lead';
             },
 
             getStatusObj() {
@@ -520,7 +520,7 @@
                 const remainingAllowed = Math.max(0, 4 - activeExisting - this.newFiles.length);
 
                 if (selected.length > remainingAllowed) {
-                    this.imageError = 'Maksimal total 4 foto atau logo untuk setiap proyek.';
+                    this.imageError = 'A project can have at most 4 photos or logos in total.';
                 } else {
                     this.imageError = '';
                 }
