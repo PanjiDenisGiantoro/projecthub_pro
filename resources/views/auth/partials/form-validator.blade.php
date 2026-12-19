@@ -3,7 +3,7 @@
 
     Pakai:
       <form novalidate data-fv ...>
-        <input name="email" type="email" required data-fv-label="Email" data-fv-hint="Dipakai untuk login.">
+        <input name="email" type="email" required data-fv-label="Email">
         <p class="fv-error" data-fv-error="email">@error('email'){{ $message }}@enderror</p>
       </form>
       @include('auth.partials.form-validator')
@@ -12,8 +12,8 @@
     (harus sama dengan input lain), data-fv-strong (aturan Password::defaults()). Grup checkbox wajib
     pakai <div data-fv-group="modules[]" data-fv-label="..."> di sekeliling checkbox-nya.
 
-    Pesan error tampil di bawah input + outline merah; data-fv-hint (keterangan pengisian) hanya ikut
-    muncul saat field tidak valid. Server tetap memvalidasi ulang; error dari server dirender di
+    Pesan error tampil di bawah input + outline merah, hanya saat field tidak valid. Keterangan
+    pengisian ditulis permanen di view sebagai <p class="fv-hint"> setelah elemen data-fv-error. Server tetap memvalidasi ulang; error dari server dirender di
     elemen data-fv-error yang sama, jadi tampilannya identik.
 --}}
 <style>
@@ -22,7 +22,8 @@
     .fv-group-invalid { border-radius: .75rem; box-shadow: 0 0 0 1px #f87171; }
     .fv-error { margin-top: .25rem; font-size: .75rem; line-height: 1rem; color: #dc2626; }
     .fv-error:empty { display: none; }
-    .fv-error .fv-hint { display: block; color: #6b7280; margin-top: .125rem; }
+    .fv-hint { margin-top: .25rem; font-size: .75rem; line-height: 1rem; color: #6b7280; }
+    .fv-error:not(:empty) + .fv-hint { margin-top: .125rem; }
 </style>
 <script>
 (function () {
@@ -65,12 +66,6 @@
         el.setAttribute('aria-invalid', message ? 'true' : 'false');
         if (!box) return;
         box.textContent = message;
-        if (message && el.dataset.fvHint) {
-            const hint = document.createElement('span');
-            hint.className = 'fv-hint';
-            hint.textContent = el.dataset.fvHint;
-            box.appendChild(hint);
-        }
     }
 
     function checkGroup(form, group) {

@@ -119,6 +119,7 @@
                 @endforeach
             </div>
 
+            @include('billing._range-style')
             {{-- ── Paket Custom: atur sendiri user, storage & project, harga dihitung & langsung bayar ── --}}
             @if($customData)
             <div class="mt-4 rounded-2xl border-2 bg-white px-6 py-5 transition-colors"
@@ -145,7 +146,7 @@
                                 <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="customUsers.toLocaleString('id-ID') + ' user'"></span>
                             </div>
                             <input type="range" :value="customUsers" @input="selectCustom(); setUsers($event.target.value)"
-                                   :min="tiers.custom.min" :max="tiers.custom.max" step="1" class="w-full mt-3 accent-blue-600">
+                                   :min="tiers.custom.min" :max="tiers.custom.max" step="1" class="range-slider mt-4 mb-2" :style="`--p:${((tiers.custom.max) - (tiers.custom.min)) > 0 ? ((customUsers) - (tiers.custom.min)) / ((tiers.custom.max) - (tiers.custom.min)) * 100 : 0}%`">
                             <div class="flex justify-between text-[11px] text-slate-400"><span x-text="tiers.custom.min"></span><span x-text="tiers.custom.max"></span></div>
                         </div>
                         <div class="rounded-xl border border-slate-200 bg-white p-4">
@@ -153,7 +154,7 @@
                                 <span class="font-semibold text-slate-600 uppercase tracking-wide">Storage</span>
                                 <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="fmtGb(customStorageGb)"></span>
                             </div>
-                            <input type="range" x-model.number="custom.storageIdx" min="0" :max="custom.storage_steps.length - 1" step="1" class="w-full mt-3 accent-blue-600">
+                            <input type="range" x-model.number="custom.storageIdx" min="0" :max="custom.storage_steps.length - 1" step="1" class="range-slider mt-4 mb-2" :style="`--p:${((custom.storage_steps.length - 1) - (0)) > 0 ? ((custom.storageIdx) - (0)) / ((custom.storage_steps.length - 1) - (0)) * 100 : 0}%`">
                             <div class="flex justify-between text-[11px] text-slate-400">
                                 <span x-text="fmtGb(custom.storage_steps[0]) + ' (termasuk)'"></span>
                                 <span x-text="fmtGb(custom.storage_steps[custom.storage_steps.length - 1])"></span>
@@ -165,7 +166,7 @@
                                 <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="custom.unlimited ? 'Unlimited' : custom.projects + ' project'"></span>
                             </div>
                             <input type="range" x-model.number="custom.projects" :min="custom.included_projects" :max="custom.max_projects" step="1"
-                                   :disabled="custom.unlimited" class="w-full mt-3 accent-blue-600" :class="custom.unlimited ? 'opacity-40' : ''">
+                                   :disabled="custom.unlimited" class="range-slider mt-4 mb-2" :class="custom.unlimited ? 'opacity-40' : ''" :style="`--p:${((custom.max_projects) - (custom.included_projects)) > 0 ? ((custom.unlimited ? custom.max_projects : custom.projects) - (custom.included_projects)) / ((custom.max_projects) - (custom.included_projects)) * 100 : 0}%`">
                             <div class="flex justify-between items-center text-[11px] text-slate-400">
                                 <span x-text="custom.included_projects + ' (termasuk)'"></span>
                                 <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer">
@@ -174,12 +175,31 @@
                             </div>
                         </div>
                     </div>
-                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
-                        <span>
-                            Tambahan: storage <span class="font-semibold" x-text="rp(customAddon.storage)"></span>
-                            · project <span class="font-semibold" x-text="rp(customAddon.projects)"></span> / bulan
-                        </span>
-                        <span class="font-semibold text-slate-900" x-text="'± ' + rp(customMonthly) + ' / bulan (sebelum PPN & promo)'"></span>
+                    {{-- Estimasi bulanan (sama dengan /billing/renew) --}}
+                    <div class="mt-5 grid grid-cols-1 lg:grid-cols-5 gap-5 items-end">
+                        <div class="lg:col-span-3 rounded-xl bg-slate-50 border border-slate-100 p-4 text-sm space-y-1.5">
+                            <p class="text-xs font-medium text-slate-500 mb-1">Estimasi bulanan</p>
+                            <div class="flex justify-between gap-3 text-slate-500">
+                                <span x-text="rp(custom.price) + ' × ' + customUsers + ' user'"></span>
+                                <span class="text-slate-800 whitespace-nowrap" x-text="rp(custom.price * customUsers)"></span>
+                            </div>
+                            <div class="flex justify-between gap-3 text-slate-500">
+                                <span>Tambahan storage & project</span>
+                                <span class="text-slate-800 whitespace-nowrap" x-text="rp(customAddon.monthly)"></span>
+                            </div>
+                            <div class="flex justify-between text-slate-500" x-show="ppnRate > 0">
+                                <span x-text="'PPN ' + ppnRate + '%'"></span>
+                                <span class="text-slate-800" x-text="rp(Math.round(customMonthly * ppnRate / 100))"></span>
+                            </div>
+                            <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-2 mt-1 text-base">
+                                <span>Total / bulan</span>
+                                <span x-text="rp(customMonthly + Math.round(customMonthly * ppnRate / 100))"></span>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Tahunan & promo dihitung di Ringkasan. Biaya layanan dipilih di halaman pembayaran.</p>
+                        </div>
+                        @if($customTemplate->extraFeatures()->isNotEmpty())
+                            <p class="lg:col-span-2 text-sm text-slate-500">Termasuk {{ $customTemplate->extraFeaturesSentence() }}.</p>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -203,26 +223,29 @@
                     <div>
                         <label for="name" class="block text-sm font-semibold text-slate-800 mb-1.5">Nama lengkap</label>
                         <input type="text" id="name" name="name" value="{{ old('name', $prefillName) }}" required autofocus autocomplete="name"
-                               data-fv-label="Nama lengkap" data-fv-hint="Nama Anda sebagai admin perusahaan, tampil di profil & aktivitas tim."
+                               data-fv-label="Nama lengkap"
                                placeholder="Budi Santoso" class="{{ $inputCls }} @error('name') fv-invalid @enderror">
                         <p class="fv-error" data-fv-error="name">@error('name'){{ $message }}@enderror</p>
+                        <p class="fv-hint">Nama Anda sebagai admin perusahaan, tampil di profil & aktivitas tim.</p>
                     </div>
 
                     <div>
                         <label for="email" class="block text-sm font-semibold text-slate-800 mb-1.5">Email kerja</label>
                         <input type="email" id="email" name="email" value="{{ old('email', $prefillEmail) }}" required autocomplete="email"
-                               data-fv-label="Email kerja" data-fv-hint="Dipakai untuk login, verifikasi akun, dan menerima tagihan."
+                               data-fv-label="Email kerja"
                                placeholder="budi@perusahaan.com" class="{{ $inputCls }} @error('email') fv-invalid @enderror">
                         <p class="fv-error" data-fv-error="email">@error('email'){{ $message }}@enderror</p>
+                        <p class="fv-hint">Dipakai untuk login, verifikasi akun, dan menerima tagihan.</p>
                     </div>
                 </div>
 
                 <div>
                     <label for="company_name" class="block text-sm font-semibold text-slate-800 mb-1.5">Nama perusahaan</label>
                     <input type="text" id="company_name" name="company_name" value="{{ old('company_name') }}" required autocomplete="organization"
-                           data-fv-label="Nama perusahaan" data-fv-hint="Nama organisasi Anda di Flovig. Harus unik, belum pernah didaftarkan."
+                           data-fv-label="Nama perusahaan"
                            placeholder="PT Maju Bersama" class="{{ $inputCls }} @error('company_name') fv-invalid @enderror">
                     <p class="fv-error" data-fv-error="company_name">@error('company_name'){{ $message }}@enderror</p>
+                    <p class="fv-hint">Nama organisasi Anda di Flovig. Harus unik, belum pernah didaftarkan.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -230,7 +253,7 @@
                         <label for="password" class="block text-sm font-semibold text-slate-800 mb-1.5">Password</label>
                         <div class="relative">
                             <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required minlength="8" autocomplete="new-password"
-                                   data-fv-label="Password" data-fv-strong data-fv-hint="Minimal 8 karakter, kombinasi huruf besar, huruf kecil, angka, dan simbol."
+                                   data-fv-label="Password" data-fv-strong
                                    placeholder="Minimal 8 karakter" class="{{ $inputCls }} pr-11 @error('password') fv-invalid @enderror">
                             <button type="button" @click="showPassword = !showPassword" tabindex="-1"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -251,7 +274,7 @@
                         <label for="password_confirmation" class="block text-sm font-semibold text-slate-800 mb-1.5">Konfirmasi password</label>
                         <div class="relative">
                             <input :type="showPasswordConfirmation ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required autocomplete="new-password"
-                                   data-fv-label="Konfirmasi password" data-fv-match="password" data-fv-hint="Ketik ulang password yang sama persis dengan kolom Password."
+                                   data-fv-label="Konfirmasi password" data-fv-match="password"
                                    placeholder="Ulangi password" class="{{ $inputCls }} pr-11">
                             <button type="button" @click="showPasswordConfirmation = !showPasswordConfirmation" tabindex="-1"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
@@ -265,6 +288,7 @@
                             </button>
                         </div>
                         <p class="fv-error" data-fv-error="password_confirmation">@error('password_confirmation'){{ $message }}@enderror</p>
+                        <p class="fv-hint">Ketik ulang password yang sama persis dengan kolom Password.</p>
                     </div>
                 </div>
 

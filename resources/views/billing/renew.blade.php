@@ -117,6 +117,9 @@
                            x-text="cycle === 'yearly' ? 'Hemat {{ $package->yearlySavingPercent() }}% dibanding bulanan · ditagih tahunan' : 'Atau hemat {{ $package->yearlySavingPercent() }}% dengan paket tahunan'">
                             Atau hemat {{ $package->yearlySavingPercent() }}% dengan paket tahunan
                         </p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            Tahunan {{ $package::rupiah($package->pricePerUser('yearly') * 12) }} / user / tahun
+                        </p>
                     @endif
                 </div>
 
@@ -135,6 +138,7 @@
                                 'priceLabel' => $package::rupiah($quote['price_per_user']) . ' × ' . $quote['users'] . ' user' . ($cycleKey === 'yearly' ? ' × 12 bln' : ''),
                                 'promoLabel' => $quote['promo']?->name,
                             ])
+                            <p class="text-[11px] text-slate-400 mt-1.5">+ biaya layanan sesuai metode bayar</p>
                         </div>
                     @endforeach
                 @endif
@@ -152,6 +156,7 @@
         @endforelse
     </div>
 
+    @include('billing._range-style')
     {{-- ── Paket Custom: atur user, storage & project sendiri → checkout DOKU ── --}}
     @if($customData && $registrant)
     @php
@@ -191,7 +196,7 @@
                     <span class="font-semibold text-slate-600 uppercase tracking-wide">User</span>
                     <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="Number(users).toLocaleString('id-ID') + ' user'"></span>
                 </div>
-                <input type="range" x-model.number="users" :min="c.min" :max="c.max" step="1" class="w-full mt-3 accent-blue-600">
+                <input type="range" x-model.number="users" :min="c.min" :max="c.max" step="1" class="range-slider mt-4 mb-2" :style="`--p:${((c.max) - (c.min)) > 0 ? ((users) - (c.min)) / ((c.max) - (c.min)) * 100 : 0}%`">
                 <div class="flex justify-between text-[11px] text-slate-400"><span x-text="c.min"></span><span x-text="c.max"></span></div>
             </div>
             <div class="rounded-xl border border-slate-200 p-4">
@@ -199,7 +204,7 @@
                     <span class="font-semibold text-slate-600 uppercase tracking-wide">Storage</span>
                     <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="fmtGb(storageGb)"></span>
                 </div>
-                <input type="range" x-model.number="storageIdx" min="0" :max="c.storage_steps.length - 1" step="1" class="w-full mt-3 accent-blue-600">
+                <input type="range" x-model.number="storageIdx" min="0" :max="c.storage_steps.length - 1" step="1" class="range-slider mt-4 mb-2" :style="`--p:${((c.storage_steps.length - 1) - (0)) > 0 ? ((storageIdx) - (0)) / ((c.storage_steps.length - 1) - (0)) * 100 : 0}%`">
                 <div class="flex justify-between text-[11px] text-slate-400">
                     <span x-text="fmtGb(c.storage_steps[0]) + ' (termasuk)'"></span>
                     <span x-text="fmtGb(c.storage_steps[c.storage_steps.length - 1])"></span>
@@ -211,7 +216,7 @@
                     <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="unlimited ? 'Unlimited' : projects + ' project'"></span>
                 </div>
                 <input type="range" x-model.number="projects" :min="c.included_projects" :max="c.max_projects" step="1" :disabled="unlimited"
-                       class="w-full mt-3 accent-blue-600" :class="unlimited ? 'opacity-40' : ''">
+                       class="range-slider mt-4 mb-2" :class="unlimited ? 'opacity-40' : ''" :style="`--p:${((c.max_projects) - (c.included_projects)) > 0 ? ((unlimited ? c.max_projects : projects) - (c.included_projects)) / ((c.max_projects) - (c.included_projects)) * 100 : 0}%`">
                 <div class="flex justify-between items-center text-[11px] text-slate-400">
                     <span x-text="c.included_projects + ' (termasuk)'"></span>
                     <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer">
