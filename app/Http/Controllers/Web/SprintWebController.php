@@ -47,19 +47,42 @@ class SprintWebController extends Controller
             }
         };
 
-        $query = Sprint::with(['project', 'milestone', 'creator'])
+        // Filter status memakai grup yang sama dengan tab Sprint di project.
+        $statusGroups = [
+            'planning'  => ['planned', 'planning', 'not_started'],
+            'active'    => ['active', 'in_progress'],
+            'completed' => ['completed'],
+            'at_risk'   => ['at_risk'],
+        ];
+
+        // Tampilan sama dengan tab Sprint di project (kartu + roadmap, tabel yang bisa di-expand ke task).
+        $sprints = Sprint::with([
+                'project:id,name,slug',
+                'milestone:id,title',
+                'lead:id,name,avatar',
+                'tasks' => fn ($q) => $q->select(['id', 'sprint_id', 'project_id', 'title', 'status', 'priority', 'due_date', 'assigned_to', 'board_column_id'])
+                    ->with(['assignee:id,name,avatar', 'boardColumn:id,name,is_done']),
+            ])
             ->tap($companyScope)
             ->tap($clientScope)
             ->when($request->created_by, fn ($q) => $q->where('created_by', $request->created_by))
-            ->when($request->status, fn ($q) => $q->where('status', $request->status));
+            ->when(isset($statusGroups[$request->status]), fn ($q) => $q->whereIn('status', $statusGroups[$request->status]))
+            ->when($request->priority, fn ($q) => $q->where('priority', $request->priority))
+            ->when($request->project, fn ($q) => $q->whereHas('project', fn ($p) => $p->where('slug', $request->project)))
+            ->orderByDesc('start_date')
+            ->limit(200)
+            ->get();
+        $sprintsTruncated = $sprints->count() >= 200;
 
-        $sprints = $query->orderByDesc('start_date')->paginate($this->perPage($request))->withQueryString();
+        $projects = Project::orderBy('name')
+            ->when($authUser->hasRole('client'), fn ($q) => $q->where('client_id', $authUser->id))
+            ->get(['id', 'name', 'slug']);
 
         // Pembuat sprint (filter "Dibuat Oleh")
         $creators = User::whereIn('id', Sprint::tap($companyScope)->tap($clientScope)->whereNotNull('created_by')->select('created_by'))
             ->orderBy('name')->get(['id', 'name']);
 
-        return view('sprints.all', compact('sprints', 'creators'));
+        return view('sprints.all', compact('sprints', 'sprintsTruncated', 'projects', 'creators'));
     }
 
     public function store(Request $request, Project $project, GoogleCalendarService $calendar)

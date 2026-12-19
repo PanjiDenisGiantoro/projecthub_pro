@@ -4,20 +4,12 @@
 
 @section('content')
 @php
-    // Gaya bucket per status (bucket tiap project berbeda, jadi di sini dikelompokkan per slug status).
-    $statusPill = [
-        'todo'        => null, // To Do: pill outline seperti bucket default di project
-        'in_progress' => 'bg-blue-500',
-        'review'      => 'bg-purple-500',
-        'done'        => 'bg-emerald-500',
-        'completed'   => 'bg-emerald-500',
-    ];
     $taskStoreUrls = $projects->mapWithKeys(fn ($p) => [$p->id => route('tasks.store', $p)]);
     $taskUrls = $kanbanTasks->filter(fn ($t) => $t->project)
         ->mapWithKeys(fn ($t) => [$t->id => route('projects.tab', [$t->project, 'tasks']) . '?task=' . $t->id]);
 
-    $hasFilters = request()->hasAny(['status', 'priority', 'assignee', 'project', 'created_by'])
-        && collect(request()->only(['status', 'priority', 'assignee', 'project', 'created_by']))->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
+    $hasFilters = request()->hasAny(['status', 'bucket', 'priority', 'assignee', 'project', 'created_by'])
+        && collect(request()->only(['status', 'bucket', 'priority', 'assignee', 'project', 'created_by']))->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
 
     $icons = [
         'status'   => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
@@ -54,9 +46,9 @@
 
         <div class="flex items-center gap-2 flex-wrap lg:justify-end">
             @include('tasks.partials.filter-dropdown', [
-                'key' => 'status', 'label' => 'Status', 'allLabel' => 'All Statuses', 'icon' => $icons['status'],
-                'options' => ['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'done' => 'Done'],
-                'width' => 'w-44',
+                'key' => 'bucket', 'label' => 'Bucket', 'allLabel' => 'All Buckets', 'icon' => $icons['status'],
+                'options' => $bucketNames->mapWithKeys(fn ($n) => [$n => $n])->all(),
+                'width' => 'w-52', 'searchable' => true,
             ])
             @include('tasks.partials.filter-dropdown', [
                 'key' => 'project', 'label' => 'Project', 'allLabel' => 'All Projects', 'icon' => $icons['project'],
@@ -104,34 +96,47 @@
     @endif
 
     {{-- ============================================================
-         BOARD VIEW — kartu sama dengan board project (sprints._kanban_card)
+         BOARD VIEW — kolom = bucket (board column), kartu sama dengan board project
          ============================================================ --}}
+    @php
+        // Grup "Tanpa bucket" hanya muncul kalau ada task yang belum masuk bucket mana pun.
+        $groups = $bucketGroups->values();
+        if ($noBucketTasks->isNotEmpty()) {
+            $groups->push(['key' => '__none', 'column' => null, 'label' => 'No bucket', 'columns_by_project' => collect(), 'tasks' => $noBucketTasks]);
+        }
+    @endphp
     <div x-show="view === 'board'" x-cloak class="w-full max-w-full min-w-0">
         <div class="flex gap-5 overflow-x-auto pb-6 pt-1 items-start w-full max-w-full min-w-0">
-            @foreach($statusGroups as $slug => $group)
+            @foreach($groups as $group)
+                @php $col = $group['column']; $slug = strtolower($col->slug ?? ''); @endphp
                 <div class="w-80 shrink-0 flex flex-col space-y-3">
                     <div class="flex items-center gap-2 px-1 min-w-0">
-                        @if(empty($statusPill[$slug]) && in_array($slug, ['todo', 'to_do', 'backlog']))
+                        @if(!$col || (in_array($slug, ['todo', 'to_do', 'backlog']) && $col->color === 'slate'))
                             <svg class="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                             <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">{{ $group['label'] }}</h3>
-                            <span class="kanban-count text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full shadow-2xs" data-status="{{ $slug }}">{{ $group['tasks']->count() }}</span>
+                            <span class="kanban-count text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full shadow-2xs" data-bucket="{{ $group['key'] }}">{{ $group['tasks']->count() }}</span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 {{ $statusPill[$slug] ?? 'bg-slate-500' }} text-white font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full shadow-2xs truncate">
+                            <span class="inline-flex items-center gap-1.5 {{ \App\Support\BoardColumnPalette::pill($col->color) }} text-white font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full shadow-2xs truncate">
+                                {!! $col->renderIcon('w-3.5 h-3.5 text-white shrink-0') !!}
                                 <span class="truncate">{{ $group['label'] }}</span>
-                                <span class="kanban-count bg-white/25 text-white text-[10.5px] px-1.5 rounded-full font-bold" data-status="{{ $slug }}">{{ $group['tasks']->count() }}</span>
+                                <span class="kanban-count bg-white/25 text-white text-[10.5px] px-1.5 rounded-full font-bold" data-bucket="{{ $group['key'] }}">{{ $group['tasks']->count() }}</span>
                             </span>
                         @endif
                     </div>
 
                     <div class="kanban-col min-h-[160px] pb-3 rounded-2xl transition"
-                         data-status="{{ $slug }}" data-status-label="{{ $group['label'] }}"
+                         data-bucket="{{ $group['key'] }}" data-bucket-label="{{ $group['label'] }}"
+                         data-columns='@json($group['columns_by_project'])'
+                         @if($group['key'] !== '__none')
                          ondragover="event.preventDefault(); this.classList.add('ring-2','ring-blue-400','ring-inset','bg-blue-50/40')"
                          ondragleave="this.classList.remove('ring-2','ring-blue-400','ring-inset','bg-blue-50/40')"
-                         ondrop="handleDrop(event, '{{ $slug }}', @js($group['label']))">
+                         ondrop="handleDrop(event)"
+                         @endif>
                         @forelse($group['tasks'] as $task)
                             <div class="kanban-item" draggable="true"
-                                 data-task-id="{{ $task->id }}" data-status="{{ $slug }}"
-                                 data-move-url="{{ $task->project ? route('tasks.update', [$task->project, $task]) : '' }}"
+                                 data-task-id="{{ $task->id }}" data-bucket="{{ $group['key'] }}"
+                                 data-project-id="{{ $task->project_id }}" data-project-name="{{ $task->project?->name }}"
+                                 data-move-url="{{ $task->project ? route('tasks.move', [$task->project, $task]) : '' }}"
                                  ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
                                 @include('sprints._kanban_card', ['task' => $task, 'col' => $task->boardColumn, 'showProject' => true])
                             </div>
@@ -141,12 +146,15 @@
                     </div>
                 </div>
             @endforeach
+            @if($groups->isEmpty())
+                <p class="w-full py-10 text-center text-sm text-gray-400">No buckets yet. Create buckets from a project's Tasks tab.</p>
+            @endif
         </div>
         <div id="kanban-toast" class="fixed bottom-4 right-4 bg-gray-800 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg hidden transition-all z-50"></div>
     </div>
 
     {{-- ============================================================
-         LIST VIEW — baris sama dengan list project (projects.partials._list_task_row)
+         LIST VIEW — grup = bucket, baris sama dengan list project
          ============================================================ --}}
     <div x-show="view === 'list'" x-cloak class="w-full max-w-full min-w-0">
         <div class="bg-white dark:bg-gray-850 rounded-2xl p-6 space-y-6 overflow-x-auto">
@@ -161,18 +169,21 @@
                     <div class="col-span-1 text-right">Details</div>
                 </div>
 
-                @foreach($statusGroups as $slug => $group)
-                    @php $total = $group['tasks']->count(); @endphp
+                @foreach($groups as $group)
+                    @php $col = $group['column']; $slug = strtolower($col->slug ?? ''); $total = $group['tasks']->count(); @endphp
                     <div class="space-y-2" x-data="{ open: true, limit: 20 }">
                         <div class="flex items-center gap-2.5 cursor-pointer pt-1" @click="open = !open">
                             <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="open ? '' : '-rotate-90'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" /></svg>
-                            @if(empty($statusPill[$slug]) && in_array($slug, ['todo', 'to_do', 'backlog']))
+                            @if(!$col || (in_array($slug, ['todo', 'to_do', 'backlog']) && $col->color === 'slate'))
                                 <span class="inline-flex items-center gap-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-bold px-3 py-0.5 rounded-full text-xs shadow-2xs">
                                     <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                                     <span>{{ $group['label'] }}</span>
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 {{ $statusPill[$slug] ?? 'bg-slate-500' }} text-white font-bold px-3 py-0.5 rounded-full text-xs shadow-2xs">{{ $group['label'] }}</span>
+                                <span class="inline-flex items-center gap-1.5 {{ \App\Support\BoardColumnPalette::pill($col->color) }} text-white font-bold px-3 py-0.5 rounded-full text-xs shadow-2xs">
+                                    {!! $col->renderIcon('w-3 h-3 text-white shrink-0') !!}
+                                    <span>{{ $group['label'] }}</span>
+                                </span>
                             @endif
                             <span class="text-xs text-gray-400 font-semibold">{{ $total }}</span>
                         </div>
@@ -364,41 +375,28 @@
         clearHighlight();
     };
 
-    window.handleDrop = function(e, newStatus, newStatusLabel) {
+    window.handleDrop = function(e) {
         e.preventDefault();
         const col = e.currentTarget;
         clearHighlight();
 
         const item = dragging || document.querySelector(`.kanban-item[data-task-id="${e.dataTransfer.getData('text/plain')}"]`);
-        if (!item) return;
+        if (!item || item.dataset.bucket === col.dataset.bucket || !item.dataset.moveUrl) return;
 
-        const oldStatus = item.dataset.status;
-        if (oldStatus === newStatus || !item.dataset.moveUrl) return;
-
-        if (newStatus === 'done') {
-            Swal.fire({
-                title: 'Mark as done?',
-                input: 'textarea',
-                inputLabel: 'Completion notes',
-                inputPlaceholder: 'Describe what was done, any blockers, or important notes...',
-                inputValidator: (value) => !value ? 'Completion notes are required.' : undefined,
-                showCancelButton: true,
-                confirmButtonText: 'Save',
-                cancelButtonText: 'Cancel',
-                confirmButtonColor: '#2563eb',
-            }).then((result) => {
-                if (result.isConfirmed) moveItem(item, col, oldStatus, newStatus, newStatusLabel, result.value);
-            });
+        // Bucket tujuan = bucket bernama sama di project task ini.
+        const columns = JSON.parse(col.dataset.columns || '{}');
+        const targetColumnId = columns[item.dataset.projectId];
+        if (!targetColumnId) {
+            showToast(`✕ Project "${item.dataset.projectName}" doesn't have a "${col.dataset.bucketLabel}" bucket`, true);
             return;
         }
-
-        moveItem(item, col, oldStatus, newStatus, newStatusLabel, null);
+        moveItem(item, col, targetColumnId);
     };
 
     function refreshColumns() {
         document.querySelectorAll('.kanban-col').forEach(c => {
             const count = c.querySelectorAll('.kanban-item').length;
-            document.querySelectorAll(`.kanban-count[data-status="${c.dataset.status}"]`).forEach(b => b.textContent = count);
+            document.querySelectorAll(`.kanban-count[data-bucket="${c.dataset.bucket}"]`).forEach(b => b.textContent = count);
             const empty = c.querySelector('.kanban-empty');
             if (count === 0 && !empty) {
                 c.insertAdjacentHTML('beforeend', '<div class="kanban-empty py-8 text-center text-xs text-gray-400 border border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">No tasks</div>');
@@ -408,28 +406,27 @@
         });
     }
 
-    function moveItem(item, col, oldStatus, newStatus, newStatusLabel, completionNotes) {
+    function moveItem(item, col, targetColumnId) {
         const oldCol = item.parentElement;
+        const oldBucket = item.dataset.bucket;
         col.prepend(item);
-        item.dataset.status = newStatus;
+        item.dataset.bucket = col.dataset.bucket;
         refreshColumns();
 
-        const body = { status: newStatus };
-        if (completionNotes !== null) body.completion_notes = completionNotes;
-
+        // Endpoint yang sama dengan drag & drop di board project.
         fetch(item.dataset.moveUrl, {
-            method: 'PUT',
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ board_column_id: targetColumnId })
         })
         .then(r => { if (!r.ok) throw new Error(); return r; })
-        .then(() => showToast('✓ Status updated to ' + newStatusLabel))
+        .then(() => showToast('✓ Moved to ' + col.dataset.bucketLabel))
         .catch(() => {
-            // Gagal: kembalikan kartu ke kolom asal.
+            // Gagal: kembalikan kartu ke bucket asal.
             oldCol.prepend(item);
-            item.dataset.status = oldStatus;
+            item.dataset.bucket = oldBucket;
             refreshColumns();
-            showToast('✕ Failed to update status', true);
+            showToast('✕ Failed to move task', true);
         });
     }
 

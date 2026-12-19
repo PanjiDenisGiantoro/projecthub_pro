@@ -34,27 +34,37 @@ class TicketWebController extends Controller
             }
         };
 
-        $query = BugTicket::with(['project', 'reporter', 'assignee', 'milestone'])
+        $clientScope = fn($q) => $authUser->hasRole('client') ? $q->where('reporter_id', $authUser->id) : $q;
+        $search = trim((string) $request->search);
+
+        // Tampilan sama dengan tab Ticket di project; detail tiket dibuka di halaman project-nya.
+        $query = BugTicket::with(['project:id,name,slug', 'reporter:id,name,avatar', 'assignee:id,name,avatar', 'assignees:id,name,avatar', 'milestone:id,title', 'slaPolicy'])
+            ->withCount(['attachments', 'comments'])
             ->tap($companyScope)
+            ->tap($clientScope)
             ->when($request->created_by, fn($q) => $q->where('reporter_id', $request->created_by))
             ->when($request->status, fn($q) => $q->where('status', $request->status))
-            ->when($request->priority, fn($q) => $q->where('priority', $request->priority));
+            ->when($request->priority, fn($q) => $q->where('priority', $request->priority))
+            ->when($request->type, fn($q) => $q->where('type', $request->type))
+            ->when($request->project, fn($q) => $q->whereHas('project', fn($p) => $p->where('slug', $request->project)))
+            ->when($search !== '', fn($q) => $q->where(fn($sq) => $sq->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")));
 
-        if ($authUser->hasRole('client')) {
-            $query->where('reporter_id', $authUser->id);
-        }
+        $tickets = $query->latest()->paginate($this->perPage($request))->withQueryString();
 
-        $tickets   = $query->latest()->paginate($this->perPage($request))->withQueryString();
-        $slaReport = [
-            'total'    => BugTicket::tap($companyScope)->count(),
-            'breached' => BugTicket::tap($companyScope)->where('sla_breached', true)->count(),
-            'open'     => BugTicket::tap($companyScope)->whereIn('status', ['open', 'assigned', 'in_progress'])->count(),
+        $base = fn() => BugTicket::tap($companyScope)->tap($clientScope);
+        $ticketStats = [
+            'total'    => $base()->count(),
+            'open'     => $base()->whereIn('status', ['open', 'assigned', 'in_progress', 'reopened'])->count(),
+            'resolved' => $base()->whereIn('status', ['resolved', 'closed'])->count(),
+            'breached' => $base()->where('sla_breached', true)->count(),
         ];
-        $project = null;
+        $projects = Project::orderBy('name')
+            ->when($authUser->hasRole('client'), fn($q) => $q->where('client_id', $authUser->id))
+            ->get(['id', 'name', 'slug']);
         // Pembuat tiket = reporter (filter "Dibuat Oleh")
-        $creators = User::whereIn('id', BugTicket::tap($companyScope)->select('reporter_id'))->orderBy('name')->get(['id', 'name']);
+        $creators = User::whereIn('id', $base()->select('reporter_id'))->orderBy('name')->get(['id', 'name']);
 
-        return view('tickets.index', compact('project', 'tickets', 'slaReport', 'creators'));
+        return view('tickets.all', compact('tickets', 'ticketStats', 'projects', 'creators'));
     }
 
     public function index(Request $request, Project $project)

@@ -74,6 +74,8 @@ class TaskWebController extends Controller
             ->when($isClient, $clientScope)
             ->when($request->created_by, fn ($q) => $q->where('created_by', $request->created_by))
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
+            // Bucket: nama bucket (board column) — bucket bernama sama di beberapa project dianggap satu.
+            ->when($request->bucket, fn ($q) => $q->whereHas('boardColumn', fn ($c) => $c->where('name', $request->bucket)))
             ->when($request->priority, fn ($q) => $q->where('priority', $request->priority))
             // Assignee: assignee utama ATAU salah satu anggota task (task bisa punya >1 assignee)
             ->when($request->assignee, fn ($q) => $q->where(fn ($w) => $w->where('assigned_to', $request->assignee)
@@ -84,24 +86,45 @@ class TaskWebController extends Controller
             });
 
         // Board & list memakai data yang sama: maksimal 300 task terbaru sesuai filter,
-        // dikelompokkan per status (bucket tiap project berbeda, jadi dipakai slug status).
+        // dikelompokkan per bucket (lihat $bucketGroups di bawah).
         $kanbanLimit = 300;
         $kanbanTasks = $query->latest()->limit($kanbanLimit)->get();
         $kanbanTruncated = $kanbanTasks->count() >= $kanbanLimit;
         app(ProjectBoardService::class)->attachChecklistCounts($kanbanTasks);
 
-        $statusLabels = ['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'done' => 'Done'];
-        $statusGroups = collect($statusLabels)->keys()
-            ->merge($kanbanTasks->pluck('status')->filter()->unique()->diff(array_keys($statusLabels)))
-            ->mapWithKeys(fn ($slug) => [$slug => [
-                'label' => $statusLabels[$slug] ?? \Illuminate\Support\Str::headline($slug),
-                'tasks' => $kanbanTasks->where('status', $slug)->values(),
-            ]]);
-
         // ── Filter dropdown options (scoped the same way, ignoring the active filters) ──
         $projects = Project::orderBy('name')
             ->when($isClient, fn ($q) => $q->where('client_id', $authUser->id))
             ->get(['id', 'name', 'slug']);
+
+        // ── Bucket (board column) lintas project ──
+        // Bucket bernama sama (case-insensitive) digabung jadi satu kolom board / grup list,
+        // diurutkan menurut posisi bucket di project. Saat kartu dipindah, dipakai bucket
+        // bernama sama di project task tersebut (endpoint move yang sama dengan board project).
+        $bucketColumns = BoardColumn::whereIn('project_id', $projects->pluck('id'))
+            ->orderBy('sort_order')->orderBy('id')
+            ->get(['id', 'project_id', 'name', 'slug', 'color', 'icon', 'sort_order', 'is_done']);
+        $bucketKey = fn (string $name) => mb_strtolower(trim($name));
+        $keyByColumnId = $bucketColumns->mapWithKeys(fn ($c) => [$c->id => $bucketKey($c->name)]);
+        $bucketGroups = $bucketColumns
+            ->groupBy(fn ($c) => $bucketKey($c->name))
+            ->sortBy(fn ($cols) => [$cols->min('sort_order'), $cols->min('id')])
+            ->map(fn ($cols, $key) => [
+                'key' => $key,
+                'column' => $cols->first(),
+                'label' => $cols->first()->name,
+                'columns_by_project' => $cols->mapWithKeys(fn ($c) => [$c->project_id => $c->id]),
+                'tasks' => $kanbanTasks->filter(fn ($t) => ($keyByColumnId[$t->board_column_id] ?? null) === $key)->values(),
+            ]);
+        $noBucketTasks = $kanbanTasks->filter(fn ($t) => ! isset($keyByColumnId[$t->board_column_id]))->values();
+        $bucketNames = $bucketGroups->pluck('label')->values();
+        // Saat difilter per project, tampilkan hanya bucket milik project itu.
+        if ($request->project) {
+            $proj = $projects->first(fn ($p) => $p->slug === $request->project || (string) $p->id === (string) $request->project);
+            if ($proj) {
+                $bucketGroups = $bucketGroups->filter(fn ($g) => $g['columns_by_project']->has($proj->id));
+            }
+        }
 
         $assignees = User::where(fn ($u) => $u
                 ->whereHas('assignedTasks', fn ($q) => $q->tap($companyScope)->when($isClient, $clientScope))
@@ -152,7 +175,7 @@ class TaskWebController extends Controller
             ->first();
 
         return view('tasks.all', compact(
-            'kanbanTasks', 'kanbanTruncated', 'statusGroups', 'projects', 'assignees', 'creators', 'companyUsers',
+            'kanbanTasks', 'kanbanTruncated', 'bucketGroups', 'noBucketTasks', 'bucketNames', 'projects', 'assignees', 'creators', 'companyUsers',
             'totalTasks', 'completedThisWeek', 'nearestSprint',
             'activePicCount', 'avgTasksPerPic', 'nextMilestone'
         ));

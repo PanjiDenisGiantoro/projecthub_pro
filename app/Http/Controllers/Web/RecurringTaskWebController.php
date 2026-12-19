@@ -48,15 +48,32 @@ class RecurringTaskWebController extends Controller
             ->tap($clientScope)
             ->when($request->created_by, fn($q) => $q->where('created_by', $request->created_by))
             ->when($request->status === 'active', fn($q) => $q->where('is_active', true))
-            ->when($request->status === 'inactive', fn($q) => $q->where('is_active', false));
+            ->when($request->status === 'inactive', fn($q) => $q->where('is_active', false))
+            ->when(in_array($request->frequency, ['daily', 'weekly', 'biweekly', 'monthly'], true), fn($q) => $q->where('frequency', $request->frequency))
+            ->when($request->project, fn($q) => $q->whereHas('project', fn($p) => $p->where('slug', $request->project)))
+            ->when($request->assignee, fn($q) => $q->where('assigned_to', $request->assignee))
+            ->when(trim((string) $request->q) !== '', fn($q) => $q->where('title', 'like', '%' . trim($request->q) . '%'));
 
         $definitions = $query->orderByDesc('id')->paginate($this->perPage($request))->withQueryString();
+
+        // Ringkasan untuk header (tanpa filter aktif)
+        $base = fn () => RecurringTaskDefinition::tap($companyScope)->tap($clientScope);
+        $summary = [
+            'total'     => $base()->count(),
+            'active'    => $base()->where('is_active', true)->count(),
+            'generated' => \App\Models\Task::whereIn('recurring_definition_id', $base()->select('id'))->count(),
+        ];
+
+        $projects = Project::orderBy('name')
+            ->when($authUser->hasRole('client'), fn($q) => $q->where('client_id', $authUser->id))
+            ->get(['id', 'name', 'slug']);
+        $assignees = User::whereIn('id', $base()->whereNotNull('assigned_to')->select('assigned_to'))->orderBy('name')->get(['id', 'name']);
 
         // Pembuat recurring (filter "Dibuat Oleh")
         $creators = User::whereIn('id', RecurringTaskDefinition::tap($companyScope)->tap($clientScope)->whereNotNull('created_by')->select('created_by'))
             ->orderBy('name')->get(['id', 'name']);
 
-        return view('recurring.all', compact('definitions', 'creators'));
+        return view('recurring.all', compact('definitions', 'creators', 'projects', 'assignees', 'summary'));
     }
 
     public function store(Request $request, Project $project)
