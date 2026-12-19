@@ -4,333 +4,257 @@
 
 @section('content')
 @php
-    $pc  = ['low'=>'bg-green-100 text-green-700','medium'=>'bg-yellow-100 text-yellow-700','high'=>'bg-orange-100 text-orange-700','urgent'=>'bg-red-100 text-red-700'];
-    $pdot = ['low'=>'bg-green-400','medium'=>'bg-yellow-400','high'=>'bg-orange-500','urgent'=>'bg-red-500'];
-    $sc  = ['todo'=>'bg-gray-100 text-gray-600','in_progress'=>'bg-blue-100 text-blue-700','review'=>'bg-purple-100 text-purple-700','done'=>'bg-green-100 text-green-700'];
-    $sdot = ['todo'=>'bg-gray-400','in_progress'=>'bg-blue-500','review'=>'bg-purple-500','done'=>'bg-green-500'];
-    $plb = ['low'=>'border-l-green-400','medium'=>'border-l-yellow-400','high'=>'border-l-orange-400','urgent'=>'border-l-red-500'];
-    $columns = ['todo'=>'To Do','in_progress'=>'In Progress','review'=>'Review','done'=>'Done'];
-    $columnHeader = [
-        'todo'        => 'bg-gray-50 border-gray-200',
-        'in_progress' => 'bg-blue-50 border-blue-200',
-        'review'      => 'bg-purple-50 border-purple-200',
-        'done'        => 'bg-green-50 border-green-200',
-    ];
-    $columnDot = [
-        'todo'        => 'bg-gray-400',
+    // Gaya bucket per status (bucket tiap project berbeda, jadi di sini dikelompokkan per slug status).
+    $statusPill = [
+        'todo'        => null, // To Do: pill outline seperti bucket default di project
         'in_progress' => 'bg-blue-500',
         'review'      => 'bg-purple-500',
-        'done'        => 'bg-green-500',
+        'done'        => 'bg-emerald-500',
+        'completed'   => 'bg-emerald-500',
     ];
     $taskStoreUrls = $projects->mapWithKeys(fn ($p) => [$p->id => route('tasks.store', $p)]);
+    $taskUrls = $kanbanTasks->filter(fn ($t) => $t->project)
+        ->mapWithKeys(fn ($t) => [$t->id => route('projects.tab', [$t->project, 'tasks']) . '?task=' . $t->id]);
+
+    $hasFilters = request()->hasAny(['status', 'priority', 'assignee', 'project', 'created_by'])
+        && collect(request()->only(['status', 'priority', 'assignee', 'project', 'created_by']))->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
+
+    $icons = [
+        'status'   => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+        'project'  => 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z',
+        'assignee' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+        'priority' => 'M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6H9.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9',
+        'creator'  => 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
+    ];
 @endphp
-<div class="py-4" x-data="{ view: 'list', showAddTask: false, addTaskProject: '' }">
+<div class="py-4 space-y-4"
+     x-data="{ view: localStorage.getItem('tasksAllView') || 'list', showAddTask: false, addTaskProject: '' }"
+     x-init="$watch('view', v => localStorage.setItem('tasksAllView', v))">
     @include('partials.work-activity-tabs', ['headerStats' => [
         ['label' => 'Total Tasks', 'value' => $totalTasks, 'dot' => 'bg-blue-500'],
         ['label' => 'Completed This Week', 'value' => $completedThisWeek, 'dot' => 'bg-green-500'],
     ]])
 
-    {{-- Toolbar --}}
-    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
-        <form method="GET" class="flex gap-2 flex-1 flex-wrap">
-            <select name="status" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">All Statuses</option>
-                @foreach($columns as $s => $sl)
-                    <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ $sl }}</option>
-                @endforeach
-            </select>
-            <select name="priority" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">All Priorities</option>
-                @foreach(['low','medium','high','urgent'] as $p)
-                    <option value="{{ $p }}" {{ request('priority') === $p ? 'selected' : '' }}>{{ ucfirst($p) }}</option>
-                @endforeach
-            </select>
-            <select name="assignee" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">All Assignees</option>
-                @foreach($assignees as $a)
-                    <option value="{{ $a->id }}" {{ (string) request('assignee') === (string) $a->id ? 'selected' : '' }}>{{ $a->name }}</option>
-                @endforeach
-            </select>
-            <select name="project" onchange="this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">All Projects</option>
-                @foreach($projects as $p)
-                    <option value="{{ $p->slug }}" {{ (string) request('project') === (string) $p->slug || (string) request('project') === (string) $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
-                @endforeach
-            </select>
-            @include('partials.created-by-filter')
-            @if(request('status') || request('priority') || request('assignee') || request('project') || request('created_by'))
-                <a href="{{ route('tasks.all') }}" class="text-sm text-gray-400 hover:text-gray-600 px-2 py-2">✕ Reset</a>
-            @endif
-        </form>
+    {{-- ── Toolbar: view switcher + filter (gaya sama dengan tab Tasks di project) ── --}}
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+        <div class="inline-flex items-center gap-1 bg-gray-100/90 dark:bg-gray-800 p-1 rounded-xl shrink-0 self-start">
+            <button type="button" @click="view = 'board'"
+                :class="view === 'board' ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-gray-800'"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2H4V5zm0 4h16v10a1 1 0 01-1 1H5a1 1 0 01-1-1V9z" /></svg>
+                Board
+            </button>
+            <button type="button" @click="view = 'list'"
+                :class="view === 'list' ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-gray-800'"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
+                List
+            </button>
+        </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-            {{-- View toggle --}}
-            <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
-                <button @click="view='list'" :class="view==='list' ? 'bg-white shadow-sm text-gray-800' : 'text-gray-500'"
-                        class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md transition-all">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                    List
-                </button>
-                <button @click="view='kanban'" :class="view==='kanban' ? 'bg-white shadow-sm text-gray-800' : 'text-gray-500'"
-                        class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md transition-all">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
-                    Kanban
-                </button>
-            </div>
+        <div class="flex items-center gap-2 flex-wrap lg:justify-end">
+            @include('tasks.partials.filter-dropdown', [
+                'key' => 'status', 'label' => 'Status', 'allLabel' => 'All Statuses', 'icon' => $icons['status'],
+                'options' => ['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'done' => 'Done'],
+                'width' => 'w-44',
+            ])
+            @include('tasks.partials.filter-dropdown', [
+                'key' => 'project', 'label' => 'Project', 'allLabel' => 'All Projects', 'icon' => $icons['project'],
+                'options' => $projects->pluck('name', 'slug')->all() + $projects->pluck('name', 'id')->filter(fn ($n, $id) => (string) request('project') === (string) $id)->all(),
+                'width' => 'w-64', 'searchable' => true,
+            ])
+            @include('tasks.partials.filter-dropdown', [
+                'key' => 'assignee', 'label' => 'Assignee', 'allLabel' => 'All Assignees', 'icon' => $icons['assignee'],
+                'options' => $assignees->pluck('name', 'id')->all(), 'width' => 'w-56', 'searchable' => true,
+            ])
+            @include('tasks.partials.filter-dropdown', [
+                'key' => 'priority', 'label' => 'Priority', 'allLabel' => 'All', 'icon' => $icons['priority'],
+                'options' => ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low'],
+                'width' => 'w-40',
+            ])
+            @if($creators->isNotEmpty())
+                @include('tasks.partials.filter-dropdown', [
+                    'key' => 'created_by', 'label' => 'Created by', 'allLabel' => 'All Creators', 'icon' => $icons['creator'],
+                    'options' => $creators->pluck('name', 'id')->all(), 'width' => 'w-56', 'searchable' => true,
+                ])
+            @endif
+
+            @if($hasFilters)
+                <a href="{{ route('tasks.all') }}"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-red-500 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    Clear filters
+                </a>
+            @endif
 
             @if($projects->isNotEmpty())
-            <button @click="showAddTask = true; addTaskProject = '{{ $projects->first()->id }}'"
-                    class="flex items-center gap-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-lg transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Add Task
-            </button>
+                <button type="button" @click="showAddTask = true; addTaskProject = '{{ $projects->first()->id }}'"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-2xs transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                    Add Task
+                </button>
             @endif
         </div>
     </div>
 
-    {{-- ===== LIST VIEW ===== --}}
-    <div x-show="view==='list'" x-cloak class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <table class="w-full text-sm">
-            <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-                <tr>
-                    <th class="px-4 py-3 text-left">Title</th>
-                    <th class="px-4 py-3 text-left">Project</th>
-                    <th class="px-4 py-3 text-left">Milestone</th>
-                    <th class="px-4 py-3 text-left">Sprint</th>
-                    <th class="px-4 py-3 text-left">Tipe</th>
-                    <th class="px-4 py-3 text-left">Priority</th>
-                    <th class="px-4 py-3 text-left">Status</th>
-                    <th class="px-4 py-3 text-left">Assignee</th>
-                    <th class="px-4 py-3 text-left">Created By</th>
-                    <th class="px-4 py-3 text-left">Due</th>
-                    <th class="px-4 py-3"></th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse($tasks as $task)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-4 py-3 font-medium text-gray-800 max-w-xs">
-                        <span class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $pdot[$task->priority] ?? 'bg-gray-300' }}"></span>
-                            @if($task->project)
-                                <a href="{{ route('projects.tab', [$task->project, 'tasks']) }}?task={{ $task->id }}" class="truncate font-semibold text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer">
-                                    {{ $task->title }}
-                                </a>
-                            @else
-                                <span class="truncate">{{ $task->title }}</span>
-                            @endif
-                        </span>
-                    </td>
-                    <td class="px-4 py-3">
-                        @if($task->project)
-                        <span class="badge bg-gray-100 text-gray-600 text-xs">{{ $task->project->name }}</span>
-                        @else — @endif
-                    </td>
-                    <td class="px-4 py-3 text-gray-500 text-xs">{{ $task->milestone->title ?? '—' }}</td>
-                    <td class="px-4 py-3">
-                        @if($task->sprint)
-                        <span class="badge bg-teal-50 text-teal-700 text-xs">{{ $task->sprint->name }}</span>
-                        @else <span class="text-gray-300 text-xs">—</span> @endif
-                    </td>
-                    <td class="px-4 py-3">
-                        @if($task->recurring_definition_id)
-                        <span class="badge bg-amber-100 text-amber-700">Recurring</span>
-                        @else
-                        <span class="text-gray-300 text-xs">—</span>
-                        @endif
-                    </td>
-                    <td class="px-4 py-3">
-                        <span class="badge {{ $pc[$task->priority] ?? '' }}">{{ ucfirst($task->priority) }}</span>
-                    </td>
-                    <td class="px-4 py-3">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-medium {{ $sc[$task->status] ?? '' }} px-2 py-1 rounded-full">
-                            <span class="w-1.5 h-1.5 rounded-full {{ $sdot[$task->status] ?? 'bg-gray-400' }}"></span>
-                            {{ ucfirst(str_replace('_',' ',$task->status)) }}
-                        </span>
-                    </td>
-                    <td class="px-4 py-3">
-                        @include('tasks.partials.member-avatars', ['members' => $task->members->isNotEmpty() ? $task->members : collect([$task->assignee]), 'size' => 5, 'showNames' => true])
-                    </td>
-                    @include('partials.created-by-cell', ['user' => $task->creator, 'at' => $task->created_at])
-                    <td class="px-4 py-3 text-xs text-gray-500 {{ $task->isOverdue() ? 'text-red-500 font-medium' : '' }}">
-                        {{ $task->due_date?->format('d M Y') ?? '—' }}
-                    </td>
-                    <td class="px-4 py-3 text-right">
-                        @if($task->project)
-                        <a href="{{ route('projects.tab', [$task->project, 'tasks']) }}?task={{ $task->id }}"
-                           class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400 px-2.5 py-1 rounded-lg transition cursor-pointer">
-                            <span>Detail</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-                        </a>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="11" class="px-4 py-8 text-center text-gray-400">
-                    {{ request('status') || request('priority') || request('assignee') || request('project') || request('created_by') ? 'No tasks match the filters.' : 'No tasks yet.' }}
-                </td></tr>
-                @endforelse
-            </tbody>
-        </table>
-        <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between gap-3 flex-wrap">
-            <p class="text-xs text-gray-500">
-                @if($tasks->total() > 0)
-                    Showing {{ $tasks->firstItem() }} to {{ $tasks->lastItem() }} of {{ $tasks->total() }} results
-                @else
-                    No results
-                @endif
-            </p>
-            <div class="flex items-center gap-3 flex-wrap">
-                <x-per-page />
-                @if($tasks->hasPages())
-                {{ $tasks->links() }}
-                @endif
-            </div>
-        </div>
-    </div>
-
-    {{-- ===== KANBAN VIEW ===== --}}
-    <div x-show="view==='kanban'" x-cloak>
-        @if($kanbanTruncated)
-        <p class="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-            Showing the {{ $kanbanTasks->count() }} most recent tasks matching the filters. Narrow down by status/priority to see other tasks.
+    @if($kanbanTruncated)
+        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Showing the {{ $kanbanTasks->count() }} most recent tasks matching the filters. Use the filters above to narrow down and see other tasks.
         </p>
-        @endif
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="kanban-board">
-            @foreach($columns as $status => $label)
-            @php $colTasks = $kanbanTasks->where('status', $status); @endphp
-            <div class="flex flex-col min-h-64" data-status="{{ $status }}">
-                <div class="flex items-center gap-2 px-3 py-2.5 rounded-t-xl border border-b-0 {{ $columnHeader[$status] }}">
-                    <span class="w-2.5 h-2.5 rounded-full {{ $columnDot[$status] }}"></span>
-                    <span class="text-sm font-semibold text-gray-700">{{ $label }}</span>
-                    <span class="ml-auto bg-white text-gray-500 text-xs font-medium px-2 py-0.5 rounded-full border border-gray-200 kanban-count"
-                          id="count-{{ $status }}">{{ $colTasks->count() }}</span>
-                </div>
+    @endif
 
-                <div class="flex-1 border border-t-0 border-gray-200 rounded-b-xl bg-gray-50 p-2 space-y-2 min-h-24 kanban-col"
-                     data-status="{{ $status }}"
-                     data-status-label="{{ $label }}"
-                     ondragover="event.preventDefault(); this.classList.add('ring-2','ring-blue-400','ring-inset')"
-                     ondragleave="this.classList.remove('ring-2','ring-blue-400','ring-inset')"
-                     ondrop="handleDrop(event, '{{ $status }}', '{{ $label }}')">
-
-                    @forelse($colTasks as $task)
-                    @php
-                        $overdue = $task->isOverdue();
-                        $days    = $task->daysRemaining();
-                        $pl      = $plb[$task->priority] ?? 'border-l-gray-300';
-                    @endphp
-                    <div class="bg-white rounded-lg border border-gray-200 border-l-4 {{ $pl }} p-3 hover:shadow-sm transition-shadow cursor-grab active:cursor-grabbing select-none kanban-card"
-                         draggable="true"
-                         data-task-id="{{ $task->id }}"
-                         data-status="{{ $status }}"
-                         data-move-url="{{ $task->project ? route('tasks.update', [$task->project, $task]) : '' }}"
-                         ondragstart="handleDragStart(event)"
-                         ondragend="handleDragEnd(event)">
-
-                        @if($task->project)
-                        <span class="text-[10px] font-semibold uppercase tracking-wide text-blue-500 block mb-1 truncate">{{ $task->project->name }}</span>
-                        @endif
-
-                        <a href="{{ $task->project ? (route('projects.tab', [$task->project, 'tasks']) . '?task=' . $task->id) : '#' }}"
-                           class="text-sm font-medium text-gray-800 hover:text-blue-600 leading-snug block mb-2"
-                           draggable="false">{{ $task->title }}</a>
-
-                        <div class="flex items-center gap-1.5 flex-wrap mb-2">
-                            <span class="text-xs px-1.5 py-0.5 rounded {{ $pc[$task->priority] ?? 'bg-gray-100 text-gray-600' }}">{{ ucfirst($task->priority) }}</span>
-                            @if($overdue)
-                                <span class="text-xs px-1.5 py-0.5 rounded bg-red-100 text-red-600">Overdue</span>
-                            @endif
-                        </div>
-
-                        @if($task->members->isNotEmpty() || $task->assignee)
-                        <div class="mb-1.5">
-                            @include('tasks.partials.member-avatars', ['members' => $task->members->isNotEmpty() ? $task->members : collect([$task->assignee]), 'size' => 5, 'showNames' => true])
-                        </div>
-                        @endif
-
-                        @if($task->due_date)
-                        <div class="flex items-center gap-1 text-xs {{ $overdue ? 'text-red-500' : 'text-gray-400' }}">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            {{ $task->due_date->format('d M Y') }}
-                            @if($days !== null)
-                                · @if($overdue) {{ abs($days) }}d ago @elseif($days === 0) Today @else in {{ $days }}d @endif
-                            @endif
-                        </div>
-                        @endif
-
-                        @if($task->estimated_hours)
-                        @php $pct = $task->timeProgressPercent(); @endphp
-                        <div class="mt-2">
-                            <div class="w-full bg-gray-100 rounded-full h-1 overflow-hidden">
-                                <div class="h-1 rounded-full {{ $pct >= 100 ? 'bg-red-400' : 'bg-blue-400' }}"
-                                     style="width: {{ $pct }}%"></div>
-                            </div>
-                        </div>
+    {{-- ============================================================
+         BOARD VIEW — kartu sama dengan board project (sprints._kanban_card)
+         ============================================================ --}}
+    <div x-show="view === 'board'" x-cloak class="w-full max-w-full min-w-0">
+        <div class="flex gap-5 overflow-x-auto pb-6 pt-1 items-start w-full max-w-full min-w-0">
+            @foreach($statusGroups as $slug => $group)
+                <div class="w-80 shrink-0 flex flex-col space-y-3">
+                    <div class="flex items-center gap-2 px-1 min-w-0">
+                        @if(empty($statusPill[$slug]) && in_array($slug, ['todo', 'to_do', 'backlog']))
+                            <svg class="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                            <h3 class="font-extrabold text-xs uppercase tracking-wider text-slate-900 dark:text-slate-100 truncate">{{ $group['label'] }}</h3>
+                            <span class="kanban-count text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full shadow-2xs" data-status="{{ $slug }}">{{ $group['tasks']->count() }}</span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 {{ $statusPill[$slug] ?? 'bg-slate-500' }} text-white font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full shadow-2xs truncate">
+                                <span class="truncate">{{ $group['label'] }}</span>
+                                <span class="kanban-count bg-white/25 text-white text-[10.5px] px-1.5 rounded-full font-bold" data-status="{{ $slug }}">{{ $group['tasks']->count() }}</span>
+                            </span>
                         @endif
                     </div>
-                    @empty
-                    <div class="py-6 text-center text-xs text-gray-400 kanban-empty">No tasks</div>
-                    @endforelse
+
+                    <div class="kanban-col min-h-[160px] pb-3 rounded-2xl transition"
+                         data-status="{{ $slug }}" data-status-label="{{ $group['label'] }}"
+                         ondragover="event.preventDefault(); this.classList.add('ring-2','ring-blue-400','ring-inset','bg-blue-50/40')"
+                         ondragleave="this.classList.remove('ring-2','ring-blue-400','ring-inset','bg-blue-50/40')"
+                         ondrop="handleDrop(event, '{{ $slug }}', @js($group['label']))">
+                        @forelse($group['tasks'] as $task)
+                            <div class="kanban-item" draggable="true"
+                                 data-task-id="{{ $task->id }}" data-status="{{ $slug }}"
+                                 data-move-url="{{ $task->project ? route('tasks.update', [$task->project, $task]) : '' }}"
+                                 ondragstart="handleDragStart(event)" ondragend="handleDragEnd(event)">
+                                @include('sprints._kanban_card', ['task' => $task, 'col' => $task->boardColumn, 'showProject' => true])
+                            </div>
+                        @empty
+                            <div class="kanban-empty py-8 text-center text-xs text-gray-400 border border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">No tasks</div>
+                        @endforelse
+                    </div>
                 </div>
-            </div>
             @endforeach
         </div>
-
         <div id="kanban-toast" class="fixed bottom-4 right-4 bg-gray-800 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg hidden transition-all z-50"></div>
     </div>
 
-    {{-- ===== SUMMARY CARDS ===== --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
-        {{-- Sprint progress --}}
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
-            @if($nearestSprint)
-                <div class="flex items-center justify-between mb-2">
-                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Progres {{ $nearestSprint->name }}</p>
-                    <span class="text-xs font-semibold text-blue-600">{{ $nearestSprint->progress_percent }}% Complete</span>
+    {{-- ============================================================
+         LIST VIEW — baris sama dengan list project (projects.partials._list_task_row)
+         ============================================================ --}}
+    <div x-show="view === 'list'" x-cloak class="w-full max-w-full min-w-0">
+        <div class="bg-white dark:bg-gray-850 rounded-2xl p-6 space-y-6 overflow-x-auto">
+            <div class="min-w-[860px] space-y-6">
+                <div class="grid grid-cols-12 gap-2 text-[12px] font-bold text-gray-400 dark:text-gray-500 pb-3 border-b border-gray-100 dark:border-gray-800 px-3 items-center">
+                    <div class="col-span-4">Name</div>
+                    <div class="col-span-1">Priority</div>
+                    <div class="col-span-1">Assignee</div>
+                    <div class="col-span-2">Labels</div>
+                    <div class="col-span-2">Due Date</div>
+                    <div class="col-span-1">Checklists</div>
+                    <div class="col-span-1 text-right">Details</div>
                 </div>
-                <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden mb-2.5">
+
+                @foreach($statusGroups as $slug => $group)
+                    @php $total = $group['tasks']->count(); @endphp
+                    <div class="space-y-2" x-data="{ open: true, limit: 20 }">
+                        <div class="flex items-center gap-2.5 cursor-pointer pt-1" @click="open = !open">
+                            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="open ? '' : '-rotate-90'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" /></svg>
+                            @if(empty($statusPill[$slug]) && in_array($slug, ['todo', 'to_do', 'backlog']))
+                                <span class="inline-flex items-center gap-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-bold px-3 py-0.5 rounded-full text-xs shadow-2xs">
+                                    <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                                    <span>{{ $group['label'] }}</span>
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 {{ $statusPill[$slug] ?? 'bg-slate-500' }} text-white font-bold px-3 py-0.5 rounded-full text-xs shadow-2xs">{{ $group['label'] }}</span>
+                            @endif
+                            <span class="text-xs text-gray-400 font-semibold">{{ $total }}</span>
+                        </div>
+
+                        <div x-show="open" class="space-y-1 pt-1">
+                            @forelse($group['tasks'] as $task)
+                                <div x-show="{{ $loop->index }} < limit" @if($loop->index >= 20) x-cloak @endif>
+                                    @include('projects.partials._list_task_row', ['task' => $task, 'showProject' => true])
+                                </div>
+                            @empty
+                                <p class="px-3 py-2 text-xs text-gray-300 dark:text-gray-600">No tasks</p>
+                            @endforelse
+
+                            @if($total > 20)
+                                <div x-show="limit < {{ $total }}" class="px-3 pt-1">
+                                    <button type="button" @click="limit += 20"
+                                        class="w-full py-2 px-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-800/70 hover:bg-gray-100 dark:hover:bg-gray-750 text-xs font-semibold text-gray-600 dark:text-gray-300 transition cursor-pointer"
+                                        x-text="`Load more (${Math.max(0, {{ $total }} - limit)} remaining)`"></button>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+
+                @if($kanbanTasks->isEmpty())
+                    <p class="py-6 text-center text-sm text-gray-400">{{ $hasFilters ? 'No tasks match the filters.' : 'No tasks yet.' }}</p>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ===== SUMMARY CARDS ===== --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {{-- Sprint progress --}}
+        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 p-5">
+            @if($nearestSprint)
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Progress {{ $nearestSprint->name }}</p>
+                    <span class="text-xs font-bold text-blue-600 shrink-0">{{ $nearestSprint->progress_percent }}%</span>
+                </div>
+                <div class="w-full bg-slate-100 dark:bg-gray-800 rounded-full h-2 overflow-hidden mb-2.5">
                     <div class="h-2 rounded-full bg-blue-500" style="width: {{ $nearestSprint->progress_percent }}%"></div>
                 </div>
-                <div class="flex items-center justify-between text-xs text-gray-500">
+                <div class="flex items-center justify-between text-xs text-slate-500">
                     <span>{{ $nearestSprint->tasks_done }} of {{ $nearestSprint->tasks_total }} tasks done</span>
                     @if($nearestSprint->days_left !== null)
-                        <span>{{ $nearestSprint->days_left > 0 ? $nearestSprint->days_left.' days left' : ($nearestSprint->days_left === 0 ? 'Ends today' : 'Past due') }}</span>
+                        <span class="{{ $nearestSprint->days_left < 0 ? 'text-red-500 font-semibold' : '' }}">{{ $nearestSprint->days_left > 0 ? $nearestSprint->days_left.' days left' : ($nearestSprint->days_left === 0 ? 'Ends today' : 'Past due') }}</span>
                     @endif
                 </div>
             @else
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Sprint Aktif</p>
-                <p class="text-sm text-gray-400">No active sprint right now.</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Active Sprint</p>
+                <p class="text-sm text-slate-400">No active sprint right now.</p>
             @endif
         </div>
 
         {{-- Team workload --}}
-        <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
+        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 p-5 flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Total Team Workload</p>
-                <p class="text-2xl font-semibold text-gray-800">{{ $activePicCount }} <span class="text-sm font-medium text-gray-400">PIC Aktif</span></p>
-                <p class="text-xs text-gray-500 mt-1">Average {{ $avgTasksPerPic }} tasks / person</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Total Team Workload</p>
+                <p class="text-2xl font-extrabold text-slate-900 dark:text-white">{{ $activePicCount }} <span class="text-sm font-medium text-slate-400">active PIC</span></p>
+                <p class="text-xs text-slate-500 mt-1">Average {{ $avgTasksPerPic }} tasks / person</p>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-teal-50 flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </div>
         </div>
 
         {{-- Next milestone --}}
-        <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
+        <div class="bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 p-5 flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Next Milestone</p>
+                <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Next Milestone</p>
                 @if($nextMilestone)
-                    <p class="text-sm font-semibold text-gray-800 truncate">{{ $nextMilestone->title }}</p>
-                    <p class="text-xs text-gray-500 mt-1 flex items-center gap-1.5">
+                    <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ $nextMilestone->title }}</p>
+                    <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         Target: {{ $nextMilestone->due_date->format('d M Y') }}
                     </p>
                 @else
-                    <p class="text-sm text-gray-400">No upcoming milestones.</p>
+                    <p class="text-sm text-slate-400">No upcoming milestones.</p>
                 @endif
             </div>
-            <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>
             </div>
         </div>
@@ -415,35 +339,41 @@
 <script>
 (function() {
     const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+    const TASK_URLS = @json($taskUrls);
     let dragging = null;
+
+    // Kartu & baris (partial dari halaman project) memanggil openTask(id):
+    // di sini buka task di halaman project-nya.
+    window.openTask = function(id) {
+        if (TASK_URLS[id]) window.location.href = TASK_URLS[id];
+    };
+
+    const clearHighlight = () => document.querySelectorAll('.kanban-col')
+        .forEach(c => c.classList.remove('ring-2', 'ring-blue-400', 'ring-inset', 'bg-blue-50/40'));
 
     window.handleDragStart = function(e) {
         dragging = e.currentTarget;
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', dragging.dataset.taskId);
-        setTimeout(() => dragging.classList.add('opacity-40'), 0);
+        setTimeout(() => dragging && dragging.classList.add('opacity-40'), 0);
     };
 
-    window.handleDragEnd = function(e) {
+    window.handleDragEnd = function() {
         if (dragging) dragging.classList.remove('opacity-40');
         dragging = null;
-        document.querySelectorAll('.kanban-col').forEach(c =>
-            c.classList.remove('ring-2','ring-blue-400','ring-inset'));
+        clearHighlight();
     };
 
     window.handleDrop = function(e, newStatus, newStatusLabel) {
         e.preventDefault();
         const col = e.currentTarget;
-        col.classList.remove('ring-2','ring-blue-400','ring-inset');
+        clearHighlight();
 
-        const card = dragging || document.querySelector(`.kanban-card[data-task-id="${e.dataTransfer.getData('text/plain')}"]`);
-        if (!card) return;
+        const item = dragging || document.querySelector(`.kanban-item[data-task-id="${e.dataTransfer.getData('text/plain')}"]`);
+        if (!item) return;
 
-        const oldStatus = card.dataset.status;
-        if (oldStatus === newStatus) return;
-
-        const moveUrl = card.dataset.moveUrl;
-        if (!moveUrl) return;
+        const oldStatus = item.dataset.status;
+        if (oldStatus === newStatus || !item.dataset.moveUrl) return;
 
         if (newStatus === 'done') {
             Swal.fire({
@@ -457,45 +387,50 @@
                 cancelButtonText: 'Cancel',
                 confirmButtonColor: '#2563eb',
             }).then((result) => {
-                if (result.isConfirmed) {
-                    moveCard(card, col, oldStatus, newStatus, newStatusLabel, result.value);
-                }
+                if (result.isConfirmed) moveItem(item, col, oldStatus, newStatus, newStatusLabel, result.value);
             });
             return;
         }
 
-        moveCard(card, col, oldStatus, newStatus, newStatusLabel, null);
+        moveItem(item, col, oldStatus, newStatus, newStatusLabel, null);
     };
 
-    function moveCard(card, col, oldStatus, newStatus, newStatusLabel, completionNotes) {
-        // Optimistic UI
-        const emptyEl = col.querySelector('.kanban-empty');
-        if (emptyEl) emptyEl.remove();
-        col.appendChild(card);
-        card.dataset.status = newStatus;
-
-        const oldCol = document.querySelector(`.kanban-col[data-status="${oldStatus}"]`);
-        if (oldCol && oldCol.querySelectorAll('.kanban-card').length === 0) {
-            oldCol.innerHTML = '<div class="py-6 text-center text-xs text-gray-400 kanban-empty">No tasks</div>';
-        }
-
+    function refreshColumns() {
         document.querySelectorAll('.kanban-col').forEach(c => {
-            const cnt = c.querySelectorAll('.kanban-card').length;
-            const badge = document.getElementById('count-' + c.dataset.status);
-            if (badge) badge.textContent = cnt;
+            const count = c.querySelectorAll('.kanban-item').length;
+            document.querySelectorAll(`.kanban-count[data-status="${c.dataset.status}"]`).forEach(b => b.textContent = count);
+            const empty = c.querySelector('.kanban-empty');
+            if (count === 0 && !empty) {
+                c.insertAdjacentHTML('beforeend', '<div class="kanban-empty py-8 text-center text-xs text-gray-400 border border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">No tasks</div>');
+            } else if (count > 0 && empty) {
+                empty.remove();
+            }
         });
+    }
+
+    function moveItem(item, col, oldStatus, newStatus, newStatusLabel, completionNotes) {
+        const oldCol = item.parentElement;
+        col.prepend(item);
+        item.dataset.status = newStatus;
+        refreshColumns();
 
         const body = { status: newStatus };
         if (completionNotes !== null) body.completion_notes = completionNotes;
 
-        fetch(card.dataset.moveUrl, {
+        fetch(item.dataset.moveUrl, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
             body: JSON.stringify(body)
         })
         .then(r => { if (!r.ok) throw new Error(); return r; })
         .then(() => showToast('✓ Status updated to ' + newStatusLabel))
-        .catch(() => showToast('✕ Failed to update status', true));
+        .catch(() => {
+            // Gagal: kembalikan kartu ke kolom asal.
+            oldCol.prepend(item);
+            item.dataset.status = oldStatus;
+            refreshColumns();
+            showToast('✕ Failed to update status', true);
+        });
     }
 
     function showToast(msg, err = false) {

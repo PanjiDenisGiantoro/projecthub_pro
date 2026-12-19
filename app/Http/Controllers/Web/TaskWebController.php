@@ -67,7 +67,9 @@ class TaskWebController extends Controller
         };
         $clientScope = fn ($q) => $q->whereHas('project', fn ($p) => $p->where('client_id', $authUser->id));
 
-        $query = Task::with(['project', 'assignee', 'members', 'creator', 'sprint', 'milestone'])
+        // Relasi yang dipakai kartu board & baris list (partial yang sama dengan tab Tasks di project).
+        $query = Task::with(['project:id,name,slug', 'assignee:id,name,avatar', 'members:id,name,avatar', 'labels:id,name,color', 'boardColumn:id,is_done,slug'])
+            ->withCount(['comments', 'attachments'])
             ->tap($companyScope)
             ->when($isClient, $clientScope)
             ->when($request->created_by, fn ($q) => $q->where('created_by', $request->created_by))
@@ -81,11 +83,20 @@ class TaskWebController extends Controller
                 $q->whereHas('project', fn ($p) => $p->where('slug', $proj)->orWhere('id', is_numeric($proj) ? (int) $proj : 0));
             });
 
+        // Board & list memakai data yang sama: maksimal 300 task terbaru sesuai filter,
+        // dikelompokkan per status (bucket tiap project berbeda, jadi dipakai slug status).
         $kanbanLimit = 300;
-        $kanbanTasks = (clone $query)->latest()->limit($kanbanLimit)->get();
+        $kanbanTasks = $query->latest()->limit($kanbanLimit)->get();
         $kanbanTruncated = $kanbanTasks->count() >= $kanbanLimit;
+        app(ProjectBoardService::class)->attachChecklistCounts($kanbanTasks);
 
-        $tasks = $query->latest()->paginate($this->perPage($request))->withQueryString();
+        $statusLabels = ['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'done' => 'Done'];
+        $statusGroups = collect($statusLabels)->keys()
+            ->merge($kanbanTasks->pluck('status')->filter()->unique()->diff(array_keys($statusLabels)))
+            ->mapWithKeys(fn ($slug) => [$slug => [
+                'label' => $statusLabels[$slug] ?? \Illuminate\Support\Str::headline($slug),
+                'tasks' => $kanbanTasks->where('status', $slug)->values(),
+            ]]);
 
         // ── Filter dropdown options (scoped the same way, ignoring the active filters) ──
         $projects = Project::orderBy('name')
@@ -141,7 +152,7 @@ class TaskWebController extends Controller
             ->first();
 
         return view('tasks.all', compact(
-            'tasks', 'kanbanTasks', 'kanbanTruncated', 'projects', 'assignees', 'creators', 'companyUsers',
+            'kanbanTasks', 'kanbanTruncated', 'statusGroups', 'projects', 'assignees', 'creators', 'companyUsers',
             'totalTasks', 'completedThisWeek', 'nearestSprint',
             'activePicCount', 'avgTasksPerPic', 'nextMilestone'
         ));

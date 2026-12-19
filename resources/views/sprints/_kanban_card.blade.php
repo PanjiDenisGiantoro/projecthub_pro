@@ -126,9 +126,15 @@
                 </svg>
             </span>
 
-            <h4 class="card-title-text text-[13px] font-bold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2 {{ $isDone ? 'line-through text-gray-400 dark:text-gray-500' : '' }}">
-                {{ $task->title }}
-            </h4>
+            <div class="min-w-0">
+                {{-- Halaman /tasks (lintas project) menampilkan nama project di atas judul --}}
+                @if(!empty($showProject) && $task->project)
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-blue-500 truncate mb-0.5">{{ $task->project->name }}</p>
+                @endif
+                <h4 class="card-title-text text-[13px] font-bold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug line-clamp-2 {{ $isDone ? 'line-through text-gray-400 dark:text-gray-500' : '' }}">
+                    {{ $task->title }}
+                </h4>
+            </div>
         </div>
 
         {{-- Meta Counters Row (Checklist, Chat, Attachments) --}}

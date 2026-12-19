@@ -54,6 +54,7 @@
     onclick="openTask({{ $task->id }})">
     {{-- 1. Name + Drag handle + Checkbox (col-span-4) --}}
     <div class="col-span-4 flex items-center gap-2.5 min-w-0 pr-2">
+        @if(empty($showProject))
         <span
             class="list-drag-handle cursor-grab active:cursor-grabbing text-gray-300 group-hover:text-gray-500 p-0.5 shrink-0"
             onclick="event.stopPropagation()">
@@ -62,6 +63,7 @@
                     d="M9 5a2 2 0 11-4 0 2 2 0 014 0zM9 12a2 2 0 11-4 0 2 2 0 014 0zM9 19a2 2 0 11-4 0 2 2 0 014 0zM19 5a2 2 0 11-4 0 2 2 0 014 0zM19 12a2 2 0 11-4 0 2 2 0 014 0zM19 19a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
         </span>
+        @endif
         <span data-complete-btn
             class="w-4 h-4 rounded-full flex items-center justify-center transition-colors shrink-0 {{ $isDone ? 'bg-emerald-500 text-white' : 'border-2 border-gray-300 text-transparent' }}">
             <svg class="w-2.5 h-2.5 stroke-[3]" fill="none" stroke="currentColor"
@@ -70,10 +72,20 @@
                     d="M5 13l4 4L19 7" />
             </svg>
         </span>
+        @if(!empty($showProject))
+            {{-- Halaman /tasks (lintas project): judul + nama project --}}
+            <span class="min-w-0 flex flex-col">
+                <span class="text-xs font-bold text-gray-800 dark:text-gray-100 group-hover:text-blue-600 truncate {{ $isDone ? 'line-through text-gray-400 dark:text-gray-500' : '' }}">{{ $task->title }}</span>
+                @if($task->project)
+                    <span class="text-[10.5px] font-semibold text-gray-400 truncate">{{ $task->project->name }}</span>
+                @endif
+            </span>
+        @else
         <span
             class="text-xs font-bold text-gray-800 dark:text-gray-100 group-hover:text-blue-600 truncate {{ $isDone ? 'line-through text-gray-400 dark:text-gray-500' : '' }}">
             {{ $task->title }}
         </span>
+        @endif
     </div>
 
     {{-- 2. Priority (col-span-1) --}}

@@ -309,7 +309,7 @@
         </a>
 
         {{-- Tasks Card --}}
-        <a href="{{ route('projects.index') }}" class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-200 p-5 flex flex-col justify-between">
+        <a href="{{ route('tasks.all') }}" class="group bg-white dark:bg-gray-850 rounded-2xl border border-slate-200/80 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-200 p-5 flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Task Completion</span>
