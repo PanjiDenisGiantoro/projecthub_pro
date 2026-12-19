@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Workspace Analytics')
-@section('page-title', 'Workspace Analytics')
+@section('title', 'Projects Analytics')
+@section('page-title', 'Projects Analytics')
 
 @section('content')
 @php
@@ -22,7 +22,7 @@
                     Real-time Intelligence & Telemetry
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                    Workspace Analytics
+                    Projects Analytics
                 </h1>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
                     <span>Metrik produktivitas tim, penyelesaian tugas, dan status SLA.</span>

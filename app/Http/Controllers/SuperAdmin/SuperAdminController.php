@@ -375,7 +375,7 @@ class SuperAdminController extends Controller
             'price_display', 'price_period', 'duration_days',
             'cta_label', 'cta_type', 'sort_order',
             'icon', 'color', 'fitur_text', 'hris_feature',
-            'min_users', 'max_workspaces', 'max_projects', 'storage_label', 'support_label',
+            'min_users', 'max_projects', 'storage_label', 'support_label',
         ]);
 
         $data['price']       = $request->boolean('is_custom_price') ? null : $request->input('price', 0);

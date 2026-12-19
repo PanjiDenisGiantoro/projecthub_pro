@@ -143,12 +143,6 @@
                             @endforeach
                         </tr>
                         <tr>
-                            <td class="sticky left-0 z-10 bg-slate-800 px-5 py-3 text-xs font-medium text-slate-400">Workspace (Team)</td>
-                            @foreach($tierPackages as $p)
-                                <td class="px-5 py-3 text-center text-slate-200 {{ $p->is_popular ? 'bg-white/[0.03]' : '' }}">{{ $p::limitDisplay($p->max_workspaces) }}</td>
-                            @endforeach
-                        </tr>
-                        <tr>
                             <td class="sticky left-0 z-10 bg-slate-800 px-5 py-3 text-xs font-medium text-slate-400">Project</td>
                             @foreach($tierPackages as $p)
                                 <td class="px-5 py-3 text-center text-slate-200 {{ $p->is_popular ? 'bg-white/[0.03]' : '' }}">{{ $p::limitDisplay($p->max_projects) }}</td>
@@ -475,11 +469,7 @@
 
                 {-- Kuota & platform (tabel perbandingan) --}
                 <div x-show="form.type === 'tier'" class="space-y-3 p-3 bg-slate-800/60 rounded-xl border border-white/5">
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="space-y-1.5">
-                            <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Maks. Workspace</label>
-                            <input type="number" name="max_workspaces" x-model.number="form.max_workspaces" min="0" placeholder="kosong = unlimited" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-blue-500/60">
-                        </div>
+                    <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1.5">
                             <label class="text-xs font-medium text-slate-400 uppercase tracking-wide">Maks. Project</label>
                             <input type="number" name="max_projects" x-model.number="form.max_projects" min="0" placeholder="kosong = unlimited" class="w-full bg-slate-800 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-blue-500/60">

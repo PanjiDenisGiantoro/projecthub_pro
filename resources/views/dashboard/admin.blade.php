@@ -14,7 +14,7 @@
             <div>
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-100/70 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
-                    Workspace Overview
+                    Projects Overview
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     Welcome back, {{ auth()->user()->name }}
@@ -29,7 +29,7 @@
                 {{-- Simple / Full View Mode Toggle --}}
                 <div data-tour="view-mode"
                      class="inline-flex items-center p-1 rounded-xl bg-white/90 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs text-xs font-semibold"
-                     role="group" aria-label="Workspace view mode">
+                     role="group" aria-label="Dashboard view mode">
                     <button type="button" @click="setUiMode('simple')"
                             :class="uiMode === 'simple' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'"
                             class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"
@@ -175,7 +175,7 @@
         @endcan
     </div>
 
-    {{-- ── Quick Start Checklist (Auto-shown for new/light workspaces) ──────── --}}
+    {{-- ── Quick Start Checklist (Auto-shown for new/light companies) ──────── --}}
     @php
         $qsProjectsTotal = $stats['projects']['total'] ?? 0;
         $qsTasksTotal    = $stats['tasks']['total'] ?? 0;
@@ -206,7 +206,7 @@
                             {{ $qsDoneCount }}/3 completed
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Follow these 3 simple steps to get your workspace up and running.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Follow these 3 simple steps to get your projects up and running.</p>
                 </div>
             </div>
             <button type="button"
@@ -224,7 +224,7 @@
                 </span>
                 <div class="min-w-0">
                     <p class="text-xs font-bold {{ $qsStep1Done ? 'text-emerald-700 dark:text-emerald-300 line-through' : 'text-slate-800 dark:text-slate-100' }}">Create your first project</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Set up a workspace board for your team</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Set up a project board for your team</p>
                 </div>
             </a>
 
@@ -800,7 +800,7 @@
     {{-- Simple Mode Hint Bar --}}
     <div x-show="uiMode === 'simple'" x-cloak
          class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-slate-50/80 dark:bg-gray-850/60 border border-dashed border-slate-200 dark:border-gray-700 text-xs text-slate-500 dark:text-slate-400">
-        <span>You are viewing <strong class="text-slate-700 dark:text-slate-200">Simple Mode</strong> (essential workspace overview).</span>
+        <span>You are viewing <strong class="text-slate-700 dark:text-slate-200">Simple Mode</strong> (essential projects overview).</span>
         <button type="button" @click="setUiMode('full')"
                 class="inline-flex items-center gap-1.5 font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer shrink-0">
             Switch to Full Mode for charts, sprints &amp; tickets &rarr;

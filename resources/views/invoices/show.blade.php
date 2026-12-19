@@ -103,7 +103,7 @@
                 <div class="flex items-center gap-3 mb-2">
                     <img src="{{ asset('flovig_icon.png') }}" alt="Flovig" class="w-9 h-9 object-contain">
                     <div>
-                        <h2 class="text-lg font-black tracking-tight text-slate-900 dark:text-white">FLOVIG WORKSPACE</h2>
+                        <h2 class="text-lg font-black tracking-tight text-slate-900 dark:text-white">FLOVIG PROJECTS</h2>
                         <p class="text-[11px] text-slate-400">Enterprise Project Management & Invoicing</p>
                     </div>
                 </div>

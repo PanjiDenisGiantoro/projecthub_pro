@@ -506,7 +506,7 @@
                             <p class="text-[13px] font-semibold truncate max-w-[9rem]" style="color:var(--ph-user-name)">
                                 {{ auth()->user()->name }}</p>
                             <p class="text-[11px] truncate max-w-[9rem]" style="color:var(--ph-user-role)">
-                                {{ auth()->user()->company->name ?? 'Workspace' }}</p>
+                                {{ auth()->user()->company->name ?? 'Projects' }}</p>
                         </div>
                         @if(auth()->user()->avatar)
                             <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="{{ auth()->user()->name }}"

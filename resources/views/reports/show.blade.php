@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    {{-- ── 2-Column Seamless Workspace Layout (Sidebar + Report Content) ───── --}}
+    {{-- ── 2-Column Seamless Layout (Sidebar + Report Content) ───── --}}
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
 
         {{-- ── Left Sidebar (List of Reports by Category) ──────────────────── --}}
@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        {{-- ── Right Main Workspace (Active Report Filters & Data Table) ───── --}}
+        {{-- ── Right Main Panel (Active Report Filters & Data Table) ───── --}}
         <div class="lg:col-span-3 space-y-5">
 
             {{-- Active Report Header & Filter Card --}}

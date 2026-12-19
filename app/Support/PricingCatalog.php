@@ -61,11 +61,11 @@ class PricingCatalog
     public static function features(): array
     {
         return [
-            'free'       => ['Hingga 8 user', '1 workspace', '1 project', 'Storage 100 MB', 'Web', 'AI', 'Help Center'],
-            'starter'    => ['9–49 user', '3 workspace', '3 project', 'Storage 2 GB', 'Web & Android', 'AI', 'Support jam kerja'],
-            'business'   => ['50–99 user', '10 workspace', '10 project', 'Storage 10 GB', 'Web, iOS & Android', 'AI', 'Priority support + SLA'],
-            'pro'        => ['100–199 user', 'Workspace unlimited', 'Project unlimited', 'Storage 15 GB', 'Web, iOS & Android', 'AI', 'Dedicated support'],
-            'enterprise' => ['200+ user', 'Workspace unlimited', 'Project unlimited', 'Storage custom', 'Web, iOS & Android', 'AI', 'Dedicated support + SLA'],
+            'free'       => ['Hingga 8 user', '1 project', 'Storage 100 MB', 'Web', 'AI', 'Help Center'],
+            'starter'    => ['9–49 user', '3 project', 'Storage 2 GB', 'Web & Android', 'AI', 'Support jam kerja'],
+            'business'   => ['50–99 user', '10 project', 'Storage 10 GB', 'Web, iOS & Android', 'AI', 'Priority support + SLA'],
+            'pro'        => ['100–199 user', 'Project unlimited', 'Storage 15 GB', 'Web, iOS & Android', 'AI', 'Dedicated support'],
+            'enterprise' => ['200+ user', 'Project unlimited', 'Storage custom', 'Web, iOS & Android', 'AI', 'Dedicated support + SLA'],
         ];
     }
 }

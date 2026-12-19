@@ -34,7 +34,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Projects</h1>
-            <p class="text-sm text-gray-500 mt-1">Track, assign, and organize all your team's client engagements in one workspace.</p>
+            <p class="text-sm text-gray-500 mt-1">Track, assign, and organize all your team's client engagements in Projects.</p>
         </div>
         @if(!auth()->user()->hasRole('client'))
             <div class="shrink-0">

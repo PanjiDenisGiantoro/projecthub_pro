@@ -20,7 +20,7 @@
             {{-- Simple / Full View Mode Toggle --}}
             <div data-tour="view-mode"
                  class="inline-flex items-center p-1 rounded-xl bg-white border border-gray-200 shadow-xs text-xs font-semibold"
-                 role="group" aria-label="Workspace view mode">
+                 role="group" aria-label="Dashboard view mode">
                 <button type="button" @click="setUiMode('simple')"
                         :class="uiMode === 'simple' ? 'bg-violet-600 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
                         class="px-3 py-1.5 rounded-lg transition-all cursor-pointer"

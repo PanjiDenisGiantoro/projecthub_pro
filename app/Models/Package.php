@@ -336,10 +336,10 @@ class Package extends Model
         ];
     }
 
-    /** Fitur paket selain kuota user/project/storage (kuota sudah tampil lewat quotaItems()). */
+    /** Fitur paket selain kuota user/project/storage (kuota sudah tampil lewat quotaItems()). Label workspace sudah tidak dipakai di pricing. */
     public function extraFeatures()
     {
-        return $this->features->reject(fn ($f) => preg_match('/\b(user|project|storage)\b/i', (string) $f->label))->values();
+        return $this->features->reject(fn ($f) => preg_match('/\b(user|project|storage|workspace)\b/i', (string) $f->label))->values();
     }
 
     public static function rupiah(?int $value): string
