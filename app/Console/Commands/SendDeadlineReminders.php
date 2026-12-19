@@ -44,7 +44,7 @@ class SendDeadlineReminders extends Command
             try {
                 Mail::send('emails.deadline_reminder', ['task' => $task, 'user' => $user], function($m) use ($user, $task) {
                     $m->to($user->email, $user->name)
-                      ->subject("[ProjectHub] Deadline besok: {$task->title}");
+                      ->subject("[Flovig] Deadline besok: {$task->title}");
                 });
 
                 \App\Models\EmailNotificationLog::create([
@@ -53,7 +53,7 @@ class SendDeadlineReminders extends Command
                     'notifiable_type' => Task::class,
                     'notifiable_id'   => $task->id,
                     'email'           => $user->email,
-                    'subject'         => "[ProjectHub] Deadline besok: {$task->title}",
+                    'subject'         => "[Flovig] Deadline besok: {$task->title}",
                     'status'          => 'sent',
                 ]);
 
@@ -65,7 +65,7 @@ class SendDeadlineReminders extends Command
                     'notifiable_type' => Task::class,
                     'notifiable_id'   => $task->id,
                     'email'           => $user->email,
-                    'subject'         => "[ProjectHub] Deadline besok: {$task->title}",
+                    'subject'         => "[Flovig] Deadline besok: {$task->title}",
                     'status'          => 'failed',
                     'error'           => $e->getMessage(),
                 ]);

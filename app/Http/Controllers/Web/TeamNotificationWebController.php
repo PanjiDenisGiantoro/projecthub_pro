@@ -56,7 +56,7 @@ class TeamNotificationWebController extends Controller
         $ok = $this->notifier->{$method}(
             $webhookUrl,
             'Test Notifikasi',
-            'Ini pesan uji coba dari proyek "' . $project->name . '" di ProjectHub Pro. Kalau ini muncul, integrasi berhasil! 🎉'
+            'Ini pesan uji coba dari proyek "' . $project->name . '" di Flovig. Kalau ini muncul, integrasi berhasil! 🎉'
         );
 
         return back()->with($ok ? 'success' : 'error', $ok

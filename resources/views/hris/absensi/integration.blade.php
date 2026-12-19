@@ -307,7 +307,7 @@
                             <label class="block text-xs font-medium mb-1">Cocokkan karyawan berdasarkan</label>
                             <select name="match_field" x-model="form.match_field" class="w-full rounded-lg border-gray-300 text-sm">
                                 <option value="email">Email</option>
-                                <option value="id">User ID (ProjectHub)</option>
+                                <option value="id">User ID (Flovig)</option>
                             </select>
                         </div>
                         <div>

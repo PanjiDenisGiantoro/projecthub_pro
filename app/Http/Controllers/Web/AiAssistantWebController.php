@@ -94,7 +94,7 @@ class AiAssistantWebController extends Controller
                 'type' => 'function',
                 'function' => [
                     'name'        => 'create_project',
-                    'description' => 'Membuat proyek baru di ProjectHub. Client, manager, tanggal, dan budget bisa diatur user nanti lewat halaman edit proyek.',
+                    'description' => 'Membuat proyek baru di Flovig. Client, manager, tanggal, dan budget bisa diatur user nanti lewat halaman edit proyek.',
                     'parameters'  => [
                         'type'       => 'object',
                         'properties' => [

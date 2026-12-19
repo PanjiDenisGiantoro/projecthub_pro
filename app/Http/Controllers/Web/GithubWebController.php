@@ -106,7 +106,7 @@ class GithubWebController extends Controller
             $data['path'],
             $data['content'],
             $data['sha'],
-            $data['message'] ?: "Update {$data['path']} via ProjectHub"
+            $data['message'] ?: "Update {$data['path']} via Flovig"
         );
 
         if (!($result['ok'] ?? false)) {

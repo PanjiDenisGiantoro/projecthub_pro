@@ -112,7 +112,12 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        // Sengaja tidak memakai MAIL_FROM_NAME / APP_NAME: di server keduanya masih
+        // berisi nama lama (ProjectHubPro), sedangkan nama pengirim harus selalu Flovig.
+        'name' => env('MAIL_BRAND_NAME', 'Flovig'),
     ],
+
+    // Nama brand untuk header / footer / salam penutup semua email (resources/views/vendor/mail).
+    'brand' => env('MAIL_BRAND_NAME', 'Flovig'),
 
 ];
