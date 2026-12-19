@@ -57,15 +57,22 @@ class PricingCatalog
         ];
     }
 
-    /** Ringkasan fitur per kartu (landing page). Tabel lengkap di /daftar dibangun dari kolom kuota. */
+    /**
+     * Isi tabel package_features per paket (urutan = sort_order). Baris kuota (user/project/storage) dipakai landing page;
+     * di /daftar & /billing/renew kuota tampil sebagai chip dari kolom paket, sisanya jadi daftar fitur.
+     * Enterprise: seluruh barisnya tampil sebagai ringkasan di banner "Hubungi Sales".
+     */
     public static function features(): array
     {
+        $all = ['Web, iOS & Android', 'AI', 'Unlimited task, sprint & milestone', 'Semua fitur Flovig'];
+
         return [
-            'free'       => ['Hingga 8 user', '1 project', 'Storage 100 MB', 'Web', 'AI', 'Help Center'],
-            'starter'    => ['9–49 user', '3 project', 'Storage 2 GB', 'Web & Android', 'AI', 'Support jam kerja'],
-            'business'   => ['50–99 user', '10 project', 'Storage 10 GB', 'Web, iOS & Android', 'AI', 'Priority support + SLA'],
-            'pro'        => ['100–199 user', 'Project unlimited', 'Storage 15 GB', 'Web, iOS & Android', 'AI', 'Dedicated support'],
-            'enterprise' => ['200+ user', 'Project unlimited', 'Storage custom', 'Web, iOS & Android', 'AI', 'Dedicated support + SLA'],
+            'free'       => ['Hingga 8 user', '1 project', 'Storage 100 MB', 'Coba gratis 14 hari', ...$all],
+            'starter'    => ['9–49 user', '3 project', 'Storage 2 GB', ...$all, 'Support jam kerja'],
+            'business'   => ['50–99 user', '10 project', 'Storage 10 GB', ...$all, 'Priority support'],
+            'pro'        => ['100–199 user', 'Project unlimited', 'Storage 15 GB', ...$all, 'Dedicated support + SLA'],
+            'enterprise' => ['User 200+', 'Project unlimited', 'Storage custom', 'Dedicated support + SLA'],
+            'custom'     => [...$all, 'Dedicated support + SLA'],
         ];
     }
 }

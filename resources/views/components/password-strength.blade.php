@@ -3,7 +3,7 @@
     Aturan harus sama dengan Password::defaults() di AppServiceProvider.
     Pakai: <x-password-strength name="password" />
 --}}
-@props(['name' => 'password'])
+@props(['name' => 'password', 'compact' => false])
 
 <div x-data="{
         pw: '',
@@ -34,6 +34,14 @@
               :class="score === 4 ? 'text-emerald-500' : (score >= 2 ? 'text-amber-500' : 'text-rose-500')"
               x-show="pw.length" x-text="level"></span>
     </div>
+    @if($compact)
+    {{-- Ringkas: satu baris aturan, tiap aturan jadi hijau begitu terpenuhi. --}}
+    <p class="mt-2 text-xs text-slate-400">
+        <template x-for="(r, i) in [{ t: 'Minimal 8 karakter', ok: rules[0].ok }, { t: 'huruf besar & kecil', ok: rules[1].ok }, { t: 'angka', ok: rules[2].ok }, { t: 'simbol', ok: rules[3].ok }]" :key="r.t">
+            <span><span x-show="i > 0"> · </span><span :class="r.ok ? 'text-emerald-600' : ''" x-text="r.t"></span></span>
+        </template>
+    </p>
+    @else
     <ul class="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-0.5">
         <template x-for="r in rules" :key="r.label">
             <li class="flex items-center gap-1 text-[11px]" :class="r.ok ? 'text-emerald-500' : 'text-slate-400'">
@@ -45,4 +53,5 @@
             </li>
         </template>
     </ul>
+    @endif
 </div>

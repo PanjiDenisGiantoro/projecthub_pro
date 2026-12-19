@@ -55,6 +55,9 @@ class PackageSeeder extends Seeder
 
         foreach ($features as $slug => $labels) {
             $package = Package::where('slug', $slug)->first();
+            if (! $package) {
+                continue; // mis. template 'custom' belum dibuat
+            }
             $package->features()->delete();
             foreach ($labels as $i => $label) {
                 $package->features()->create(['label' => $label, 'sort_order' => $i]);

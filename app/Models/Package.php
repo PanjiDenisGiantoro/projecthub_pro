@@ -342,6 +342,32 @@ class Package extends Model
         return $this->features->reject(fn ($f) => preg_match('/\b(user|project|storage|workspace)\b/i', (string) $f->label))->values();
     }
 
+    /**
+     * Fitur tambahan sebagai satu kalimat untuk teks ringkas, mis.
+     * "Web, iOS & Android, AI, unlimited task, sprint & milestone, dan dedicated support + SLA".
+     */
+    public function extraFeaturesSentence(): string
+    {
+        $items = $this->extraFeatures()->pluck('label')->map(fn ($l) => self::lowerLabel($l))->values();
+
+        return $items->count() > 1
+            ? $items->slice(0, -1)->implode(', ') . ', dan ' . $items->last()
+            : (string) $items->first();
+    }
+
+    /**
+     * Huruf pertama label dikecilkan supaya enak dibaca di tengah kalimat ("Dedicated support" → "dedicated support"),
+     * kecuali nama/singkatan ("Web", "AI", "iOS", "Flovig").
+     */
+    public static function lowerLabel(string $label): string
+    {
+        $first = strtok($label, ' ,');
+
+        return preg_match('/^[A-Z][a-z]+$/', (string) $first) && ! in_array($first, ['Web', 'Flovig'], true)
+            ? lcfirst($label)
+            : $label;
+    }
+
     public static function rupiah(?int $value): string
     {
         return 'Rp ' . number_format((int) $value, 0, ',', '.');

@@ -21,18 +21,19 @@
 @php
     $registerTiers = $tiers->where('cta_type', 'register');
     $contactTiers  = $tiers->where('cta_type', '!=', 'register');
-    $inputCls      = 'w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+    $maxYearlySaving = $registerTiers->map(fn ($t) => $t->yearlySavingPercent())->max() ?? 0;
+    $inputCls      = 'w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 @endphp
-<body class="min-h-screen bg-gray-50 px-4 py-10">
+<body class="min-h-screen bg-slate-50 px-4 py-10 text-slate-900">
 
-<div class="w-full max-w-6xl mx-auto" x-data="registerForm()">
+<div class="w-full max-w-[1160px] mx-auto" x-data="registerForm()">
     {{-- Header --}}
-    <div class="text-center mb-8">
-        <a href="/" class="inline-flex items-center mb-4">
+    <div class="text-center mb-10">
+        <a href="/" class="inline-flex items-center mb-5">
             <img src="{{ asset('flovig_logo.png') }}" alt="Flovig" class="h-9 w-auto object-contain">
         </a>
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Buat akun baru</h1>
-        <p class="text-gray-500 text-sm mt-1">Coba gratis 14 hari, tanpa kartu kredit. Upgrade kapan saja.</p>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Buat akun baru</h1>
+        <p class="text-slate-500 text-base mt-2">Coba gratis 14 hari dengan paket Basic, tanpa kartu kredit. Upgrade kapan saja.</p>
     </div>
 
     @if(session('status'))
@@ -68,156 +69,139 @@
 
         {{-- ── 1. Pilih paket ─────────────────────────────────────────── --}}
         <section class="mb-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900"><span class="text-blue-600">1.</span> Pilih Paket</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Harga per user, belum termasuk PPN {{ $ppnRate ? \App\Models\PpnRate::formatRate($ppnRate->rate) : "" }}.</p>
+                    <h2 class="text-xl font-bold text-slate-900"><span class="text-blue-600">1.</span> Pilih paket</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Harga per user, belum termasuk PPN {{ $ppnRate ? \App\Models\PpnRate::formatRate($ppnRate->rate) : '' }}.</p>
                 </div>
-                <div class="inline-flex self-start sm:self-auto rounded-full bg-white border border-gray-200 p-1 text-xs font-semibold">
-                    <button type="button" @click="cycle = 'monthly'" class="px-4 py-1.5 rounded-full transition-colors"
-                            :class="cycle === 'monthly' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900'">Bulanan</button>
-                    <button type="button" @click="cycle = 'yearly'" class="px-4 py-1.5 rounded-full transition-colors"
-                            :class="cycle === 'yearly' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:text-gray-900'">
-                        Tahunan <span :class="cycle === 'yearly' ? 'text-blue-100' : 'text-emerald-600'">hemat 30%</span>
-                    </button>
-                </div>
+                @include('billing._cycle-toggle', ['maxSaving' => $maxYearlySaving])
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach($registerTiers as $tier)
                     <button type="button" @click="plan = '{{ $tier->slug }}'"
                             class="relative flex flex-col text-left rounded-2xl border-2 p-5 transition-all"
-                            :class="plan === '{{ $tier->slug }}' ? 'border-blue-600 bg-blue-50/40' : 'border-gray-200 hover:border-gray-300 bg-white'">
+                            :class="plan === '{{ $tier->slug }}' ? 'border-blue-600 bg-blue-50/50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'">
                         @if($tier->is_popular)
-                            <span class="absolute -top-2 left-5 bg-blue-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Paling Populer</span>
+                            <span class="absolute -top-2.5 left-6 bg-blue-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Paling Populer</span>
                         @endif
-                        <div class="flex items-center justify-between">
-                            <p class="text-sm font-bold text-gray-900">{{ $tier->name }}</p>
-                            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center"
-                                  :class="plan === '{{ $tier->slug }}' ? 'border-blue-600 bg-blue-600' : 'border-gray-300'">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-lg font-bold text-slate-900">{{ $tier->name }}</p>
+                                <p class="text-sm text-slate-500">{{ $tier->tagline }}</p>
+                            </div>
+                            <span class="mt-1 w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center"
+                                  :class="plan === '{{ $tier->slug }}' ? 'border-blue-600 bg-blue-600' : 'border-slate-300'">
                                 <svg x-show="plan === '{{ $tier->slug }}'" class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                 </svg>
                             </span>
                         </div>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ $tier->tagline }}</p>
 
-                        <div class="mt-3">
+                        <div class="mt-5">
                             @if($tier->price > 0)
-                                <p class="text-2xl font-extrabold text-gray-900" x-text="rp(cycle === 'yearly' ? {{ $tier->pricePerUser('yearly') * 12 }} : {{ $tier->price }})">{{ $tier::rupiah($tier->price) }}</p>
-                                <p class="text-xs text-gray-500" x-text="cycle === 'yearly' ? '/ user / tahun' : '/ user / bulan'">/ user / bulan</p>
+                                <p class="text-3xl font-extrabold tracking-tight text-slate-900" x-text="rp(cycle === 'yearly' ? {{ $tier->pricePerUser('yearly') * 12 }} : {{ $tier->price }})">{{ $tier::rupiah($tier->price) }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5" x-text="cycle === 'yearly' ? '/ user / tahun' : '/ user / bulan'">/ user / bulan</p>
+                                @if($tier->yearlySavingPercent())
+                                    <p class="text-xs font-semibold text-emerald-600 mt-1"
+                                       x-text="cycle === 'yearly' ? 'Hemat {{ $tier->yearlySavingPercent() }}% dibanding bulanan' : 'Hemat {{ $tier->yearlySavingPercent() }}% bila tahunan'">Hemat {{ $tier->yearlySavingPercent() }}% bila tahunan</p>
+                                @endif
                             @else
-                                <p class="text-2xl font-extrabold text-gray-900">{{ $tier->priceDisplay() }}</p>
-                                <p class="text-xs text-gray-500">{{ $tier->price_period }}</p>
+                                <p class="text-3xl font-extrabold tracking-tight text-slate-900">{{ $tier->priceDisplay() }}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">selama {{ $tier->price_period }}</p>
+                                <p class="text-xs font-semibold text-emerald-600 mt-1">Tanpa kartu kredit</p>
                             @endif
                         </div>
 
                         @include('billing._quota', ['package' => $tier])
-
-                        <ul class="mt-4 pt-4 border-t border-gray-100 space-y-1.5 text-gray-600">
-                            @foreach($tier->extraFeatures() as $feature)
-                                <li class="flex items-start gap-1.5 text-xs">
-                                    <svg class="w-3.5 h-3.5 mt-0.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    {{ $feature->label }}
-                                </li>
-                            @endforeach
-                        </ul>
+                        @include('billing._features', ['package' => $tier])
                     </button>
                 @endforeach
             </div>
 
             {{-- ── Paket Custom: atur sendiri user, storage & project, harga dihitung & langsung bayar ── --}}
             @if($customData)
-            <div @click="selectCustom()" role="button"
-                 class="mt-3 rounded-2xl border-2 bg-white p-5 sm:p-6 cursor-pointer transition-colors"
-                 :class="plan === 'custom' ? 'border-blue-600 bg-blue-50/40' : 'border-gray-200 hover:border-gray-300'">
-                <div class="flex items-start justify-between gap-3">
+            <div class="mt-4 rounded-2xl border-2 bg-white px-6 py-5 transition-colors"
+                 :class="plan === 'custom' ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200'">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <p class="text-sm font-bold text-gray-900">Custom <span class="font-normal text-gray-500">· Atur sendiri jumlah user, storage & project.</span></p>
-                        <p class="text-xs text-gray-500 mt-0.5">
+                        <p class="text-base font-bold text-slate-900">Custom <span class="font-normal text-slate-500">· atur sendiri jumlah user, storage & project</span></p>
+                        <p class="text-sm text-slate-500 mt-0.5">
                             Mulai {{ \App\Models\Package::rupiah($customData['price']) }} / user / bulan · termasuk {{ $customData['included_gb'] }} GB & {{ $customData['included_projects'] }} project
-                            @if($customTemplate->support_label) · {{ $customTemplate->support_label }}@endif
+                            @if($customTemplate->support_label) · {{ \App\Models\Package::lowerLabel($customTemplate->support_label) }}@endif
                         </p>
                     </div>
-                    <span class="w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center"
-                          :class="plan === 'custom' ? 'border-blue-600 bg-blue-600' : 'border-gray-300'">
-                        <svg x-show="plan === 'custom'" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
-                    </span>
+                    <button type="button" @click="plan === 'custom' ? (plan = 'free') : selectCustom()"
+                            class="shrink-0 px-5 py-2.5 rounded-xl border text-sm font-semibold transition-colors"
+                            :class="plan === 'custom' ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700' : 'border-blue-600 text-blue-600 hover:bg-blue-50'"
+                            x-text="plan === 'custom' ? 'Custom dipilih' : 'Pilih Custom'">Pilih Custom</button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-4">
-                    <div>
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-gray-600 uppercase tracking-wide">User</span>
-                            <span class="font-bold text-gray-900" x-text="customUsers.toLocaleString('id-ID') + ' user'"></span>
+                <div x-show="plan === 'custom'" x-cloak>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-slate-600 uppercase tracking-wide">User</span>
+                                <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="customUsers.toLocaleString('id-ID') + ' user'"></span>
+                            </div>
+                            <input type="range" :value="customUsers" @input="selectCustom(); setUsers($event.target.value)"
+                                   :min="tiers.custom.min" :max="tiers.custom.max" step="1" class="w-full mt-3 accent-blue-600">
+                            <div class="flex justify-between text-[11px] text-slate-400"><span x-text="tiers.custom.min"></span><span x-text="tiers.custom.max"></span></div>
                         </div>
-                        <input type="range" :value="customUsers" @input="selectCustom(); setUsers($event.target.value)"
-                               :min="tiers.custom.min" :max="tiers.custom.max" step="1" class="w-full mt-2 accent-blue-600">
-                        <div class="flex justify-between text-[11px] text-gray-400"><span x-text="tiers.custom.min"></span><span x-text="tiers.custom.max"></span></div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-slate-600 uppercase tracking-wide">Storage</span>
+                                <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="fmtGb(customStorageGb)"></span>
+                            </div>
+                            <input type="range" x-model.number="custom.storageIdx" min="0" :max="custom.storage_steps.length - 1" step="1" class="w-full mt-3 accent-blue-600">
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span x-text="fmtGb(custom.storage_steps[0]) + ' (termasuk)'"></span>
+                                <span x-text="fmtGb(custom.storage_steps[custom.storage_steps.length - 1])"></span>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-slate-600 uppercase tracking-wide">Project</span>
+                                <span class="font-bold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" x-text="custom.unlimited ? 'Unlimited' : custom.projects + ' project'"></span>
+                            </div>
+                            <input type="range" x-model.number="custom.projects" :min="custom.included_projects" :max="custom.max_projects" step="1"
+                                   :disabled="custom.unlimited" class="w-full mt-3 accent-blue-600" :class="custom.unlimited ? 'opacity-40' : ''">
+                            <div class="flex justify-between items-center text-[11px] text-slate-400">
+                                <span x-text="custom.included_projects + ' (termasuk)'"></span>
+                                <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer">
+                                    <input type="checkbox" x-model="custom.unlimited" class="accent-blue-600"> Unlimited
+                                </label>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-gray-600 uppercase tracking-wide">Storage</span>
-                            <span class="font-bold text-gray-900" x-text="fmtGb(customStorageGb)"></span>
-                        </div>
-                        <input type="range" x-model.number="custom.storageIdx" @input="selectCustom()" min="0" :max="custom.storage_steps.length - 1" step="1" class="w-full mt-2 accent-blue-600">
-                        <div class="flex justify-between text-[11px] text-gray-400">
-                            <span x-text="fmtGb(custom.storage_steps[0]) + ' (termasuk)'"></span>
-                            <span x-text="fmtGb(custom.storage_steps[custom.storage_steps.length - 1])"></span>
-                        </div>
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+                        <span>
+                            Tambahan: storage <span class="font-semibold" x-text="rp(customAddon.storage)"></span>
+                            · project <span class="font-semibold" x-text="rp(customAddon.projects)"></span> / bulan
+                        </span>
+                        <span class="font-semibold text-slate-900" x-text="'± ' + rp(customMonthly) + ' / bulan (sebelum PPN & promo)'"></span>
                     </div>
-                    <div>
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-gray-600 uppercase tracking-wide">Project</span>
-                            <span class="font-bold text-gray-900" x-text="custom.unlimited ? 'Unlimited' : custom.projects + ' project'"></span>
-                        </div>
-                        <input type="range" x-model.number="custom.projects" @input="selectCustom()" :min="custom.included_projects" :max="custom.max_projects" step="1"
-                               :disabled="custom.unlimited" class="w-full mt-2 accent-blue-600" :class="custom.unlimited ? 'opacity-40' : ''">
-                        <div class="flex justify-between items-center text-[11px] text-gray-400">
-                            <span x-text="custom.included_projects + ' (termasuk)'"></span>
-                            <label class="inline-flex items-center gap-1.5 text-gray-600 cursor-pointer" @click.stop>
-                                <input type="checkbox" x-model="custom.unlimited" @change="selectCustom()" class="accent-blue-600"> Unlimited
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gray-600">
-                    <span>
-                        Tambahan: storage <span class="font-semibold" x-text="rp(customAddon.storage)"></span>
-                        · project <span class="font-semibold" x-text="rp(customAddon.projects)"></span> / bulan
-                    </span>
-                    <span class="font-semibold text-gray-900" x-text="'± ' + rp(customMonthly) + ' / bulan (sebelum PPN & promo)'"></span>
                 </div>
             </div>
             @endif
 
             {{-- Paket contact-sales (mis. Enterprise) — tidak bisa dipilih langsung --}}
             @foreach($contactTiers as $tier)
-                <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4">
-                    <div class="flex-1">
-                        <p class="text-sm font-bold text-gray-900">{{ $tier->name }} <span class="font-normal text-gray-500">· {{ $tier->tagline }}</span></p>
-                        <p class="text-xs text-gray-500 mt-0.5">
-                            <span class="font-semibold text-gray-700">{{ collect($tier->quotaItems())->map(fn ($q) => $q['label'] . ' ' . $q['short'])->implode(' · ') }}</span>
-                            @if($tier->extraFeatures()->isNotEmpty()) · {{ $tier->extraFeatures()->pluck('label')->implode(' · ') }}@endif
-                        </p>
-                    </div>
-                    <a href="mailto:sales@projecthubpro.id?subject={{ urlencode('Paket ' . $tier->name . ' Flovig') }}" class="shrink-0 text-center px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">{{ $tier->cta_label }}</a>
-                </div>
+                @include('billing._enterprise-banner', ['package' => $tier])
             @endforeach
         </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
             {{-- ── 2. Data akun ─────────────────────────────────────────── --}}
-            <section class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8 space-y-4">
+            <section class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 space-y-5">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900"><span class="text-blue-600">2.</span> Data Akun</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Akun ini menjadi admin perusahaan Anda.</p>
+                    <h2 class="text-xl font-bold text-slate-900"><span class="text-blue-600">2.</span> Data akun</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Akun ini menjadi admin perusahaan Anda.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <label for="name" class="block text-sm font-semibold text-slate-800 mb-1.5">Nama lengkap</label>
                         <input type="text" id="name" name="name" value="{{ old('name', $prefillName) }}" required autofocus autocomplete="name"
                                data-fv-label="Nama lengkap" data-fv-hint="Nama Anda sebagai admin perusahaan, tampil di profil & aktivitas tim."
                                placeholder="Budi Santoso" class="{{ $inputCls }} @error('name') fv-invalid @enderror">
@@ -225,7 +209,7 @@
                     </div>
 
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Kerja <span class="text-red-500">*</span></label>
+                        <label for="email" class="block text-sm font-semibold text-slate-800 mb-1.5">Email kerja</label>
                         <input type="email" id="email" name="email" value="{{ old('email', $prefillEmail) }}" required autocomplete="email"
                                data-fv-label="Email kerja" data-fv-hint="Dipakai untuk login, verifikasi akun, dan menerima tagihan."
                                placeholder="budi@perusahaan.com" class="{{ $inputCls }} @error('email') fv-invalid @enderror">
@@ -234,7 +218,7 @@
                 </div>
 
                 <div>
-                    <label for="company_name" class="block text-sm font-medium text-gray-700 mb-1">Nama Perusahaan <span class="text-red-500">*</span></label>
+                    <label for="company_name" class="block text-sm font-semibold text-slate-800 mb-1.5">Nama perusahaan</label>
                     <input type="text" id="company_name" name="company_name" value="{{ old('company_name') }}" required autocomplete="organization"
                            data-fv-label="Nama perusahaan" data-fv-hint="Nama organisasi Anda di Flovig. Harus unik, belum pernah didaftarkan."
                            placeholder="PT Maju Bersama" class="{{ $inputCls }} @error('company_name') fv-invalid @enderror">
@@ -243,7 +227,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
+                        <label for="password" class="block text-sm font-semibold text-slate-800 mb-1.5">Password</label>
                         <div class="relative">
                             <input :type="showPassword ? 'text' : 'password'" id="password" name="password" required minlength="8" autocomplete="new-password"
                                    data-fv-label="Password" data-fv-strong data-fv-hint="Minimal 8 karakter, kombinasi huruf besar, huruf kecil, angka, dan simbol."
@@ -260,11 +244,11 @@
                             </button>
                         </div>
                         <p class="fv-error" data-fv-error="password">@error('password'){{ $message }}@enderror</p>
-                        <x-password-strength name="password" />
+                        <x-password-strength name="password" compact />
                     </div>
 
                     <div>
-                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
+                        <label for="password_confirmation" class="block text-sm font-semibold text-slate-800 mb-1.5">Konfirmasi password</label>
                         <div class="relative">
                             <input :type="showPasswordConfirmation ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required autocomplete="new-password"
                                    data-fv-label="Konfirmasi password" data-fv-match="password" data-fv-hint="Ketik ulang password yang sama persis dengan kolom Password."
@@ -286,16 +270,16 @@
 
                 @if($modules->isNotEmpty())
                 <div class="pt-2">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Modul Aplikasi <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-semibold text-slate-800 mb-0.5">Modul aplikasi</label>
                     <p class="text-xs text-gray-500 mb-2">Pilih modul yang ingin Anda aktifkan. Bisa diubah lagi nanti.</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" data-fv-group="modules[]" data-fv-label="Pilih minimal satu modul aplikasi.">
                         @foreach($modules as $module)
-                        <label class="flex items-start gap-2.5 rounded-xl border border-gray-200 p-3 cursor-pointer hover:border-gray-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                        <label class="flex items-start gap-3 rounded-xl border border-slate-200 px-4 py-3.5 cursor-pointer hover:border-slate-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/60">
                             <input type="checkbox" name="modules[]" value="{{ $module->slug }}" x-model="modules"
                                    class="mt-0.5 w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                             <span>
-                                <span class="block text-sm font-medium text-gray-900">{{ $module->name }}</span>
+                                <span class="block text-sm font-semibold text-slate-900">{{ $module->name }}</span>
                                 @if($module->description)
                                 <span class="block text-xs text-gray-500">{{ $module->description }}</span>
                                 @endif
@@ -309,33 +293,33 @@
             </section>
 
             {{-- ── 3. Ringkasan + kode promo ───────────────────────────── --}}
-            <aside class="lg:col-span-2 lg:sticky lg:top-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
+            <aside class="lg:col-span-2 lg:sticky lg:top-4 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 space-y-5">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900"><span class="text-blue-600">3.</span> Ringkasan</h2>
-                    <p class="text-sm text-gray-500 mt-0.5">
-                        Paket <span class="font-semibold text-gray-900" x-text="tier?.name ?? '-'"></span>
-                        <span x-show="isPaid" x-text="'· ' + (cycle === 'yearly' ? 'Tahunan' : 'Bulanan')"></span>
+                    <h2 class="text-xl font-bold text-slate-900"><span class="text-blue-600">3.</span> Ringkasan</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">
+                        Paket <span class="font-semibold text-slate-900" x-text="tier?.name ?? '-'"></span>
+                        <span x-text="'· ' + (isPaid ? (cycle === 'yearly' ? 'Tahunan' : 'Bulanan') : 'masa coba')"></span>
                     </p>
                 </div>
 
                 {{-- Jumlah user — paket otomatis pindah ke yang rentang usernya cocok --}}
                 <div>
-                    <label for="user_count" class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Jumlah User</label>
-                    <div class="flex items-stretch rounded-lg border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500">
-                        <button type="button" @click="setUsers(clampedUsers - 1)" class="px-3 text-gray-500 hover:bg-gray-50 text-lg leading-none" aria-label="Kurangi">−</button>
+                    <label for="user_count" class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Jumlah user</label>
+                    <div class="flex items-stretch rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500">
+                        <button type="button" @click="setUsers(clampedUsers - 1)" class="w-12 bg-slate-50 text-slate-600 hover:bg-slate-100 text-lg leading-none" aria-label="Kurangi">−</button>
                         <input id="user_count" type="number" min="1" inputmode="numeric" x-model.number="users"
                                @change="setUsers(users)" @keydown.enter.prevent="$event.target.blur()"
-                               class="w-full border-0 text-center text-sm font-semibold focus:ring-0 focus:outline-none py-2">
-                        <button type="button" @click="setUsers(clampedUsers + 1)" class="px-3 text-gray-500 hover:bg-gray-50 text-lg leading-none" aria-label="Tambah">+</button>
+                               class="w-full border-0 text-center text-base font-bold text-slate-900 focus:ring-0 focus:outline-none py-3">
+                        <button type="button" @click="setUsers(clampedUsers + 1)" class="w-12 bg-slate-50 text-slate-600 hover:bg-slate-100 text-lg leading-none" aria-label="Tambah">+</button>
                     </div>
-                    <p class="text-[11px] text-gray-400 mt-1" x-text="'Paket ' + tier?.name + ' untuk ' + tier?.min + (tier?.max ? '–' + tier.max : '+') + ' user. Ubah jumlah user, paket menyesuaikan otomatis.'"></p>
+                    <p class="text-xs text-slate-500 mt-2">Paket menyesuaikan otomatis dengan jumlah user.</p>
                     <p x-show="usersNote" x-cloak class="text-xs text-blue-700 mt-1" x-text="usersNote"></p>
                 </div>
 
                 {{-- Paket gratis --}}
-                <div x-show="!isPaid" class="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-800">
-                    <p class="font-semibold">Gratis 14 hari</p>
-                    <p class="text-xs mt-0.5 text-emerald-700">Tanpa kartu kredit. Setelah masa coba habis, Anda bisa upgrade ke paket berbayar.</p>
+                <div x-show="!isPaid" class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3.5 text-sm text-emerald-800">
+                    <p class="font-bold">Gratis 14 hari</p>
+                    <p class="text-xs mt-1 leading-relaxed text-emerald-700">Tanpa kartu kredit. Setelah masa coba habis, Anda bisa upgrade ke paket berbayar.</p>
                 </div>
 
                 {{-- Paket berbayar --}}
@@ -406,24 +390,24 @@
                 </div>
 
                 <button type="submit" :disabled="submitting"
-                        class="w-full font-semibold py-3 rounded-xl transition-colors text-sm bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white">
+                        class="w-full font-bold py-3.5 rounded-xl transition-colors text-base bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white shadow-sm">
                     <span x-text="submitting ? 'Memproses...' : (isPaid ? 'Daftar & Lanjut ke Pembayaran' : 'Buat Akun Gratis')"></span>
                 </button>
                 <p class="text-xs text-gray-500 text-center" x-show="isPaid" x-cloak>Setelah mendaftar, pilih metode pembayaran lalu Anda diarahkan ke DOKU. Promo ikut terbawa ke pembayaran.</p>
 
-                <p class="text-center text-sm text-gray-500 pt-2 border-t border-gray-100">
+                <p class="text-center text-sm text-slate-500 pt-4 border-t border-slate-100">
                     Sudah punya akun?
-                    <a href="{{ route('login') }}" class="text-blue-600 hover:underline font-medium">Masuk</a>
+                    <a href="{{ route('login') }}" class="text-blue-600 hover:underline font-bold">Masuk</a>
                 </p>
             </aside>
         </div>
     </form>
 
 
-    <p class="text-center text-xs text-gray-400 mt-6">
+    <p class="text-center text-xs text-slate-500 mt-8">
         Dengan mendaftar, Anda menyetujui
-        <a href="{{ route('legal.terms') }}" target="_blank" class="underline hover:text-gray-600">Syarat & Ketentuan</a>
-        dan <a href="{{ route('legal.privacy') }}" target="_blank" class="underline hover:text-gray-600">Kebijakan Privasi</a> kami.
+        <a href="{{ route('legal.terms') }}" target="_blank" class="text-blue-600 underline hover:text-blue-700">Syarat & Ketentuan</a>
+        dan <a href="{{ route('legal.privacy') }}" target="_blank" class="text-blue-600 underline hover:text-blue-700">Kebijakan Privasi</a> kami.
     </p>
 </div>
 
