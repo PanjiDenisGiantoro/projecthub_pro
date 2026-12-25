@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\BoardTemplateService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class BoardColumnTemplate extends Model
 {
@@ -16,12 +17,20 @@ class BoardColumnTemplate extends Model
     public const CATEGORIES = [
         'umum' => 'Umum',
         'hr' => 'HR',
+        'event' => 'Event',
         'education' => 'Education',
         'marketing' => 'Marketing',
         'sales' => 'Sales',
         'finance' => 'Finance',
         'lainnya' => 'Lainnya',
     ];
+
+    /** Template bawaan sistem + buatan perusahaan user. */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where(fn ($q) => $q->whereNull('company_id')
+            ->when($user->company_id, fn ($q, $id) => $q->orWhere('company_id', $id)));
+    }
 
     public function items()
     {
@@ -54,16 +63,6 @@ class BoardColumnTemplate extends Model
      */
     public function applyTo(Project $project): void
     {
-        DB::transaction(function () use ($project) {
-            foreach ($this->items as $item) {
-                $project->boardColumns()->create([
-                    'name' => $item->name,
-                    'slug' => $item->slug,
-                    'color' => $item->color,
-                    'sort_order' => $item->sort_order,
-                    'is_done' => $item->is_done,
-                ]);
-            }
-        });
+        app(BoardTemplateService::class)->apply($project, $this);
     }
 }

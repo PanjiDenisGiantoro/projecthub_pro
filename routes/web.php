@@ -243,6 +243,8 @@ Route::middleware(['auth', 'check.active', 'verified'])->group(function () {
         Route::post('/projects/{project}/board-columns/bootstrap-default', [BoardColumnWebController::class, 'bootstrapDefault'])->name('board-columns.bootstrap-default');
         Route::put('/projects/{project}/board-columns/{column}', [BoardColumnWebController::class, 'update'])->name('board-columns.update');
         Route::delete('/projects/{project}/board-columns/{column}', [BoardColumnWebController::class, 'destroy'])->name('board-columns.destroy');
+        Route::get('/projects/{project}/board-columns/templates', [BoardColumnWebController::class, 'templates'])->name('board-columns.templates');
+        Route::post('/projects/{project}/board-columns/apply-template', [BoardColumnWebController::class, 'applyTemplate'])->name('board-columns.apply-template');
         Route::post('/projects/{project}/board-columns/reorder', [BoardColumnWebController::class, 'reorder'])->name('board-columns.reorder');
     });
     Route::middleware('can:access projects')->group(function () {

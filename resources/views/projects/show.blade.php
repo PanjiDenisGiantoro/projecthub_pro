@@ -536,6 +536,7 @@
 
                         {{-- FILTER TOOLBAR & VIEW TOGGLE (MATCHING REFERENCE DESIGN) --}}
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2 shrink-0">
                             {{-- Left: View Switcher (Board vs List) --}}
                             <div class="inline-flex items-center gap-1 bg-gray-100/90 dark:bg-gray-800 p-1 rounded-xl shrink-0">
                                 <button type="button" @click="taskView = 'board'"
@@ -556,6 +557,14 @@
                                     </svg>
                                     List
                                 </button>
+                            </div>
+                            @can('edit project')
+                                <button type="button" @click="$dispatch('open-board-template')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-gray-800 hover:bg-gray-50 border border-gray-200/90 dark:border-gray-700 rounded-xl text-xs font-medium text-gray-700 dark:text-gray-300 shadow-2xs transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2H4V5zm0 4h16v10a1 1 0 01-1 1H5a1 1 0 01-1-1V9z" /></svg>
+                                    Template
+                                </button>
+                            @endcan
                             </div>
 
                             {{-- Right: Dropdown Filters --}}
@@ -866,6 +875,13 @@
                                             </svg>
                                             Create Custom Bucket
                                         </button>
+                                        @can('edit project')
+                                            <button type="button" @click="$dispatch('open-board-template')"
+                                                class="inline-flex items-center gap-2 px-6 py-2.5 bg-white dark:bg-gray-800 hover:bg-gray-50 text-gray-700 dark:text-gray-200 border border-gray-300 text-xs sm:text-sm font-bold rounded-full transition shadow-2xs cursor-pointer">
+                                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2H4V5zm0 4h16v10a1 1 0 01-1 1H5a1 1 0 01-1-1V9z" /></svg>
+                                                Use Template
+                                            </button>
+                                        @endcan
                                     @endif
                                 </div>
 
@@ -1536,6 +1552,9 @@
                         </div>
                     </template>
 
+                    @can('edit project')
+                        @include('projects._board_template_modal')
+                    @endcan
                 @endif {{-- /tab tasks --}}
                 {{-- Include Task Detail Modal --}}
                 @include('sprints._task_modal')

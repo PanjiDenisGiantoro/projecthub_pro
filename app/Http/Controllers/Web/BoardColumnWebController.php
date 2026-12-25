@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\BoardColumn;
+use App\Models\BoardColumnTemplate;
 use App\Models\Project;
+use App\Services\BoardTemplateService;
 use App\Support\BoardColumnPalette;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -146,6 +148,52 @@ class BoardColumnWebController extends Controller
         }
 
         return back()->with('success', 'Default agile buckets berhasil dibuat.');
+    }
+
+    /** Daftar template + pratinjau hasilnya untuk project ini (modal di tab Tasks). */
+    public function templates(Project $project, BoardTemplateService $service)
+    {
+        $this->authorize('view', $project);
+
+        $project->load(['boardColumns' => fn ($q) => $q->withCount('tasks')]);
+
+        $templates = BoardColumnTemplate::visibleTo(auth()->user())->with('items')->has('items')->orderBy('id')->get();
+
+        return response()->json([
+            'templates' => $templates->map(function ($t) use ($project, $service) {
+                $preview = $service->preview($project, $t);
+
+                return [
+                    'id' => $t->id,
+                    'name' => $t->name,
+                    'description' => $t->description,
+                    'category' => BoardColumnTemplate::CATEGORIES[$t->category] ?? $t->category,
+                    'columns' => array_map(fn ($c) => [
+                        'name' => $c['name'],
+                        'badge' => BoardColumnPalette::badge($c['color']),
+                        'dot' => BoardColumnPalette::dot($c['color']),
+                    ], $preview['columns']),
+                    'moves' => $preview['moves'],
+                ];
+            }),
+        ]);
+    }
+
+    /** Ganti kolom board memakai template; task yang ada dipindahkan, tidak dihapus. */
+    public function applyTemplate(Request $request, Project $project, BoardTemplateService $service)
+    {
+        $this->authorize('view', $project);
+
+        $data = $request->validate(['template_id' => 'required|integer']);
+        $template = BoardColumnTemplate::visibleTo(auth()->user())->with('items')->has('items')->findOrFail($data['template_id']);
+
+        $service->apply($project, $template);
+
+        activity('project')->performedOn($project)->causedBy(auth()->user())
+            ->withProperties(['template' => $template->name])
+            ->log("Template board diganti ke \"{$template->name}\"");
+
+        return response()->json(['ok' => true]);
     }
 
     public function reorder(Request $request, Project $project)

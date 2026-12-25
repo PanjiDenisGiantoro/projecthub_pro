@@ -36,6 +36,21 @@ class BoardColumnTemplateSeeder extends Seeder
         );
 
         $this->seedTemplate(
+            'Event Organizer',
+            'event',
+            'Alur persiapan acara dari konsep, vendor, sampai hari-H.',
+            [
+                ['name' => 'Ide & Konsep', 'slug' => 'ide_konsep', 'color' => 'gray', 'sort_order' => 0, 'is_done' => false],
+                ['name' => 'Perencanaan', 'slug' => 'perencanaan', 'color' => 'blue', 'sort_order' => 1, 'is_done' => false],
+                ['name' => 'Vendor & Perizinan', 'slug' => 'vendor_perizinan', 'color' => 'indigo', 'sort_order' => 2, 'is_done' => false],
+                ['name' => 'Persiapan', 'slug' => 'persiapan', 'color' => 'amber', 'sort_order' => 3, 'is_done' => false],
+                ['name' => 'Hari-H', 'slug' => 'hari_h', 'color' => 'purple', 'sort_order' => 4, 'is_done' => false],
+                ['name' => 'Selesai', 'slug' => 'selesai', 'color' => 'green', 'sort_order' => 5, 'is_done' => true],
+                ['name' => 'Dibatalkan', 'slug' => 'dibatalkan', 'color' => 'red', 'sort_order' => 6, 'is_done' => true],
+            ]
+        );
+
+        $this->seedTemplate(
             'Pengembangan Materi Edukasi',
             'education',
             'Alur pembuatan materi/kursus dari ide sampai publish.',

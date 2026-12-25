@@ -1,4 +1,5 @@
 {{-- Project Create & Edit Modal Component --}}
+@php($hasBoardTemplates = ! empty($boardTemplates) && count($boardTemplates) > 0)
 <div x-data="projectModalComponent()" @open-project-modal.window="handleOpenEvent($event)"
     @keydown.escape.window="if (isOpen) closeModal()" class="relative">
 
@@ -76,7 +77,22 @@
                             <input type="hidden" name="remove_images[]" :value="img.path">
                         </template>
 
-                        <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                        {{-- Langkah wizard (hanya saat membuat project) --}}
+                        <ol x-show="isWizard()" x-cloak
+                            class="px-6 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 text-xs font-semibold shrink-0">
+                            @foreach([1 => 'Project Details', 2 => 'Board Template'] as $n => $label)
+                                @if($n > 1)
+                                    <li aria-hidden="true" class="flex-1 border-t border-gray-200 dark:border-slate-700"></li>
+                                @endif
+                                <li class="flex items-center gap-2" :aria-current="step === {{ $n }} ? 'step' : null">
+                                    <span class="w-6 h-6 rounded-full flex items-center justify-center"
+                                        :class="step >= {{ $n }} ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-slate-800 text-gray-500'">{{ $n }}</span>
+                                    <span :class="step === {{ $n }} ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'">{{ $label }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+
+                        <div x-show="step === 1" class="flex-1 overflow-y-auto p-6 space-y-5">
 
                             @if(isset($errors) && $errors->any())
                                 <div
@@ -226,10 +242,12 @@
                                     <label
                                         class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">End Date
                                         (Deadline)</label>
-                                    <input type="date" name="end_date" x-model="formData.end_date"
+                                    <input type="date" name="end_date" x-model="formData.end_date" @change="dateError = ''"
                                         class="w-full text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                                 </div>
                             </div>
+
+                            <p x-show="dateError" x-cloak x-text="dateError" role="alert" class="text-xs text-red-500"></p>
 
                             {{-- Budget & Status --}}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -344,10 +362,85 @@
 
                         </div>
 
+                        {{-- Step 2: pilih template board --}}
+                        @if($hasBoardTemplates)
+                            <div x-show="isWizard() && step === 2" x-cloak class="flex-1 overflow-y-auto p-6" x-ref="templateStep">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">Pick the workflow that fits this project. You can change it later from the Tasks tab.</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Board Template">
+                                    {{-- Custom: susun kolom sendiri --}}
+                                    <label class="relative block p-4 rounded-2xl border border-dashed transition cursor-pointer sm:col-span-2"
+                                        :class="isCustom() ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/50 dark:bg-blue-950/20' : 'border-gray-300 dark:border-slate-700 hover:border-blue-300'">
+                                        <input type="radio" name="board_template_id" value="custom" class="sr-only"
+                                            x-model="formData.board_template_id" @change="startCustom()" :disabled="!isWizard()">
+                                        <span class="flex items-center justify-between gap-2">
+                                            <span class="text-sm font-bold text-gray-900 dark:text-white">+ Custom</span>
+                                            <svg x-show="isCustom()" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                        </span>
+                                        <span class="block text-[11px] text-gray-500 dark:text-gray-400 mt-1">Build your own columns, starting from the template you have selected.</span>
+                                    </label>
+                                    <div x-show="isCustom()" x-cloak class="sm:col-span-2 p-4 rounded-2xl border border-gray-200 dark:border-slate-700 space-y-2">
+                                        <template x-for="(c, i) in customColumns" :key="c.key">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="columnDots[c.color]"></span>
+                                                <input type="text" :name="`board_columns[${i}][name]`" x-model="c.name" maxlength="50" :disabled="!isCustom()"
+                                                    placeholder="Column name" :aria-label="`Column ${i + 1} name`" @input="columnError = ''" @keydown.enter.prevent="addColumn()"
+                                                    class="flex-1 min-w-0 text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                                                <select :name="`board_columns[${i}][color]`" x-model="c.color" :disabled="!isCustom()" :aria-label="`Column ${i + 1} color`"
+                                                    class="text-xs border border-gray-300 dark:border-slate-700 dark:bg-slate-800 rounded-xl px-2 py-2 shrink-0">
+                                                    @foreach(\App\Support\BoardColumnPalette::keys() as $color)
+                                                        <option value="{{ $color }}">{{ ucfirst($color) }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <label class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 shrink-0 cursor-pointer">
+                                                    <input type="checkbox" :name="`board_columns[${i}][is_done]`" value="1" x-model="c.is_done" @change="columnError = ''" :disabled="!isCustom()">
+                                                    Done
+                                                </label>
+                                                <button type="button" @click="moveColumn(i)" :disabled="i === 0" title="Move up" aria-label="Move up" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer">&uarr;</button>
+                                                <button type="button" @click="customColumns.splice(i, 1); columnError = ''" :disabled="customColumns.length <= 2" title="Remove" aria-label="Remove column" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer">&times;</button>
+                                            </div>
+                                        </template>
+                                        <p x-show="columnError" x-text="columnError" role="alert" class="text-xs text-red-500"></p>
+                                        <div class="flex items-center justify-between gap-3 pt-1">
+                                            <button type="button" @click="addColumn()" x-show="customColumns.length < 12" class="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer">+ Add column</button>
+                                            <span class="text-[11px] text-gray-500 dark:text-gray-400">Tasks in a Done column count as completed.</span>
+                                        </div>
+                                    </div>
+                                    @foreach($boardTemplates as $bt)
+                                        <label class="relative block p-4 rounded-2xl border transition cursor-pointer"
+                                            :class="formData.board_template_id === '{{ $bt->id }}' ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/50 dark:bg-blue-950/20' : 'border-gray-200 dark:border-slate-700 hover:border-blue-300'">
+                                            <input type="radio" name="board_template_id" value="{{ $bt->id }}" class="sr-only"
+                                                x-model="formData.board_template_id" @change="baseTemplateId = $el.value" :disabled="!isWizard()">
+                                            <span class="flex items-center justify-between gap-2">
+                                                <span class="text-sm font-bold text-gray-900 dark:text-white">{{ $bt->name }}</span>
+                                                <span class="flex items-center gap-1.5 shrink-0">
+                                                    @if($bt->category)
+                                                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">{{ \App\Models\BoardColumnTemplate::CATEGORIES[$bt->category] ?? $bt->category }}</span>
+                                                    @endif
+                                                    <svg x-show="formData.board_template_id === '{{ $bt->id }}'" class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                                </span>
+                                            </span>
+                                            <span class="block text-[11px] text-gray-500 dark:text-gray-400 mt-1">{{ $bt->description }}</span>
+                                            <span class="flex flex-wrap gap-1.5 mt-3">
+                                                @foreach($bt->items as $item)
+                                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold {{ \App\Support\BoardColumnPalette::badge($item->color) }}">
+                                                        <span class="w-1.5 h-1.5 rounded-full {{ \App\Support\BoardColumnPalette::dot($item->color) }}"></span>{{ $item->name }}
+                                                    </span>
+                                                @endforeach
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- Footer Actions --}}
                         <div
                             class="px-6 py-4 bg-gray-50/80 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3 shrink-0">
-                            <button type="button" @click="closeModal()"
+                            <button type="button" x-show="step === 2" x-cloak @click="step = 1" :disabled="submitting"
+                                class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-slate-700 rounded-xl transition cursor-pointer">
+                                &larr; Back
+                            </button>
+                            <button type="button" x-show="step === 1" @click="closeModal()"
                                 class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-slate-700 rounded-xl transition cursor-pointer">
                                 Cancel
                             </button>
@@ -360,7 +453,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
                                 </svg>
                                 <span
-                                    x-text="mode === 'create' ? (submitting ? 'Saving...' : 'Save Project') : (submitting ? 'Updating...' : 'Save Changes')"></span>
+                                    x-text="submitLabel()"></span>
                             </button>
                         </div>
                     </form>
@@ -379,6 +472,17 @@
             actionUrl: '{{ route('projects.store') }}',
             redirectTo: 'index',
             submitting: false,
+            hasTemplates: @json($hasBoardTemplates),
+            defaultTemplateId: @json($hasBoardTemplates ? (string) ($boardTemplates->first(fn ($t) => $t->company_id === null && $t->name === 'Kanban Dasar') ?? $boardTemplates->first())->id : ''),
+            templateColumns: @json(collect($boardTemplates ?? [])->mapWithKeys(fn ($t) => [(string) $t->id => $t->items->map(fn ($i) => ['name' => $i->name, 'color' => $i->color, 'is_done' => $i->is_done])->values()])),
+            columnDots: @json(collect(\App\Support\BoardColumnPalette::keys())->mapWithKeys(fn ($c) => [$c => \App\Support\BoardColumnPalette::dot($c)])),
+            baseTemplateId: '',
+            customColumns: [],
+            columnKey: 0,
+            columnError: '',
+            step: 1,
+            stepChangedAt: 0,
+            dateError: '',
             formData: {
                 id: null,
                 name: '',
@@ -399,6 +503,48 @@
                 { value: 'completed', label: 'Completed', dot: 'bg-blue-600', desc: 'Finished' },
                 { value: 'cancelled', label: 'Cancelled', dot: 'bg-rose-500', desc: 'Cancelled' },
             ],
+
+            isWizard() {
+                return this.mode === 'create' && this.hasTemplates;
+            },
+
+            isCustom() {
+                return this.isWizard() && this.formData.board_template_id === 'custom';
+            },
+
+            // Mulai dari kolom template yang terakhir dipilih; hasil edit user tidak ditimpa.
+            startCustom() {
+                if (this.customColumns.length) return;
+                this.customColumns = (this.templateColumns[this.baseTemplateId] || [])
+                    .map(c => ({ ...c, key: ++this.columnKey }));
+                while (this.customColumns.length < 2) this.addColumn();
+            },
+
+            addColumn() {
+                if (this.customColumns.length >= 12) return;
+                const colors = Object.keys(this.columnDots);
+                this.customColumns.push({ name: '', is_done: false, color: colors[this.customColumns.length % colors.length], key: ++this.columnKey });
+            },
+
+            moveColumn(i) {
+                this.customColumns.splice(i - 1, 0, this.customColumns.splice(i, 1)[0]);
+            },
+
+            customColumnsError() {
+                const names = this.customColumns.map(c => c.name.trim().toLowerCase());
+                if (names.includes('')) return 'Every column needs a name.';
+                if (new Set(names).size !== names.length) return 'Column names must be different.';
+                const done = this.customColumns.filter(c => c.is_done).length;
+                if (!done) return 'Mark at least one column as Done.';
+                if (done === names.length) return 'At least one column must not be Done.';
+                return '';
+            },
+
+            submitLabel() {
+                if (this.mode === 'edit') return this.submitting ? 'Updating...' : 'Save Changes';
+                if (this.submitting) return 'Saving...';
+                return this.isWizard() && this.step === 1 ? 'Next: Choose Template' : 'Create Project';
+            },
 
             getClientName() {
                 if (!this.formData.client_id) return 'Select Client';
@@ -461,7 +607,13 @@
                     end_date: '{{ now()->addMonth()->format('Y-m-d') }}',
                     budget: '',
                     status: 'active',
+                    board_template_id: this.defaultTemplateId,
                 };
+                this.baseTemplateId = this.defaultTemplateId;
+                this.customColumns = [];
+                this.columnError = '';
+                this.step = 1;
+                this.dateError = '';
                 this.existingImages = [];
                 this.newFiles = [];
                 this.newPreviews = [];
@@ -485,6 +637,8 @@
                     budget: p.budget ? Math.round(Number(p.budget)) : '',
                     status: p.status || 'active',
                 };
+                this.step = 1;
+                this.dateError = '';
 
                 // Existing images
                 const imgs = p.images || [];
@@ -548,6 +702,29 @@
 
             handleSubmit(e) {
                 if (this.submitting) {
+                    e.preventDefault();
+                    return;
+                }
+                const { start_date, end_date } = this.formData;
+                if (start_date && end_date && end_date < start_date) {
+                    e.preventDefault();
+                    this.step = 1;
+                    this.dateError = 'End date must be on or after the start date.';
+                    return;
+                }
+                if (this.isWizard() && this.step === 1) {
+                    e.preventDefault();
+                    this.step = 2;
+                    this.stepChangedAt = Date.now();
+                    this.$nextTick(() => this.$refs.templateStep?.scrollTo(0, 0));
+                    return;
+                }
+                // Klik ganda pada "Next" jangan sampai langsung membuat project.
+                if (this.isWizard() && Date.now() - this.stepChangedAt < 500) {
+                    e.preventDefault();
+                    return;
+                }
+                if (this.isCustom() && (this.columnError = this.customColumnsError())) {
                     e.preventDefault();
                     return;
                 }

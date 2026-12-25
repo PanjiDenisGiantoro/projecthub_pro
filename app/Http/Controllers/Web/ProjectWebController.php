@@ -9,13 +9,16 @@ use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\TimeLog;
 use App\Models\User;
+use App\Services\BoardTemplateService;
 use App\Services\GoogleCalendarService;
 use App\Services\NotificationService;
 use App\Services\ProjectBoardService;
+use App\Support\BoardColumnPalette;
 use App\Support\PlanLimits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProjectWebController extends Controller
 {
@@ -144,7 +147,9 @@ class ProjectWebController extends Controller
         $perPage = $this->perPage($request, 6, 'per_page', [6, 9, 12, 24, 48, 100]);
         $projects = $query->latest()->paginate($perPage)->withQueryString();
 
-        return view('projects.index', compact('projects', 'stats', 'clients', 'managers'));
+        $boardTemplates = BoardColumnTemplate::visibleTo($user)->with('items')->has('items')->orderBy('id')->get();
+
+        return view('projects.index', compact('projects', 'stats', 'clients', 'managers', 'boardTemplates'));
     }
 
     public function create()
@@ -169,6 +174,11 @@ class ProjectWebController extends Controller
             'status' => 'nullable|in:draft,active,on_hold,completed,cancelled',
             'images' => 'nullable|array|max:'.Project::MAX_IMAGES,
             'images.*' => 'image|max:2048|mimes:jpg,jpeg,png,gif,webp',
+            'board_template_id' => ['nullable', 'regex:/^(custom|\d+)$/'],
+            'board_columns' => 'exclude_unless:board_template_id,custom|required|array|min:2|max:12',
+            'board_columns.*.name' => 'exclude_unless:board_template_id,custom|required|string|max:50|distinct:ignore_case',
+            'board_columns.*.color' => ['exclude_unless:board_template_id,custom', 'required', Rule::in(BoardColumnPalette::keys())],
+            'board_columns.*.is_done' => 'exclude_unless:board_template_id,custom|nullable|boolean',
         ]);
 
         $project = Project::create([
@@ -177,7 +187,14 @@ class ProjectWebController extends Controller
             'images' => $this->storeProjectImages($request),
         ]);
 
-        BoardColumnTemplate::default()?->applyTo($project);
+        if ($request->input('board_template_id') === 'custom') {
+            app(BoardTemplateService::class)->applyCustom($project, $request->input('board_columns'));
+        } else {
+            $boardTemplate = $request->filled('board_template_id')
+                ? BoardColumnTemplate::visibleTo(auth()->user())->has('items')->find($request->input('board_template_id'))
+                : null;
+            ($boardTemplate ?? BoardColumnTemplate::default())?->applyTo($project);
+        }
 
         // Pembuat, Lead & Client otomatis masuk tim, supaya tidak kehilangan akses ke
         // proyek (non-superadmin hanya melihat proyek yang ia pimpin/ikuti).

@@ -114,7 +114,7 @@ class BoardColumnTemplateWebController extends Controller
         $project = Project::findOrFail($data['project_id']);
 
         if ($project->boardColumns()->exists()) {
-            return back()->with('error', "Proyek \"{$project->name}\" sudah punya kolom board. Hapus kolom yang ada dulu sebelum menerapkan template lain.");
+            return back()->with('error', "Proyek \"{$project->name}\" sudah punya kolom board. Ganti template-nya lewat tombol Template di tab Tasks proyek tersebut.");
         }
 
         $template->load('items');
