@@ -231,7 +231,7 @@ class ProjectWebController extends Controller
         'files'          => 'files',
         'knowledge-base' => 'kb',
         'portal'         => 'portal',
-        'budget'         => 'budget',
+        'finance'        => 'budget',
         'recurring'      => 'recurring',
         'notifications'  => 'notif',
         'chat'           => 'chat',

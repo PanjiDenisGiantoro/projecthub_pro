@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\BillingWebController;
 use App\Http\Controllers\Web\BoardColumnTemplateWebController;
 use App\Http\Controllers\Web\BoardColumnWebController;
 use App\Http\Controllers\Web\BudgetWebController;
+use App\Http\Controllers\Web\ProjectFinanceWebController;
 use App\Http\Controllers\Web\CalendarWebController;
 use App\Http\Controllers\Web\CampaignWebController;
 use App\Http\Controllers\Web\ChatWebController;
@@ -418,6 +419,11 @@ Route::middleware(['auth', 'check.active', 'verified'])->group(function () {
         Route::resource('campaigns', CampaignWebController::class)->only(['index', 'show']);
     });
 
+    // Project Finance — laba/rugi & rekonsiliasi semua project, khusus admin (dicek di controller)
+    Route::get('/project-finance', [ProjectFinanceWebController::class, 'index'])->name('finance.index');
+    Route::get('/project-finance/export', [ProjectFinanceWebController::class, 'export'])->name('finance.export');
+    Route::post('/project-finance/invoices/{invoice}/record', [ProjectFinanceWebController::class, 'recordInvoice'])->name('finance.invoices.record');
+
     // Invoices — sama alasannya, 'create'/'update' (punya /create) duluan sebelum 'access' ({invoice}).
     Route::middleware('can:create invoice')->group(function () {
         Route::resource('invoices', InvoiceWebController::class)->only(['create', 'store']);
@@ -569,8 +575,11 @@ Route::middleware(['auth', 'check.active', 'verified'])->group(function () {
         Route::post('/projects/{project}/files/folders', [ProjectFileWebController::class, 'storeFolder'])->name('project.files.folders.store');
         Route::post('/projects/{project}/files/link', [ProjectFileWebController::class, 'storeLink'])->name('project.files.link.store');
 
+        Route::get('/projects/{project}/budget', [BudgetWebController::class, 'index'])->name('budget.legacy');
         Route::get('/projects/{project}/budget/all', [BudgetWebController::class, 'index'])->name('budget.index');
         Route::post('/projects/{project}/budget', [BudgetWebController::class, 'store'])->name('budget.store');
+        Route::get('/projects/{project}/budget/{budgetEntry}/attachment', [BudgetWebController::class, 'attachment'])->name('budget.attachment');
+        Route::put('/projects/{project}/budget/{budgetEntry}', [BudgetWebController::class, 'update'])->name('budget.update');
         Route::delete('/projects/{project}/budget/{budgetEntry}', [BudgetWebController::class, 'destroy'])->name('budget.destroy');
         Route::patch('/projects/{project}/budget/threshold', [BudgetWebController::class, 'updateThreshold'])->name('budget.threshold');
 

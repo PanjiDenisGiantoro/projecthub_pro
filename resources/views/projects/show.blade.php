@@ -194,7 +194,7 @@
                                             'files': 'Files',
                                             'kb': 'Knowledge Base',
                                             'portal': 'Portal',
-                                            'budget': 'Budget',
+                                            'budget': 'Finance',
                                             'notif': 'Notifications',
                                             'chat': 'Chat'
                                         }[tab] || (tab.charAt(0).toUpperCase() + tab.slice(1))">
@@ -1614,7 +1614,7 @@
                 @endif {{-- /tab files --}}
                 @if($tab === 'budget')
                     {{-- ============================================================
-                    TAB: BUDGET
+                    TAB: FINANCE
                     ============================================================ --}}
                     <div x-show="tab === 'budget'" x-cloak>
                         @include('budget._content')

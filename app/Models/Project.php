@@ -362,6 +362,28 @@ class Project extends Model
         return (float) $this->budgetEntries()->where('type', 'income')->sum('amount');
     }
 
+    /**
+     * Ringkasan keuangan project, dipakai tab Budget & API.
+     * Sisa anggaran dan arus kas sengaja dipisah: pemasukan dari client bukan
+     * tambahan anggaran, jadi tidak boleh ikut dihitung di 'balance'.
+     */
+    public function budgetSummary(): array
+    {
+        $expenses = $this->totalExpenses();
+        $income = $this->totalIncome();
+
+        return [
+            'budget' => (float) $this->budget,
+            'expenses' => $expenses,
+            'income' => $income,
+            'balance' => (float) $this->budget - $expenses,
+            'cash_flow' => $income - $expenses,
+            // Sebelum pajak, supaya sebanding dengan pemasukan yang nanti tercatat.
+            'outstanding' => (float) $this->invoices()->whereIn('status', ['sent', 'overdue'])->sum('subtotal'),
+            'percent' => $this->budgetUsedPercent(),
+        ];
+    }
+
     public function budgetUsedPercent(): float
     {
         if (! $this->budget || $this->budget <= 0) {

@@ -10,9 +10,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class InvoiceWebController extends Controller
 {
@@ -59,7 +57,7 @@ class InvoiceWebController extends Controller
         return view('invoices.index', compact('invoices', 'stats'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $user = auth()->user();
         $companies = $user->is_super_admin ? Company::orderBy('name')->get() : $user->accessibleCompanies();
@@ -79,7 +77,10 @@ class InvoiceWebController extends Controller
             ->when(! $user->is_super_admin, fn($q) => $q->whereIn('company_id', $companyIds))
             ->get();
 
-        return view('invoices.create', compact('projects', 'clients', 'companies'));
+        // Dibuka dari tab Finance project: ?project_id=...
+        $presetProject = $projects->firstWhere('id', (int) $request->query('project_id'));
+
+        return view('invoices.create', compact('projects', 'clients', 'companies', 'presetProject'));
     }
 
     public function store(Request $request)
@@ -109,43 +110,13 @@ class InvoiceWebController extends Controller
             ? $request->file('attachment')->store('invoice-attachments', 'public')
             : null;
 
-        // lockForUpdate() di Invoice::generateNumber() cuma efektif di dalam transaction.
-        // Attempt ke-3 di DB::transaction() bikin Laravel otomatis retry kalau kena
-        // deadlock/serialization-failure MySQL. Retry manual di luar jaga-jaga kalau
-        // race tetap kejadian pas invoice pertama bulan itu (belum ada baris buat di-lock,
-        // jadi bisa kena duplicate-key bukan deadlock).
-        $maxAttempts = 3;
-        for ($attempt = 1; ; $attempt++) {
-            try {
-                $invoice = DB::transaction(function () use ($request, $attachmentPath) {
-                    $invoice = Invoice::create([
-                        ...$request->only('client_id', 'issue_date', 'due_date', 'notes'),
-                        'company_id'     => $request->company_id,
-                        'project_id'     => $request->invoice_type === 'project' ? $request->project_id : null,
-                        'attachment'     => $attachmentPath,
-                        'invoice_number' => Invoice::generateNumber(),
-                        'status'         => 'draft',
-                        'tax'            => $request->get('tax', 0),
-                        'subtotal'       => 0,
-                        'total'          => 0,
-                    ]);
-
-                    foreach ($request->items as $item) {
-                        $invoice->items()->create([...$item, 'total' => $item['quantity'] * $item['unit_price']]);
-                    }
-
-                    $invoice->recalculate();
-
-                    return $invoice;
-                }, 3);
-                break;
-            } catch (QueryException $e) {
-                $isDuplicateNumber = $e->errorInfo[1] === 1062 && str_contains($e->getMessage(), 'invoice_number');
-                if (!$isDuplicateNumber || $attempt >= $maxAttempts) {
-                    throw $e;
-                }
-            }
-        }
+        $invoice = Invoice::createDraft([
+            ...$request->only('client_id', 'issue_date', 'due_date', 'notes'),
+            'company_id' => $request->company_id,
+            'project_id' => $request->invoice_type === 'project' ? $request->project_id : null,
+            'attachment' => $attachmentPath,
+            'tax'        => $request->get('tax', 0),
+        ], $request->items);
 
         return redirect()->route('invoices.show', $invoice)->with('success', 'Invoice dibuat.');
     }
@@ -167,8 +138,11 @@ class InvoiceWebController extends Controller
 
     public function markPaid(Invoice $invoice)
     {
-        $invoice->update(['status' => 'paid', 'paid_at' => now()]);
-        return back()->with('success', 'Invoice ditandai lunas.');
+        $invoice->markAsPaid(auth()->user());
+
+        return back()->with('success', $invoice->budgetEntry()->exists()
+            ? 'Invoice ditandai lunas dan tercatat sebagai pemasukan di Finance proyek.'
+            : 'Invoice ditandai lunas.');
     }
 
     public function downloadPdf(Invoice $invoice)

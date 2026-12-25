@@ -139,10 +139,7 @@ class InvoiceController extends Controller
 
     public function markPaid(Request $request, Invoice $invoice)
     {
-        $invoice->update([
-            'status' => 'paid',
-            'paid_at' => now(),
-        ]);
+        $invoice->markAsPaid($request->user());
 
         return response()->json($invoice->fresh());
     }

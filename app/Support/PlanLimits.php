@@ -153,7 +153,7 @@ class PlanLimits
 
     /**
      * Total ukuran file upload milik perusahaan: lampiran project, task, komentar, chat, DM, forum,
-     * KB, tiket, cover task, gambar project, cuti, reimburse & invoice. Data yang sudah dihapus
+     * KB, tiket, cover task, gambar project, cuti, reimburse, budget & invoice. Data yang sudah dihapus
      * (soft delete) tidak dihitung. Avatar, logo & foto wajah absensi tidak masuk kuota.
      */
     public function storageUsedBytes(): int
@@ -189,6 +189,7 @@ class PlanLimits
                 ->flatMap(fn ($json) => (array) json_decode($json, true))),
             'Cuti (HRIS)'      => $diskBytes(DB::table('leave_requests')->where('company_id', $cid)->whereNotNull('attachment')->pluck('attachment')),
             'Reimburse (HRIS)' => $diskBytes(DB::table('reimbursements')->where('company_id', $cid)->whereNotNull('receipt')->pluck('receipt')),
+            'Budget'           => DB::table('budget_entries')->whereIn('project_id', $projects)->sum('attachment_size'),
             'Invoice'          => $diskBytes(DB::table('invoices')->where('company_id', $cid)->whereNull('deleted_at')->whereNotNull('attachment')->pluck('attachment')),
         ]);
     }

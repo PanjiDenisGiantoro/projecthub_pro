@@ -57,7 +57,7 @@
                             class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs">
                         <option value="">— Pilih Perusahaan —</option>
                         @foreach($companies as $co)
-                            <option value="{{ $co->id }}" {{ old('company_id') == $co->id ? 'selected' : '' }}>{{ $co->name }}</option>
+                            <option value="{{ $co->id }}" {{ old('company_id', $presetProject?->company_id) == $co->id ? 'selected' : '' }}>{{ $co->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -99,9 +99,10 @@
                             class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs">
                         <option value="">— Pilih Proyek Terkait —</option>
                         @foreach($projects as $p)
-                            <option value="{{ $p->id }}" {{ old('project_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
+                            <option value="{{ $p->id }}" {{ old('project_id', $presetProject?->id) == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
                         @endforeach
                     </select>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Setelah lunas, otomatis tercatat sebagai pemasukan di Budget proyek (sebelum pajak).</p>
                 </div>
 
                 {{-- Client Select --}}
@@ -113,7 +114,7 @@
                             class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs">
                         <option value="">— Pilih Klien —</option>
                         @foreach($clients as $c)
-                            <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }}>{{ $c->name }} ({{ $c->email }})</option>
+                            <option value="{{ $c->id }}" {{ old('client_id', $presetProject?->client_id) == $c->id ? 'selected' : '' }}>{{ $c->name }} ({{ $c->email }})</option>
                         @endforeach
                     </select>
                 </div>

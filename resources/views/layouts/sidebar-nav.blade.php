@@ -148,7 +148,7 @@
     {{-- ── SETTINGS (Access, Billing & Logs — collapsed unless active) ────── --}}
     @canany(['manage permissions', 'access billing', 'access invoices'])
         @php
-            $settingsActive = request()->routeIs('roles.*', 'permissions.*', 'invoices.*', 'billing.history', 'activity-log.*');
+            $settingsActive = request()->routeIs('roles.*', 'permissions.*', 'finance.*', 'invoices.*', 'billing.history', 'activity-log.*');
         @endphp
         <x-nav-section title="Settings" :default-open="$settingsActive" :active="$settingsActive">
 
@@ -171,6 +171,17 @@
                     Permissions
                 </a>
             @endcan
+
+            @if(\App\Http\Controllers\Web\ProjectFinanceWebController::allows(auth()->user()))
+                <a href="{{ route('finance.index') }}" title="Project Finance" data-title="Project Finance"
+                    class="{{ request()->routeIs('finance.*') ? $active : $inactive }}">
+                    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                    Project Finance
+                </a>
+            @endif
 
             @can('access invoices')
                 <a href="{{ route('invoices.index') }}" title="Invoices" data-title="Invoices"

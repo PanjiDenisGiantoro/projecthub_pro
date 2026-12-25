@@ -232,11 +232,7 @@ class ProjectWorkspaceController extends Controller
 
         return response()->json([
             'summary' => [
-                'budget'    => (float) $project->budget,
-                'expenses'  => $project->totalExpenses(),
-                'income'    => $project->totalIncome(),
-                'balance'   => (float) $project->budget - $project->totalExpenses() + $project->totalIncome(),
-                'percent'   => $project->budgetUsedPercent(),
+                ...$project->budgetSummary(),
                 'threshold' => $project->budget_alert_threshold !== null ? (float) $project->budget_alert_threshold : null,
             ],
             'entries' => $entries->map(fn (BudgetEntry $e) => [
@@ -247,6 +243,7 @@ class ProjectWorkspaceController extends Controller
                 'amount'      => (float) $e->amount,
                 'entry_date'  => $e->entry_date ? substr((string) $e->entry_date, 0, 10) : null,
                 'reference'   => $e->reference,
+                'invoice_id'  => $e->invoice_id,
             ])->values(),
         ]);
     }
@@ -271,6 +268,7 @@ class ProjectWorkspaceController extends Controller
     {
         $this->authorize('view', $project);
         abort_unless($budgetEntry->project_id === $project->id, 404);
+        abort_if($budgetEntry->invoice_id !== null, 422, 'This entry comes from a paid invoice and cannot be deleted here.');
         $budgetEntry->delete();
 
         return $this->budget($project);

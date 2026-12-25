@@ -1,76 +1,45 @@
-{{-- Halaman anggaran project; dirender di tab Budget (projects/show). --}}
-<div x-data="{ showForm: false }" class="space-y-6">
+{{-- Halaman anggaran project; dirender di tab Finance (projects/show). --}}
+<div x-data class="space-y-6">
 
     {{-- ============================================================
     1. SUMMARY KPI CARDS (BORDERLESS & MODERN)
     ============================================================ --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {{-- Total Budget --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Total Budget</span>
-                <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
+    @php
+        $rp = fn ($n) => ($n < 0 ? '-' : '') . 'Rp ' . number_format(abs($n), 0, ',', '.');
+        $hasBudget = $summary['budget'] > 0;
+        $groups = [
+            'Budget' => [
+                ['Total Budget', $hasBudget ? $rp($summary['budget']) : 'Not set', 'Spending limit for this project', 'text-gray-900 dark:text-white'],
+                ['Expenses', $rp($summary['expenses']), 'Total costs spent', 'text-rose-600 dark:text-rose-400'],
+                ['Remaining Budget', $hasBudget ? $rp($summary['balance']) : '—', ! $hasBudget ? 'Set a budget to track this' : ($summary['balance'] < 0 ? 'Over the budget limit' : 'Budget minus expenses'), $hasBudget && $summary['balance'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-indigo-600 dark:text-indigo-400'],
+            ],
+            'Profit & Loss' => [
+                ['Income', $rp($summary['income']), 'Payments received, before tax', 'text-emerald-600 dark:text-emerald-400'],
+                ['Awaiting Payment', $rp($summary['outstanding']), 'Invoices sent but not paid, before tax', 'text-amber-600 dark:text-amber-400'],
+                [$summary['cash_flow'] < 0 ? 'Loss' : 'Profit', $rp($summary['cash_flow']), 'Income minus expenses', $summary['cash_flow'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'],
+            ],
+        ];
+    @endphp
+    @foreach($groups as $group => $cards)
+        <section>
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white">{{ $group }}</h3>
+                @if($group === 'Budget' && ! auth()->user()->hasRole('client'))
+                    <button type="button" @click="$dispatch('budget-create')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer">+ Add Transaction</button>
+                @endif
             </div>
-            <p class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                Rp {{ number_format($summary['budget'], 0, ',', '.') }}
-            </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Project budget ceiling</p>
-        </div>
-
-        {{-- Total Pengeluaran --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Expenses</span>
-                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-                    </svg>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                @foreach($cards as [$label, $value, $hint, $color])
+                    <div class="bg-white dark:bg-gray-850 rounded-2xl p-5">
+                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">{{ $label }}</p>
+                        <p class="text-xl font-black tracking-tight {{ $color }}">{{ $value }}</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">{{ $hint }}</p>
+                    </div>
+                @endforeach
             </div>
-            <p class="text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">
-                Rp {{ number_format($summary['expenses'], 0, ',', '.') }}
-            </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Total costs spent</p>
-        </div>
-
-        {{-- Total Pemasukan --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Income</span>
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
-                Rp {{ number_format($summary['income'], 0, ',', '.') }}
-            </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">Payments / cash received</p>
-        </div>
-
-        {{-- Sisa Anggaran --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 transition-all">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Remaining Balance</span>
-                <div class="w-9 h-9 rounded-xl {{ $summary['balance'] < 0 ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400' : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400' }} flex items-center justify-center shrink-0">
-                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
-                </div>
-            </div>
-            <p class="text-2xl font-black {{ $summary['balance'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-indigo-600 dark:text-indigo-400' }} tracking-tight">
-                Rp {{ number_format($summary['balance'], 0, ',', '.') }}
-            </p>
-            <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
-                {{ $summary['balance'] < 0 ? 'Over the total budget limit' : 'Available to allocate' }}
-            </p>
-        </div>
-    </div>
+        </section>
+    @endforeach
 
     {{-- ============================================================
     2. BUDGET USAGE PROGRESS BAR
@@ -95,144 +64,50 @@
     </div>
     @endif
 
+    @if($canSeeInvoices)
+    <nav class="inline-flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl" aria-label="Finance sections">
+        @foreach(['transactions' => 'Transactions', 'invoices' => "Invoices ({$invoices->count()})"] as $value => $name)
+            <a href="{{ route('projects.tab', [$project, 'finance', 'section' => $value === 'invoices' ? 'invoices' : null]) }}" @if($section === $value) aria-current="page" @endif
+               class="px-4 py-2 rounded-lg text-xs transition {{ $section === $value ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 font-bold' : 'font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-800' }}">{{ $name }}</a>
+        @endforeach
+    </nav>
+    @endif
+
+    @php
+        $canEdit = ! auth()->user()->hasRole('client');
+    @endphp
+    @if($section === 'invoices')
+        @include('budget._invoices')
+    @else
     {{-- ============================================================
-    3. CATEGORY CHART & ADD TRANSACTION FORM
+    3. EXPENSES BY CATEGORY
     ============================================================ --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {{-- By Category chart --}}
-        <div class="bg-white dark:bg-gray-850 rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-bold text-gray-900 dark:text-white">Expenses by Category</h3>
-                    <span class="text-[11px] text-gray-400 dark:text-gray-500 font-medium">{{ $byCategory->count() }} Categories</span>
-                </div>
-                @if($byCategory->isEmpty())
-                <div class="flex flex-col items-center justify-center py-12 text-center text-gray-400 dark:text-gray-500">
-                    <svg class="w-10 h-10 mb-2 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
-                    </svg>
-                    <p class="text-xs">No expense data yet.</p>
-                </div>
-                @else
-                <div class="relative py-2">
-                    <canvas id="categoryChart" height="220" class="cursor-pointer mx-auto"></canvas>
-                </div>
-                <p class="text-[11px] text-gray-400 dark:text-gray-500 text-center mt-3">
-                    Click a chart slice to filter the transaction history below.
-                </p>
-                @endif
-            </div>
+    @php
+        $chartColors = ['#3B82F6', '#F59E0B', '#EF4444', '#10B981', '#8B5CF6', '#F97316', '#06B6D4', '#EC4899'];
+    @endphp
+    @if($byCategory->isNotEmpty())
+    <div class="bg-white dark:bg-gray-850 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-gray-900 dark:text-white">Expenses by Category</h3>
+            <span class="text-[11px] text-gray-500 dark:text-gray-400 font-medium">{{ $byCategory->count() }} {{ Str::plural('category', $byCategory->count()) }}</span>
         </div>
-
-        {{-- Add entry form --}}
-        <div class="lg:col-span-2">
-            @if(!auth()->user()->hasRole('client'))
-            <div class="bg-white dark:bg-gray-850 rounded-2xl p-6">
-                <div class="flex items-center justify-between mb-5">
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-900 dark:text-white">Record Budget Transaction</h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Add an expense or an income payment for this project.</p>
-                    </div>
-                </div>
-
-                <form method="POST" action="{{ route('budget.store', $project) }}" class="space-y-4">
-                    @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {{-- Custom Tipe Select (Mengikuti Style Task Modal Dropdown) --}}
-                        <div x-data="{ open: false, type: 'expense' }" class="relative">
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                                Tipe Transaksi <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="hidden" name="type" :value="type">
-
-                            <button type="button" @click="open = !open"
-                                    class="w-full flex items-center justify-between px-3.5 py-2.5 bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl text-xs font-semibold hover:border-gray-300 dark:hover:border-gray-600 transition cursor-pointer">
-                                <span class="flex items-center gap-2 truncate">
-                                    <span class="w-2.5 h-2.5 rounded-full" :class="type === 'expense' ? 'bg-rose-500' : 'bg-emerald-500'"></span>
-                                    <span class="text-gray-800 dark:text-gray-100" x-text="type === 'expense' ? 'Expense' : 'Income / Payment'"></span>
-                                </span>
-                                <svg class="w-4 h-4 text-gray-400 transition-transform duration-150 shrink-0" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                                </svg>
-                            </button>
-
-                            <div x-show="open" @click.outside="open = false" x-cloak
-                                 x-transition:enter="transition ease-out duration-100"
-                                 x-transition:enter-start="opacity-0 translate-y-1"
-                                 x-transition:enter-end="opacity-100 translate-y-0"
-                                 class="absolute left-0 top-full mt-1.5 w-full bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-750 py-1 z-30 space-y-0.5">
-                                <button type="button" @click="type = 'expense'; open = false"
-                                        class="w-full text-left px-3.5 py-2 text-xs flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/60 transition cursor-pointer"
-                                        :class="type === 'expense' ? 'bg-rose-50/70 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold' : 'text-gray-700 dark:text-gray-300'">
-                                    <span class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                        <span>Expense</span>
-                                    </span>
-                                    <svg x-show="type === 'expense'" class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                </button>
-                                <button type="button" @click="type = 'income'; open = false"
-                                        class="w-full text-left px-3.5 py-2 text-xs flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/60 transition cursor-pointer"
-                                        :class="type === 'income' ? 'bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold' : 'text-gray-700 dark:text-gray-300'">
-                                    <span class="flex items-center gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        <span>Income / Payment</span>
-                                    </span>
-                                    <svg x-show="type === 'income'" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                </button>
-                            </div>
-                        </div>
-
-                        {{-- Tanggal --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Date <span class="text-rose-500">*</span></label>
-                            <input type="date" name="entry_date" value="{{ date('Y-m-d') }}" required
-                                   class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-                        </div>
-
-                        {{-- Kategori --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Category <span class="text-rose-500">*</span></label>
-                            <input type="text" name="category" placeholder="e.g. Server, Software, Consultant, Design..." required
-                                   class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-                        </div>
-
-                        {{-- Jumlah --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Amount (Rp) <span class="text-rose-500">*</span></label>
-                            <input type="number" name="amount" step="0.01" min="0" placeholder="0" required
-                                   class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono">
-                        </div>
-                    </div>
-
-                    {{-- Deskripsi --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Transaction Description <span class="text-rose-500">*</span></label>
-                        <input type="text" name="description" placeholder="Describe the transaction details..." required
-                               class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 items-end">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Reference / Invoice No. / PO</label>
-                            <input type="text" name="reference" placeholder="e.g. INV-2026-001"
-                                   class="w-full bg-gray-50/80 dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:bg-white dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-                        </div>
-                        <div>
-                            <button type="submit"
-                                    class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs hover:shadow transition-all cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                <span>Save Transaction</span>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            @endif
+        <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="w-56 shrink-0"><canvas id="categoryChart" class="cursor-pointer"></canvas></div>
+            <ul class="w-full flex-1 min-w-0 space-y-1 max-h-60 overflow-y-auto">
+                @foreach($byCategory as $category => $total)
+                    <li>
+                        <a href="{{ request()->fullUrlWithQuery(['category' => $category, 'type' => null, 'page' => null]) }}" title="Show {{ $category }} transactions"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $chartColors[$loop->index % count($chartColors)] }}"></span>
+                            <span class="flex-1 min-w-0 truncate font-semibold text-gray-700 dark:text-gray-300">{{ $category }}</span>
+                            <span class="font-bold text-gray-900 dark:text-white whitespace-nowrap">{{ $rp($total) }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </div>
+    @endif
 
     {{-- ============================================================
     4. ENTRIES TABLE & CUSTOM PAGINATION (ALA TASK / PROJECT)
@@ -240,15 +115,24 @@
     <div class="bg-white dark:bg-gray-850 rounded-2xl overflow-hidden">
         <div class="px-6 py-4.5 flex items-center justify-between flex-wrap gap-3">
             <div class="flex items-center gap-2.5">
-                <h3 class="text-sm font-bold text-gray-900 dark:text-white">Budget Transaction History</h3>
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white">Transactions</h3>
                 <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">({{ $entries->total() }} entries)</span>
-                @if(request('category'))
+                @foreach(['category' => 'Category', 'label' => 'Label'] as $filterKey => $filterName)
+                @if(request($filterKey))
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300">
-                    Filter: {{ request('category') }}
-                    <a href="{{ route('projects.tab', [$project, 'budget']) }}" class="hover:text-blue-900 dark:hover:text-blue-100 ml-1 text-xs" title="Clear filter">✕</a>
+                    {{ $filterName }}: {{ request($filterKey) }}
+                    <a href="{{ request()->fullUrlWithQuery([$filterKey => null, 'page' => null]) }}" class="hover:text-blue-900 dark:hover:text-blue-100 ml-1 text-xs" title="Clear filter" aria-label="Clear {{ strtolower($filterName) }} filter">✕</a>
                 </span>
                 @endif
+                @endforeach
             </div>
+            <nav class="inline-flex items-center gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl" aria-label="Filter transaksi">
+                @foreach(['' => 'Semua', 'income' => 'Pemasukan', 'expense' => 'Pengeluaran'] as $value => $label)
+                    @php($isActive = $typeFilter === $value)
+                    <a href="{{ request()->fullUrlWithQuery(['type' => $value ?: null, 'page' => null]) }}" @if($isActive) aria-current="true" @endif
+                       class="px-3.5 py-1.5 rounded-lg text-xs transition {{ $isActive ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 font-bold' : 'text-gray-500 dark:text-gray-400 hover:text-gray-800' }}">{{ $label }}</a>
+                @endforeach
+            </nav>
         </div>
 
         @if($entries->isEmpty())
@@ -259,7 +143,7 @@
                 </svg>
             </div>
             <p class="font-semibold text-sm text-gray-600 dark:text-gray-300">
-                {{ request('category') ? 'No transactions in category "' . request('category') . '"' : 'No budget transactions yet' }}
+                {{ request('category') || request('label') ? 'No transactions match this filter' : (['income' => 'No income yet', 'expense' => 'No expenses yet'][$typeFilter] ?? 'No transactions yet') }}
             </p>
             <p class="text-xs text-gray-400 mt-1">Record expenses or income to track the project's finances.</p>
         </div>
@@ -286,8 +170,18 @@
                         </td>
                         <td class="px-6 py-3.5">
                             <p class="font-semibold text-gray-900 dark:text-white">{{ $entry->description }}</p>
-                            @if($entry->reference)
+                            @if($entry->label)
+                                <a href="{{ request()->fullUrlWithQuery(['label' => $entry->label, 'page' => null]) }}" title="Show all transactions with this label"
+                                   class="inline-block max-w-xs truncate px-2 py-0.5 mt-1 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400">{{ $entry->label }}</a>
+                            @endif
+                            @if($entry->invoice_id && auth()->user()->can('access invoices'))
+                                <a href="{{ route('invoices.show', $entry->invoice_id) }}" class="text-[11px] text-blue-600 hover:underline font-mono mt-0.5">{{ $entry->reference }}</a>
+                            @elseif($entry->reference)
                                 <p class="text-[11px] text-gray-400 dark:text-gray-500 font-mono mt-0.5">{{ $entry->reference }}</p>
+                            @endif
+                            @if($entry->attachment_path)
+                                <a href="{{ route('budget.attachment', [$project, $entry]) }}" target="_blank" rel="noopener" title="{{ $entry->attachment_name }}"
+                                   class="block max-w-xs truncate text-[11px] text-blue-600 dark:text-blue-400 hover:underline mt-0.5">&#128206; {{ $entry->attachment_name }}</a>
                             @endif
                         </td>
                         <td class="px-6 py-3.5 whitespace-nowrap">
@@ -308,6 +202,27 @@
                         </td>
                         @if(!auth()->user()->hasRole('client'))
                         <td class="px-6 py-3.5 whitespace-nowrap text-right">
+                            @if($entry->invoice_id)
+                                <span class="text-[11px] text-gray-500 dark:text-gray-400" title="Recorded automatically from a paid invoice">From invoice</span>
+                            @else
+                            @php($editData = [
+                                'url' => route('budget.update', [$project, $entry]),
+                                'label' => $entry->label ?? '',
+                                'batchSize' => $entry->batch_id ? ($batchSizes[$entry->batch_id] ?? 1) : 1,
+                                'type' => $entry->type,
+                                'entry_date' => $entry->entry_date->format('Y-m-d'),
+                                'category' => $entry->category,
+                                'amount' => (float) $entry->amount,
+                                'reference' => $entry->reference ?? '',
+                                'description' => $entry->description,
+                                'attachment' => $entry->attachment_name,
+                            ])
+                            <button type="button" @click="$dispatch('budget-edit', {{ Js::from($editData) }})" title="Edit transaction" aria-label="Edit {{ $entry->description }}"
+                                    class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </button>
                             <form method="POST" action="{{ route('budget.destroy', [$project, $entry]) }}"
                                   data-confirm-delete="{{ $entry->description }}" class="inline-block">
                                 @csrf @method('DELETE')
@@ -319,6 +234,7 @@
                                     </svg>
                                 </button>
                             </form>
+                            @endif
                         </td>
                         @endif
                     </tr>
@@ -409,11 +325,17 @@
         </div>
         @endif
     </div>
+
+    @endif {{-- /section --}}
+
+    @if($canEdit)
+        @include('budget._transaction_modal')
+    @endif
 </div>
 
 @push('scripts')
 <script>
-@if(!$byCategory->isEmpty())
+@if($section === 'transactions' && $byCategory->isNotEmpty())
 var categoryLabels = @json($byCategory->keys());
 var categoryChart = new Chart(document.getElementById('categoryChart'), {
     type: 'doughnut',
@@ -421,23 +343,14 @@ var categoryChart = new Chart(document.getElementById('categoryChart'), {
         labels: categoryLabels,
         datasets: [{
             data: @json($byCategory->values()),
-            backgroundColor: ['#3B82F6','#F59E0B','#EF4444','#10B981','#8B5CF6','#F97316','#06B6D4','#EC4899'],
+            backgroundColor: @json($chartColors),
             borderWidth: 0
         }]
     },
     options: {
         responsive: true,
         plugins: {
-            legend: {
-                position: 'bottom',
-                labels: {
-                    font: { size: 11, family: "'Inter', sans-serif" },
-                    padding: 12,
-                    boxWidth: 10,
-                    boxHeight: 10,
-                    usePointStyle: true
-                }
-            }
+            legend: { display: false }
         },
         onClick: function (evt) {
             var points = categoryChart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
@@ -445,6 +358,7 @@ var categoryChart = new Chart(document.getElementById('categoryChart'), {
             var category = categoryLabels[points[0].index];
             var url = new URL(window.location.href);
             url.searchParams.set('category', category);
+            url.searchParams.delete('type');
             url.searchParams.delete('page');
             window.location.href = url.toString();
         }
